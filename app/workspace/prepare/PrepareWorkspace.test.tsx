@@ -1,0 +1,22 @@
+import { beforeEach, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';import userEvent from '@testing-library/user-event';
+import { PrepareWorkspace } from './PrepareWorkspace';
+const m=vi.hoisted(()=>({save:vi.fn(),refresh:vi.fn()}));vi.mock('../resume-library/actions',()=>({saveResumeSelection:m.save}));vi.mock('next/navigation',()=>({useRouter:()=>({refresh:m.refresh})}));
+const app={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',company:'Synthetic Co',role:'Engineer',stage:'saved',posting_url:'https://example.test/job'};
+const doc={id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',owner_id:'11111111-1111-4111-8111-111111111111',friendly_name:'Engineering',version_label:'v1',original_filename:'synthetic.pdf',mime_type:'application/pdf',size_bytes:100,sha256:'a'.repeat(64),object_path:'unused',created_at:'2026-10-22'};
+beforeEach(()=>{vi.clearAllMocks();m.save.mockResolvedValue({error:'Synthetic save failure'});});
+it('chooses a real job, shows actual current resume and preserves an unsaved selection on error and unchanged refresh',async()=>{
+ const user=userEvent.setup();const props={applications:[app],documents:[doc],selections:[],available:true,error:null};const {rerender}=render(<PrepareWorkspace {...props}/>);
+ await user.selectOptions(screen.getByLabelText('Saved job'),app.id);expect(screen.getByText('Synthetic Co')).toBeInTheDocument();expect(screen.getByRole('link',{name:'Open saved posting'})).toHaveAttribute('href',app.posting_url);
+ await user.selectOptions(screen.getByLabelText('Preparation resume'),doc.id);await user.click(screen.getByRole('button',{name:'Save selection'}));expect(await screen.findByRole('alert')).toHaveTextContent('Synthetic save failure');expect(screen.getByLabelText('Preparation resume')).toHaveValue(doc.id);
+ rerender(<PrepareWorkspace {...props}/>);expect(screen.getByLabelText('Preparation resume')).toHaveValue(doc.id);expect(m.refresh).not.toHaveBeenCalled();
+ expect(screen.getByRole('link',{name:'Upload a resume'})).toHaveAttribute('href',`/workspace/resume-library?application=${app.id}`);
+ expect(screen.getByRole('link',{name:'Review qualification and relevance'})).toHaveAttribute('href',`/workspace/qualification?application=${app.id}`);
+});
+it('shows stored selection and acknowledges changes without marking applied',async()=>{
+ const user=userEvent.setup();m.save.mockResolvedValue({message:'Selection saved; status unchanged.'});render(<PrepareWorkspace applications={[app]} documents={[doc]} selections={[{application_id:app.id,resume_document_id:doc.id}]} initialApplication={app.id} available error={null}/>);
+ expect(screen.getByLabelText('Preparation resume')).toHaveValue(doc.id);expect(screen.getByText(/not proof of the file/)).toBeInTheDocument();await user.click(screen.getByRole('button',{name:'Save selection'}));expect(await screen.findByRole('status')).toHaveTextContent('Selection saved; status unchanged.');expect(m.refresh).toHaveBeenCalled();
+});
+it('fails closed when dependent queries fail',()=>{
+ render(<PrepareWorkspace applications={[]} documents={null} selections={[]} available={false} error="Migration unavailable"/>);expect(screen.getByRole('alert')).toHaveTextContent('Migration unavailable');expect(screen.queryByLabelText('Saved job')).not.toBeInTheDocument();
+});

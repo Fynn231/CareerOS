@@ -1,0 +1,31 @@
+.page { min-height: 100vh; background: radial-gradient(ellipse at 12% 0%, var(--cos-raised-dark), transparent 65%), var(--cos-environment); color: var(--cos-paper); padding: clamp(16px, 4vw, 48px); }
+.content { max-width: 1080px; min-width: 0; margin: 0 auto; display: grid; gap: 24px; }
+.intro { display: grid; gap: 12px; max-width: 78ch; }
+.page h1, .page h2, .page p { margin: 0; }
+.page h1 { font: 2.5rem var(--cos-font-editorial); }
+.page h2 { font: 1.5rem var(--cos-font-editorial); overflow-wrap: anywhere; }
+.page p { line-height: 1.6; overflow-wrap: anywhere; }
+.eyebrow { color: var(--cos-muted-dark); font-size: .85rem; }
+.page a { text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
+.intro a { color: var(--cos-sage); }
+.links, .actions, .result { display: flex; flex-wrap: wrap; gap: 12px; }
+.panel, .notice, .job { border: 1px solid var(--cos-line-paper); border-radius: var(--cos-radius); background: var(--cos-paper); color: var(--cos-ink); padding: clamp(12px, 3vw, 24px); min-width: 0; }
+.panel, .job { display: grid; gap: 12px; }
+.panel a, .job a, .notice a { color: var(--cos-accent-ink); }
+.jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.job { background: var(--cos-panel); }
+.employer { font-weight: 700; }
+.metadata { font-size: .875rem; }
+.filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px; }
+.filters label { display: grid; gap: 6px; min-width: 0; }
+.filters button { grid-column: 1 / -1; justify-self: start; }
+.page input:not([type=hidden]), .page select, .page button { box-sizing: border-box; min-height: 44px; max-width: 100%; min-width: 0; font: inherit; border: 1px solid var(--cos-line-paper); border-radius: var(--cos-radius); padding: 10px 12px; background: var(--cos-panel); color: var(--cos-ink); }
+.page input, .page select { width: 100%; }
+.page button { cursor: pointer; background: var(--cos-accent-ink); color: var(--cos-panel); white-space: normal; }
+.page button:disabled { opacity: .65; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid var(--cos-focus); outline-offset: 3px; }
+.intro :focus-visible { outline-color: var(--cos-focus-dark); }
+.result { border-top: 1px solid var(--cos-line-paper); padding-top: 12px; }
+.result p { width: 100%; }
+@media (max-width: 700px) { .jobs, .filters { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .actions { flex-direction: column; } .actions button, .filters button { width: 100%; } }

@@ -1,0 +1,30 @@
+.page {
+ min-height: 100vh;
+ background: radial-gradient(ellipse at 12% 0%, var(--cos-raised-dark), transparent 65%), var(--cos-environment);
+ color: var(--cos-paper);
+ padding: clamp(16px, 4vw, 48px);
+}
+.content { max-width: 960px; min-width: 0; margin: 0 auto; display: grid; gap: 24px; }
+.intro { display: grid; gap: 12px; max-width: 76ch; }
+.page h1, .page h2, .page h3, .page p { margin: 0; }
+.page h1 { font: 2.5rem var(--cos-font-editorial); }
+.page h2 { font: 1.6rem var(--cos-font-editorial); }
+.page h3 { font-size: 1.1rem; }
+.page p { line-height: 1.6; }
+.eyebrow { color: var(--cos-muted-dark); font-size: .85rem; }
+.intro a { color: var(--cos-sage); }
+.page a { text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.section, .notice { border: 1px solid var(--cos-line-paper); border-radius: var(--cos-radius); background: var(--cos-paper); color: var(--cos-ink); padding: clamp(12px, 3vw, 24px); min-width: 0; overflow-wrap: anywhere; }
+.section { display: grid; gap: 16px; }
+.job { background: var(--cos-panel); border: 1px solid var(--cos-line-paper); border-radius: var(--cos-radius); padding: clamp(12px, 2vw, 20px); min-width: 0; display: grid; gap: 8px; }
+.section a, .notice a { color: var(--cos-accent-ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.controls form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; min-width: 0; max-width: 100%; }
+.controls label { display: grid; gap: 6px; font-size: .875rem; min-width: 0; max-width: 100%; }
+.controls input:not([type=hidden]), .controls button { box-sizing: border-box; min-height: 44px; max-width: 100%; min-width: 0; font: inherit; border: 1px solid var(--cos-line-paper); border-radius: var(--cos-radius); padding: 10px 12px; background: var(--cos-panel); color: var(--cos-ink); }
+.controls input[type=date] { width: 100%; }
+.controls button { cursor: pointer; background: var(--cos-accent-ink); color: var(--cos-panel); white-space: normal; }
+.controls button:disabled, .controls input:disabled { opacity: .65; cursor: wait; }
+.page :focus-visible { outline: 3px solid var(--cos-focus); outline-offset: 3px; }
+.intro :focus-visible { outline-color: var(--cos-focus-dark); }
+@media (max-width: 480px) { .controls, .controls form { width: 100%; } .controls form { flex-direction: column; align-items: stretch; } .controls label, .controls button { width: 100%; } }

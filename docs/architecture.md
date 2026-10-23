@@ -26,7 +26,7 @@ Domain logic is independent of React and storage. Stable IDs and injectable time
 
 ## Domain model
 
-Stages: `saved`, `applied`, `screening`, `interview`, `offer`, `rejected`, `withdrawn`. Corrections and backward movement are allowed; each actual stage change is recorded. Initial stage assignment is not treated as a transition.
+Stages: `saved`, `applied`, `screening`, `interview`, `offer`, `rejected`, `withdrawn`. In the fictional demo, corrections and backward movement are allowed and each actual stage change is recorded; initial stage assignment is not treated as a transition. The persistent workspace stores only each row's current stage: it does not record stage history or stage-transition times, and `updated_at` is not a stage-change or submission timestamp.
 
 Entities implemented for the demo:
 
@@ -72,7 +72,7 @@ AI review is secondary and disabled by default; require explicit consent per sub
 
 ## Acceptance
 
-- Domain and reducer tests cover validation, CRUD, filtering, stage-event creation, and analytics edge cases.
+- Domain and reducer tests cover validation, CRUD, filtering, stage-event creation (fictional demo only; the persistent workspace has no stage-event table), and analytics edge cases.
 - Lint, TypeScript checking, tests, and production build pass.
 - CI runs checks without credentials.
 - README covers setup, fictional data, refresh reset, limitations, architecture, and future auth requirements.

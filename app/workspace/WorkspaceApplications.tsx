@@ -8,6 +8,8 @@ import {
   type WorkspaceFormState,
 } from "./actions";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { FollowUpControls } from "./FollowUpControls";
+import { FollowUpQueue } from "./FollowUpQueue";
 
 const emptyState: WorkspaceFormState = {};
 
@@ -19,11 +21,16 @@ type DbApplication = {
   notes: string | null;
   posting_url: string | null;
   applied_date: string | null;
+  follow_up_date?: string | null;
+  follow_up_completed?: boolean | null;
 };
 
 type Props = {
   applications: DbApplication[];
   stages: readonly string[];
+  today?: string;
+  followUpsAvailable?: boolean;
+  followUpNotice?: string;
 };
 
 function Field({
@@ -51,14 +58,25 @@ function Field({
   );
 }
 
-export function WorkspaceApplications({ applications, stages }: Props) {
+export function WorkspaceApplications({ applications, stages, today, followUpsAvailable = true, followUpNotice }: Props) {
   const [createState, createAction, createPending] = useActionState(createApplicationAction, emptyState);
 
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("");
   const matching = filterApplications(applications, search, stageFilter);
+  const unavailableNotice = followUpNotice ?? (followUpsAvailable
+    ? undefined
+    : "Follow-ups are unavailable until the database migration is applied.");
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
+      {unavailableNotice && (
+        <p role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 lg:col-span-2">
+          {unavailableNotice}
+        </p>
+      )}
+      <div className="lg:col-span-2">
+        <FollowUpQueue applications={applications} today={today} available={followUpsAvailable} />
+      </div>
       <section className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold">Add application</h2>
         <form action={createAction} className="mt-4 grid gap-3">
@@ -121,6 +139,7 @@ export function WorkspaceApplications({ applications, stages }: Props) {
                 key={application.id}
                 application={application}
                 stages={stages}
+                followUpsAvailable={followUpsAvailable}
               />
             ))}
           </div>
@@ -133,9 +152,11 @@ export function WorkspaceApplications({ applications, stages }: Props) {
 function WorkspaceApplicationRow({
   application,
   stages,
+  followUpsAvailable,
 }: {
   application: DbApplication;
   stages: readonly string[];
+  followUpsAvailable: boolean;
 }) {
   const [updateState, updateAction, updatePending] = useActionState(updateApplicationAction, emptyState);
   const [stage, setStage] = useState(application.stage);
@@ -202,6 +223,16 @@ function WorkspaceApplicationRow({
       <ConfirmDialog open={confirming} title="Delete application?" description={`Delete ${application.company} — ${application.role}?`} onCancel={closeConfirmation} onConfirm={() => { closeConfirmation(); deleteForm.current?.requestSubmit(); }} />
       {deleteState.error && <p role="alert" className="mt-2 text-sm text-rose-600">{deleteState.error}</p>}
       {deleteState.message && <p role="status" className="mt-2 text-sm text-teal-700">{deleteState.message}</p>}
+      {followUpsAvailable && (
+        <FollowUpControls
+          application={{
+            id: application.id,
+            follow_up_date: application.follow_up_date ?? null,
+            follow_up_completed: application.follow_up_completed ?? false,
+          }}
+          available
+        />
+      )}
     </article>
   );
 }
