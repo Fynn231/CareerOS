@@ -6,14 +6,14 @@ import { usePathname } from 'next/navigation';
 import s from './CareerShell.module.css';
 
 const destinations = [
-  { href: '/quest', label: 'Quest Board' },
+  { href: '/workspace/today', label: 'Today' },
   { href: '/workspace/discover', label: 'Discover jobs' },
   { href: '/workspace/prepare', label: 'Application prep' },
-  { href: '/tracker', label: 'Classic tracker' },
-  { href: '/workspace/today', label: 'Today' },
   { href: '/workspace', label: 'Private workspace' },
-  { href: '/workspace/contacts', label: 'Recruiter contacts' },
   { href: '/workspace/resume-library', label: 'Resumes' },
+  { href: '/workspace/contacts', label: 'Recruiter contacts' },
+  { href: '/quest', label: 'Quest Board' },
+  { href: '/tracker', label: 'Classic tracker' },
   { href: '/login', label: 'Account access' },
 ];
 
@@ -56,7 +56,7 @@ export function CareerShell({ children }: { children: ReactNode }) {
         onClick={() => setMenuOpen(open => !open)}>Menu</button>
       <nav className={s.navigation} id="careeros-navigation" aria-label="Primary CareerOS navigation" data-open={menuOpen}>
         {destinations.map(({ href, label }) => <Link key={href} href={href} prefetch={false}
-          aria-current={active === href ? 'page' : undefined}>{label}</Link>)}
+          aria-current={active === href ? 'page' : undefined}>{label}{['/quest', '/tracker'].includes(href) && <span className={s.demoBadge} aria-hidden="true">Demo</span>}</Link>)}
       </nav>
     </header>
     {mode === 'Private account' && !hintDismissed && <aside className={s.hint} aria-label="New to the workflow?">

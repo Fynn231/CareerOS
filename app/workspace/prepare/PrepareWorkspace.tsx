@@ -6,13 +6,14 @@ import type { PrepareApplication, ResumeDocument, ResumeSelection } from '@/lib/
 import { safePostingUrl } from '@/lib/today-queue';
 import { saveResumeSelection } from '../resume-library/actions';
 import s from './PrepareWorkspace.module.css';
+import { SubmissionConfirmation } from './SubmissionConfirmation';
 function JobPreparation({job,documents,current}:{job:PrepareApplication;documents:ResumeDocument[];current:string}) {
  const router=useRouter();const [draft,setDraft]=useState(current),[synced,setSynced]=useState(current),[pending,setPending]=useState(false),[state,setState]=useState<{error?:string;message?:string}>({});
  if(synced!==current){setSynced(current);setDraft(current);}
  useEffect(()=>{if(state.message&&!state.error)router.refresh();},[state,router]);
  const posting=safePostingUrl(job.posting_url);const selected=documents.find(row=>row.id===current);
  async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();if(pending)return;setPending(true);setState({});const form=new FormData();form.set('applicationId',job.id);form.set('documentId',draft);try{setState(await saveResumeSelection(form));}catch{setState({error:'Selection was not confirmed. Reload before retrying.'});}finally{setPending(false);}}
- return <section className={s.paper}><h2>{job.company}</h2><p>{job.role} · Current status: {job.stage}</p>
+ return <><section className={s.paper}><p className={s.eyebrow}>02 / Prepare with confidence</p><h2>{job.company}</h2><p>{job.role} · Current status: {job.stage}</p>
   <p>{posting?<a href={posting} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Open saved posting</a>:'Posting unavailable. Update it in the workspace.'}</p>
   <p><Link href={`/workspace/qualification?application=${job.id}`}>Review qualification and relevance</Link></p>
   <p>Check requirements, career direction, experience, geography, authorization and guaranteed pay. The review is local and unsaved; it does not approve a resume or change this application.</p>
@@ -22,13 +23,13 @@ function JobPreparation({job,documents,current}:{job:PrepareApplication;document
   <p>Saving replaces or explicitly clears only this job’s current preparation selection. It is not proof of the file actually submitted. Opening this page or a posting does not mark Applied or attach anything to an employer.</p>
   <p><Link href={`/workspace/resume-library?application=${job.id}`}>Upload a resume</Link><Link href="/workspace">Explicitly update application status in workspace</Link></p>
   {pending&&<p role="status">Saving selection…</p>}{state.error&&<p role="alert">{state.error}</p>}{state.message&&<p role="status">{state.message}</p>}
- </section>;
+ </section><SubmissionConfirmation applicationId={job.id} stage={job.stage}/></>;
 }
 export function PrepareWorkspace({applications,documents,selections,initialApplication='',available,error}:{applications:PrepareApplication[];documents:ResumeDocument[]|null;selections:ResumeSelection[];initialApplication?:string;available:boolean;error:string|null}) {
  const [application,setApplication]=useState(initialApplication);const job=applications.find(row=>row.id===application);const usable=available&&documents!==null&&!error;
- return <main className={s.page}><div className={s.content}><header><p className={s.eyebrow}>Private account / application preparation</p><h1>Prepare</h1><p>Choose a saved job, review its qualification and relevance, and select a private uploaded resume version. No rewrites, autofill, or submission automation.</p></header>
+ return <main className={s.page}><div className={s.content}><header><p className={s.eyebrow}>Private account / application preparation</p><h1>Your next opportunity,<br/>ready to pursue.</h1><p>Choose a saved job, review its qualification and relevance, and select a private uploaded resume version. No rewrites, autofill, or submission automation.</p></header>
  {!usable?<p role="alert">{error??'Preparation is unavailable. Reload to retry.'}</p>:<>
-  {applications.length?<section className={s.paper}><label>Saved job<select value={application} onChange={e=>setApplication(e.target.value)}><option value="">Choose an existing job</option>{applications.map(row=><option key={row.id} value={row.id}>{row.company} — {row.role}</option>)}</select></label></section>:<section className={s.paper}><h2>No jobs saved yet</h2><Link href="/workspace">Add an application in workspace</Link></section>}
+  {applications.length?<section className={s.paper}><p className={s.eyebrow}>01 / Choose your opportunity</p><label>Saved job<select value={application} onChange={e=>setApplication(e.target.value)}><option value="">Choose an existing job</option>{applications.map(row=><option key={row.id} value={row.id}>{row.company} — {row.role}</option>)}</select></label></section>:<section className={s.paper}><h2>No jobs saved yet</h2><Link href="/workspace/discover">Discover jobs to prepare</Link></section>}
   {job&&<JobPreparation key={job.id} job={job} documents={documents} current={selections.find(row=>row.application_id===job.id)?.resume_document_id??''}/>}
  </>}
  <div className={s.links}><Link href="/workspace/resume-library">Resume Library</Link><Link href="/workspace/today">Today</Link><Link href="/prepare">Advanced local import</Link></div></div></main>;

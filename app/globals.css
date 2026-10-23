@@ -4,6 +4,9 @@
   /* Shared ink, paper and sage vocabulary, drawn from the encounter desk. */
   --cos-environment: #101a22;
   --cos-raised-dark: #1b2c30;
+  --cos-card-dark: #17272b;
+  --cos-control-dark: #101d22;
+  --cos-text-secondary: #c2ccc7;
   --cos-paper: #f0e9d9;
   --cos-panel: #fbf8f0;
   --cos-ink: #1f2937;

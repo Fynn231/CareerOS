@@ -147,3 +147,9 @@
 .hint button { border: 1px solid var(--cos-line-dark); border-radius: var(--cos-radius); background: var(--cos-raised-dark); cursor: pointer; }
 .shell :is(.utilities a, .hint a, .hint button):focus-visible { outline: 3px solid var(--cos-focus-dark); outline-offset: 3px; }
 @media (max-width: 720px) { .utilities { order: 2; flex-basis: 100%; } }
+
+/* The private journey leads; fictional playgrounds remain visually separated. */
+.navigation a:nth-child(7){margin-inline-start:auto;border-inline-start:1px solid var(--cos-line-dark);padding-inline-start:18px}
+@media(max-width:720px){.navigation a:nth-child(7){margin-inline-start:0;border-inline-start:0;padding-inline-start:4px}}
+
+.demoBadge{margin-inline-start:6px;padding:2px 5px;border:1px solid #62716d;border-radius:4px;font:9px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--cos-muted-dark)}

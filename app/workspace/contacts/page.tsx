@@ -12,7 +12,8 @@ import { SignOutForm } from "../SignOutForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function ContactsPage() {
+export default async function ContactsPage({ searchParams }: { searchParams?: Promise<{ application?: string | string[] }> } = {}) {
+  const requested = (await searchParams)?.application;
   const configured = getSupabasePublicConfig() !== null;
   if (!configured) {
     return (
@@ -53,6 +54,7 @@ export default async function ContactsPage() {
         </div>
 
         <ContactsWorkspace
+          initialApplicationId={typeof requested === "string" && options.applications?.some(row => row.id === requested) ? requested : ""}
           contacts={result.contacts}
           applications={options.applications ?? []}
           error={result.error ?? options.error}
