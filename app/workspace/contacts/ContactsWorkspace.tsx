@@ -26,6 +26,7 @@ type ContactsWorkspaceProps = {
   error?: string | null;
   contactsAvailable?: boolean;
   notice?: string;
+  initialApplicationId?: string;
 };
 
 type ApplicationSelectProps = {
@@ -339,10 +340,11 @@ export function ContactsWorkspace({
   error,
   contactsAvailable = true,
   notice,
+  initialApplicationId = "",
 }: ContactsWorkspaceProps) {
   const [search, setSearch] = useState("");
   const emptyDraft = { name: "", company: "", email: "", notes: "", applicationId: "" };
-  const [createDraft, setCreateDraft] = useState(emptyDraft);
+  const [createDraft, setCreateDraft] = useState(() => ({ ...emptyDraft, applicationId: applications.some(row => row.id === initialApplicationId) ? initialApplicationId : "" }));
   const createDraftRef = useRef(createDraft);
   const createForm = useRef<HTMLFormElement>(null);
   useEffect(() => { createDraftRef.current = createDraft; }, [createDraft]);

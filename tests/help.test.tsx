@@ -23,8 +23,8 @@ it("links the real workflow and distinguishes pending qualification and unavaila
   }
   const text = screen.getByRole("main").textContent!;
   expect(text).toMatch(/Cloudflare and Figma.*Greenhouse.*Spotify.*Lever/);
-  expect(text).toMatch(/Qualification is in development/);
-  expect(text).toMatch(/manual review/);
+  expect(text).toMatch(/structured review/);
+  expect(text).toMatch(/local and unsaved/);
   expect(text).toMatch(/Save for later.*Add to Today/);
   expect(text).toMatch(/may be unavailable/);
   expect(text).toMatch(/not yet approved or applied to the hosted database/);

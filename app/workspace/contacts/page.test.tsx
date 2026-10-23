@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { redirect } from "next/navigation";
 import { getVerifiedUser } from "@/lib/supabase/server";
@@ -185,4 +185,12 @@ it("redirects unauthenticated visitors without loading contacts", async () => {
 
   expect(redirect).toHaveBeenCalledWith("/login");
   expect(mockedLoadContacts).not.toHaveBeenCalled();
+});
+
+it('carries a preparation application into the new contact form only when owned options contain it', async () => {
+  const {unmount} = render(await ContactsPage({searchParams: Promise.resolve({application:'app-1'})}));
+  expect(within(screen.getByRole('button', {name:'Create contact'}).closest('form')!).getByRole('combobox', {name:'Linked application'})).toHaveValue('app-1');
+  unmount();
+  render(await ContactsPage({searchParams: Promise.resolve({application:'another-owner-id'})}));
+  expect(within(screen.getByRole('button', {name:'Create contact'}).closest('form')!).getByRole('combobox', {name:'Linked application'})).toHaveValue('');
 });
