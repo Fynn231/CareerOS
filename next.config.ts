@@ -7,6 +7,8 @@ const staticExport = process.env.CAREEROS_STATIC_EXPORT === "1";
 const pagesBasePath = process.env.PAGES_BASE_PATH ?? "/CareerOS";
 
 const nextConfig: NextConfig = {
+  // Node worker threads must resolve real parser files, not bundled module IDs.
+  serverExternalPackages: ["@xmldom/xmldom", "yauzl"],
   // Disabled for the authenticated workspace: private, session-scoped responses
   // must not be cached or prefetched as static content. The public demo remains usable.
   cacheComponents: false,

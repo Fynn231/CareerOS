@@ -1,0 +1,26 @@
+.root {
+  max-inline-size: 960px;
+  margin-inline: auto;
+  padding: clamp(20px, 5vw, 56px);
+  color: var(--cos-ink);
+  background: var(--cos-paper);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.eyebrow { color: var(--cos-accent-ink); font: 12px/1.5 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.heading { margin-block: 12px 20px; font: clamp(28px, 5vw, 42px)/1.15 var(--cos-font-editorial); }
+.intro { max-inline-size: 68ch; margin-block-end: 24px; }
+.paper { margin-block: 24px; padding-block: 24px; border-block-start: 1px solid var(--cos-line-paper); }
+.paper h2 { margin-block: 0 16px; font: 26px/1.25 var(--cos-font-editorial); }
+.paper li { padding-block-end: 16px; }
+.root a { color: var(--cos-accent-ink); text-decoration: underline; text-underline-offset: 4px; }
+.root a, .root button { display: inline-flex; align-items: center; min-block-size: 44px; padding: 8px 10px; box-sizing: border-box; }
+.root :is(a, button):focus-visible { outline: 3px solid var(--cos-focus); outline-offset: 3px; }
+.root h2:focus { outline: 2px solid var(--cos-accent-ink); outline-offset: 6px; }
+.foot { border-block-start: 1px solid var(--cos-line-paper); margin-block-start: 32px; padding-block-start: 16px; }
+@media (prefers-reduced-motion: reduce) { .root, .root * { animation: none; transition: none; scroll-behavior: auto; } }
+.progress { color: var(--cos-accent-ink); font: 13px/1.5 var(--font-mono); }
+.actions, .links { display: flex; flex-wrap: wrap; gap: 12px; }
+.actions button { border: 1px solid var(--cos-accent-ink); border-radius: var(--cos-radius); background: var(--cos-panel); color: var(--cos-accent-ink); font: inherit; cursor: pointer; }
+.actions button:disabled { opacity: 0.55; cursor: not-allowed; }
+.actions button:not(:disabled):hover { background: var(--cos-line-paper); }
