@@ -1,3 +1,19 @@
+# Verified recovery and runtime checkpoint — 2026-10-24
+
+- Durable active checkout: `/Users/duality/Documents/Codex/2026-10-23/github-plugin-github-openai-curated-remote-4/work/careeros-active`.
+- Branch: `codex/sprint-2-recovered-20261024`; recovery commit `7effb1d` includes all six restored fixes and the historical handoff. See `git log -2` for the runtime-fix checkpoint added after it.
+- All preservation checksums and the original six-file patch match. `git fsck --full` passes in this bundle-restored checkout; the complete original ancestry is recovered. Canonical checkout and earlier backups were not altered.
+- Origin is GitHub (not the canonical local checkout). DNS still prevents current remote verification. Nothing has been pushed or merged.
+- Recovered tests: 580/580 pass. Webpack production build and its generated route typecheck pass. Fresh full lint/typecheck/test evidence is saved with the recovery artifacts.
+- Found/fixed: overescaped Webpack global stylesheet regex. Production CSS now demonstrably includes actual Tailwind utilities, rather than trusting compilation alone.
+- Found/fixed: actual Webpack-bundled DOCX worker failed module resolution despite source tests passing. A separate native application-root resolver now handles numeric bundled module IDs, while static references preserve output tracing and existing parser bounds. Production build is warning-free. Real bundled worker extracts synthetic literal text and rejects an invalid archive.
+- `npm run verify:build` reproduces emitted-CSS and actual built-worker checks offline. It imports the route's registrations but issues no request, upload or auth operation. Node may emit a harmless module-type warning for the synthetic TypeScript fixture; do not add global package module settings just to silence it.
+- Real browser/authenticated persistence/mobile/art-crop acceptance remains BLOCKED/UNVERIFIED; the previous local listen and browser file-URL policy failures were not repeatedly retried or evaded.
+- See `docs/acceptance-runbook.md` for exact local preview and primary journey/privacy/visual cases. `scripts/acceptance-schema-readonly.sql` is metadata-only SQL for the intended Supabase project. No hosted migration/config/data change or live test fixture was made. Resume-library and discovery-identity hosted readiness remains UNKNOWN.
+- Next: run the real production server on a host that permits local HTTP, perform the documented browser lifecycle with an approved disposable setup, inspect actual character crops, and obtain read-only hosted schema/config readback before proposing missing SQL. Do not add features before these gates pass. Private beta is not yet freshly accepted.
+
+---
+
 # Current recovery checkpoint — 2026-10-24
 
 This section supersedes the historical handoff below.
