@@ -77,7 +77,7 @@ beforeEach(() => {
 });
 
 it("renders owner contacts, linked applications, and owned application options", async () => {
-  render(await ContactsPage());
+  render(await ContactsPage({}));
 
   expect(mockedGetUser).toHaveBeenCalledWith({ readOnly: true });
   expect(mockedLoadContacts).toHaveBeenCalledWith(client);
@@ -104,7 +104,7 @@ it("shows feature-unavailable instead of empty when the contacts table is missin
     notice: "Contacts are unavailable until the database migration is applied.",
   });
 
-  render(await ContactsPage());
+  render(await ContactsPage({}));
 
   expect(
     screen.getByText(/Contacts are unavailable until the database migration is applied/),
@@ -127,7 +127,7 @@ it("shows a query error instead of empty success", async () => {
     contactsAvailable: false,
   });
 
-  render(await ContactsPage());
+  render(await ContactsPage({}));
 
   expect(screen.getByText("Unable to load contacts right now.")).toHaveAttribute(
     "role",
@@ -142,7 +142,7 @@ it("shows a query error instead of empty success", async () => {
 
 it("fails closed when application options fail rather than clearing an existing link", async () => {
   mockedLoadOptions.mockResolvedValueOnce({ applications: null, error: "Unable to load contacts right now." });
-  render(await ContactsPage());
+  render(await ContactsPage({}));
   expect(screen.getByRole("alert")).toHaveTextContent("Unable to load contacts right now.");
   expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Create contact" })).not.toBeInTheDocument();
@@ -155,7 +155,7 @@ it("renders the real empty state when the owner has no contacts", async () => {
     contactsAvailable: true,
   });
 
-  render(await ContactsPage());
+  render(await ContactsPage({}));
 
   expect(screen.getByText("No contacts yet.")).toBeInTheDocument();
   expect(
@@ -167,7 +167,7 @@ it("renders the real empty state when the owner has no contacts", async () => {
 it("shows a configuration notice without touching the provider", async () => {
   mockedConfig.mockReturnValueOnce(null);
 
-  render(await ContactsPage());
+  render(await ContactsPage({}));
 
   expect(screen.getByText(/Supabase is not configured/)).toBeInTheDocument();
   expect(mockedGetUser).not.toHaveBeenCalled();
@@ -181,7 +181,7 @@ it("redirects unauthenticated visitors without loading contacts", async () => {
     error: new Error("bad session"),
   });
 
-  await expect(ContactsPage()).rejects.toThrow("NEXT_REDIRECT");
+  await expect(ContactsPage({})).rejects.toThrow("NEXT_REDIRECT");
 
   expect(redirect).toHaveBeenCalledWith("/login");
   expect(mockedLoadContacts).not.toHaveBeenCalled();
