@@ -1,5 +1,7 @@
 import { Worker } from 'node:worker_threads';
 import { createRequire } from 'node:module';
+import * as nodeModule from 'node:module';
+import { join } from 'node:path';
 import { MAX_BODY_BYTES } from './resume-library';
 
 export async function readBoundedBody(request: Request, cap = MAX_BODY_BYTES): Promise<Uint8Array> {
@@ -127,10 +129,15 @@ async function preflight() {
 `;
 export async function parseDocx(bytes: Uint8Array, timeoutMs = 5000): Promise<string> {
   const require = createRequire(import.meta.url);
+  // Bundlers may replace static require.resolve calls with numeric module IDs.
+  // Construct a separate native resolver at runtime; workers need actual files.
+  // Reflect.apply prevents Webpack from substituting its empty context resolver.
+  // Next must be started from the application root (also true of standalone).
+  const runtimeRequire = Reflect.apply(Reflect.get(nodeModule, 'createRequire'), undefined, [join(process.cwd(), 'package.json')]);
   // Preserve static dependency references for Next's output tracing. Turbopack
   // rewrites them to module IDs; a Node worker needs real filesystem paths.
   const workerPath = (name: string, reference: string | number): string =>
-    typeof reference === 'string' ? reference : Reflect.apply(Reflect.get(require, 'resolve'), require, [name]);
+    typeof reference === 'string' ? reference : runtimeRequire.resolve(name);
   return new Promise((resolve, reject) => {
     const worker = new Worker(workerSource, { eval: true, workerData: { bytes, xmldom: workerPath('@xmldom/xmldom', require.resolve('@xmldom/xmldom')), yauzl: workerPath('yauzl', require.resolve('yauzl')) }, resourceLimits: { maxOldGenerationSizeMb: 96, maxYoungGenerationSizeMb: 16, stackSizeMb: 4 } });
     let settled = false;
