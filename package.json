@@ -14,7 +14,8 @@
     "resumes:check": "python3 scripts/resume-prep.py check",
     "resumes:recommend": "node scripts/resume-recommend.mjs",
     "resumes:test": "python3 -m unittest discover -s scripts -p 'test_*.py'",
-    "build:pages": "node scripts/build-pages.mjs"
+    "build:pages": "node scripts/build-pages.mjs",
+    "build:webpack": "next build --webpack"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

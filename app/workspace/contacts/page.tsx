@@ -12,7 +12,7 @@ import { SignOutForm } from "../SignOutForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function ContactsPage({ searchParams }: { searchParams?: Promise<{ application?: string | string[] }> } = {}) {
+export default async function ContactsPage({ searchParams }: { searchParams?: Promise<{ application?: string | string[] }> }) {
   const requested = (await searchParams)?.application;
   const configured = getSupabasePublicConfig() !== null;
   if (!configured) {

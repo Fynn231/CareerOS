@@ -20,6 +20,16 @@ const nextConfig: NextConfig = {
     trailingSlash: true,
     env: { NEXT_PUBLIC_CAREEROS_STATIC_DEMO: "1" },
   }),
+  // Supported alternative build engine for environments that block Turbo's CSS-worker socket.
+  // Use the identical installed Tailwind loader only on the global stylesheet.
+  webpack(config) {
+    config.module.rules.push({
+      test: /[\\/]app[\\/]globals\.css$/,
+      enforce: "pre",
+      use: [{ loader: "@tailwindcss/turbopack" }],
+    });
+    return config;
+  },
   turbopack: {
     rules: {
       // Keep component .module.css files on the native CSS-module pipeline.

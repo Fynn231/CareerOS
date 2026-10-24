@@ -8,7 +8,7 @@ vi.mock("@/lib/supabase/config", () => ({
 
 describe("login page (mocked config, not live integration)", () => {
   it("shows a generic authentication error and no raw details", async () => {
-    render(await LoginPage({ searchParams: { error: "auth" } }));
+    render(await LoginPage({ searchParams: Promise.resolve({ error: "auth" }) }));
     expect(screen.getByText("Unable to complete authentication. Try again.")).toBeInTheDocument();
     expect(screen.queryByText(/raw provider/i)).not.toBeInTheDocument();
   });
