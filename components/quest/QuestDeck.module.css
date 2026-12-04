@@ -17,6 +17,7 @@
 .header nav { display: flex; align-items: center; gap: 22px; margin-left: auto; }
 .header a { display: inline-flex; align-items: center; color: #d1dbd5; text-decoration: none; font-size: 12px; }
 .header a:hover { color: #a9d9c0; text-decoration: underline; }
+.navNote { color: #8fa69b; font-size: 12px; font-style: italic; }
 .session { border: 1px solid #53665e; padding: 7px 10px; border-radius: 3px; color: #bcd9c6; font: 10px ui-monospace, monospace; letter-spacing: 1.2px; text-transform: uppercase; }
 .intro { max-width: 1420px; margin: 27px auto 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .eyebrow { font: 10px ui-monospace, SFMono-Regular, monospace; letter-spacing: 2px; text-transform: uppercase; color: #a9d9c0; margin: 0 0 8px; }
@@ -103,7 +104,7 @@
   .header { flex-wrap: wrap; padding: 10px 0 4px; gap: 0; }
   .brand { font-size: 22px; flex: 1; }
   .header nav { gap: 18px; }
-  .header a { font-size: 10px; }
+  .header a, .navNote { font-size: 10px; }
   .brand svg { width: 26px; }
   .intro { margin: 20px 0 16px; align-items: flex-start; gap: 10px; }
   .intro h1 { font-size: 35px; }
