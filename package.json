@@ -13,7 +13,8 @@
     "resumes:import": "python3 scripts/resume-prep.py import",
     "resumes:check": "python3 scripts/resume-prep.py check",
     "resumes:recommend": "node scripts/resume-recommend.mjs",
-    "resumes:test": "python3 -m unittest discover -s scripts -p 'test_*.py'"
+    "resumes:test": "python3 -m unittest discover -s scripts -p 'test_*.py'",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
