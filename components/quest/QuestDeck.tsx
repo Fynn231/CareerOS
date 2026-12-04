@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { isInteractive } from './interaction';
 import { PlayerRail } from './PlayerRail';
+import { STATIC_DEMO } from '@/lib/static-demo';
 import { FitDossier } from './FitDossier';
 import { EncounterCard } from './EncounterCard';
 import { encounters } from './fixtures';
@@ -28,7 +29,7 @@ export function QuestDeck({ jobs = encounters }: { jobs?: Encounter[] }) {
     <header className={s.header}>
       <div className={s.brand}><svg viewBox="0 0 40 48" aria-hidden="true"><path d="m20 2 17 10v23L20 46 3 35V12Z" fill="none" stroke="#acd9be" /><path d="m20 9 5 12 10 3-10 4-5 12-5-12-10-4 10-3Z" fill="#acd9be" /></svg>Career<span>OS</span></div>
       <span className={s.session}>Session demo</span>
-      <nav aria-label="CareerOS navigation"><Link href="/prepare" prefetch={false}>Application prep ↗</Link><Link href="/tracker" prefetch={false}>Classic tracker ↗</Link><Link href="/workspace" prefetch={false}>Private workspace ↗</Link></nav>
+      <nav aria-label="CareerOS navigation"><Link href="/prepare" prefetch={false}>Application prep ↗</Link><Link href="/tracker" prefetch={false}>Classic tracker ↗</Link>{STATIC_DEMO ? <span className={s.navNote} title="The private workspace needs a Supabase backend and is not part of this static demo.">Private workspace · runs locally</span> : <Link href="/workspace" prefetch={false}>Private workspace ↗</Link>}</nav>
     </header>
     <div className={s.intro}><div><p className={s.eyebrow}>The encounter desk / Chapter 01</p><h1>Explore your next chapter.</h1><p>Seven fictional possibilities. Find your territory, meet a stretch challenge, build your party.</p></div><button className={s.partyButton} aria-expanded={roster} onClick={() => {setRoster(!roster); setFeedback('');}}>Build your party ({state.saved.length})</button></div>
     <div className={s.layout}>
