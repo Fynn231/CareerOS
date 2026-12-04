@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // `npm run build:pages` sets CAREEROS_STATIC_EXPORT=1 to produce the memory-only public demo
-// (/, /quest, /tracker, /prepare) as static files for GitHub Pages. The project site lives at
+// (/, /quest, /tracker) as static files for GitHub Pages. The project site lives at
 // https://<user>.github.io/CareerOS/, so every route and asset needs that base path.
 const staticExport = process.env.CAREEROS_STATIC_EXPORT === "1";
 const pagesBasePath = process.env.PAGES_BASE_PATH ?? "/CareerOS";

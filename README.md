@@ -43,10 +43,11 @@ npm run test       # Vitest
 
 ## Static demo for GitHub Pages
 
-`npm run build:pages` exports the memory-only demo (`/`, `/quest`, `/tracker`, `/prepare`) to `out/`
+`npm run build:pages` exports the memory-only demo (`/`, `/quest`, `/tracker`) to `out/`
 with the base path `/CareerOS` (override with `PAGES_BASE_PATH`). The backend routes (`/login`,
-`/workspace`, `/auth`) and the request proxy cannot run on a static host, so the script moves them
-out of the route tree for that build only and restores them afterwards. In the static build, links to
+`/workspace`, `/auth`) and the request proxy cannot run on a static host, and `/prepare` needs a
+locally generated private bundle, so the script moves them out of the route tree for that build
+only and restores them afterwards. Links to `/prepare` are hidden in the static build. In the static build, links to
 the private workspace become a plain "runs locally" label, and unknown paths show a 404 page that
 explains this.
 
