@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the memory-only public demo as a static site for GitHub Pages (output: ./out).
+// Builds the memory-only public demo (/, /quest, /tracker) as a static site for GitHub Pages (output: ./out).
 //
 // Static export cannot include the backend routes (proxy, server actions, auth callback),
 // so they are moved out of the route tree for the duration of the build and always
@@ -11,6 +11,8 @@ const hidden = [
   ['app/login', 'app/_static-hidden-login'],
   ['app/workspace', 'app/_static-hidden-workspace'],
   ['app/auth', 'app/_static-hidden-auth'],
+  // Local resume-bundle tool: works statically, but is an empty screen for public visitors.
+  ['app/prepare', 'app/_static-hidden-prepare'],
   ['proxy.ts', 'proxy.static-hidden.ts.txt'],
   ['proxy.test.ts', 'proxy.test.static-hidden.ts.txt'],
 ];
@@ -27,7 +29,7 @@ for (const [original, stash] of hidden) {
   if (existsSync(stash)) throw new Error(`Refusing to build: both ${original} and ${stash} exist.`);
 }
 
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { restore(); process.exit(130); });
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { restore(); process.exit(130); });
 
 let status = 1;
 try {
