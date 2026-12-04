@@ -41,6 +41,20 @@ npm run typecheck  # TypeScript
 npm run test       # Vitest
 ```
 
+## Static demo for GitHub Pages
+
+`npm run build:pages` exports the memory-only demo (`/`, `/quest`, `/tracker`) to `out/`
+with the base path `/CareerOS` (override with `PAGES_BASE_PATH`). The backend routes (`/login`,
+`/workspace`, `/auth`) and the request proxy cannot run on a static host, and `/prepare` needs a
+locally generated private bundle, so the script moves them out of the route tree for that build
+only and restores them afterwards. Links to `/prepare` are hidden in the static build. In the static build, links to
+the private workspace become a plain "runs locally" label, and unknown paths show a 404 page that
+explains this.
+
+Deploying: in the repository settings, set Pages → Source to "GitHub Actions", then run the
+"Deploy demo to GitHub Pages" workflow by hand. The site appears at
+`https://<user>.github.io/CareerOS/`.
+
 ## Classic tracker behavior (`/tracker`)
 
 - All application records, follow-ups, and stage events are stored in component state only.
