@@ -13,7 +13,7 @@ and Security+ guide the explanatory dossier; no additional experience is assumed
 
 The public demo is memory-only: refresh clears party/name changes. No cookies, browser storage,
 real openings, applications, XP, salaries, or recruitment probabilities are created by Quest mode.
-All illustrations are original inline SVG; no remote assets or font services are used.
+Encounter characters use original locally stored generated astral-guild artwork, with authored inline SVG fallbacks. No remote image or font services are required at runtime. See public/art/README.md for provenance.
 See [quest deck evidence](docs/quest-deck-evidence.md) for validation and browser-QA limits.
 
 ## Requirements
@@ -89,6 +89,56 @@ Without them, the workspace shows an explicit not-configured state and no authen
 
 The public demos at `/`, `/quest`, and `/tracker` remain credential-free and independent.
 
+### Application follow-ups
+
+Each private application can store one optional date-only follow-up (`follow_up_date`) and a
+completion flag (`follow_up_completed`). The workspace queue groups overdue, today, upcoming,
+done, and unscheduled items using the explicit `America/New_York` calendar date. Completion
+requires a date, and only real `YYYY-MM-DD` dates are accepted.
+
+Apply the additive follow-up migration
+`supabase/migrations/20261021000000_add_application_followups.sql` with your normal authorized
+migration workflow. Until it is applied, the workspace keeps legacy create/edit/delete/search
+working and shows an explicit follow-up-unavailable notice. The migration is covered by local
+PGlite policy/constraint tests. Building the app does not apply hosted migrations; verify the
+schema readback and authenticated owner workflow separately for each configured project.
+
+### Recruiter contacts
+
+The private workspace also provides `/workspace/contacts`, an owner-private contact list with
+search, create, edit, and confirmed delete. Contacts may optionally link to one of the owner's
+applications; the link is validated by both the server action and a composite database foreign
+key so cross-owner links are rejected. Drafts remain in place when a save fails, including after
+a native action reset.
+
+Apply the additive contacts migration
+`supabase/migrations/20261021010000_create_contacts.sql` with your normal authorized migration
+workflow. It adds owner-only forced RLS, narrow authenticated CRUD grants, a hardened timestamp
+trigger, and the required unique applications `(id, owner_id)` key. Until it is applied, the
+original workspace remains functional and the contacts route shows an explicit unavailable
+notice instead of an empty list. The migration and validation/search behavior are covered by
+local PGlite and unit tests; hosted schema readback and authenticated owner workflows still need
+separate live verification.
+
+### Resume references
+
+The private workspace also provides `/workspace/resumes`, an owner-private history of manually
+recorded resume-reference metadata linked to one of the owner's applications. A reference stores
+a strict literal version key, an optional exactly-64-character SHA-256 value, and an optional
+rationale. History is append/delete only; it is not edited in place. Source and hash values are
+recorded by the user: this feature does not store or read documents, does not verify or compute a
+hash, is not an ATS attachment, and is not submission evidence or verified source approval.
+
+Apply the additive migration
+`supabase/migrations/20261021020000_create_resume_references.sql` with your normal authorized
+migration workflow. It adds owner-only forced RLS, authenticated SELECT/INSERT/DELETE grants with
+no UPDATE path, and a composite `(application_id, owner_id)` foreign key to applications with
+`ON DELETE CASCADE`. Until it is applied, `/workspace/resumes` shows an explicit unavailable
+notice instead of an empty history. The migration, validation, query, action, and UI behavior are
+covered by local PGlite and unit/component tests; the migration has not been applied to a hosted
+project, and hosted schema readback plus authenticated owner workflows still need separate live
+verification.
+
 ## Local verification vs. live Supabase
 
 Locally verified:
@@ -101,11 +151,11 @@ Still pending (not run here):
 - hosted OAuth,
 - production cookie refresh over a deployed host,
 - live owner-isolation enforcement against a Supabase project.
-No remote CI run has been verified.
+The latest remote CI run was verified separately on GitHub at commit `f74961487e436bb208a318409d6a9522d233a5bf`.
 
 ## CI
 
-A GitHub Actions workflow is configured to run `npm ci`, `npm run test`, `npm run lint`, `npm run typecheck`, and `npm run build` without credentials. The workflow has not been run or verified on a remote runner yet.
+A GitHub Actions workflow runs `npm ci`, `npm run test`, `npm run lint`, `npm run typecheck`, and `npm run build` without credentials. The latest verified run passed on GitHub Actions at commit `f74961487e436bb208a318409d6a9522d233a5bf` (run `39394631112`).
 
 ## Workspace UX and offline status
 

@@ -5,6 +5,10 @@ import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { WorkspaceApplications } from "./WorkspaceApplications";
 import { SignOutForm } from "./SignOutForm";
 import { STAGES } from "@/domain/types";
+import { loadWorkspaceApplications } from "@/lib/followups-query";
+import { newYorkDate } from "@/lib/followups";
+import { buildWorkspaceSnapshot } from "@/lib/workspace-snapshot";
+import { WorkspaceSnapshot } from "./WorkspaceSnapshot";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +20,8 @@ type DbApplication = {
   notes: string | null;
   posting_url: string | null;
   applied_date: string | null;
+  follow_up_date: string | null;
+  follow_up_completed: boolean;
 };
 
 export default async function WorkspacePage() {
@@ -40,12 +46,9 @@ export default async function WorkspacePage() {
   const { user, error, client } = await getVerifiedUser({ readOnly: true });
   if (error || !user || !client) redirect("/login");
 
-  const { data, error: queryError } = await client
-    .from("applications")
-    .select("id, company, role, stage, notes, posting_url, applied_date")
-    .order("updated_at", { ascending: false });
+  const result = await loadWorkspaceApplications(client);
 
-  if (queryError) {
+  if (result.error || result.applications === null) {
     return (
       <main className="min-h-screen bg-stone-100 px-4 py-10 text-slate-900">
         <div className="mx-auto max-w-2xl rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
@@ -61,7 +64,15 @@ export default async function WorkspacePage() {
     );
   }
 
-  const applications = (data as DbApplication[] | null) ?? [];
+  const applications = (result.applications as DbApplication[]) ?? [];
+  const asOf = new Date();
+  const snapshot = buildWorkspaceSnapshot({
+    rows: applications,
+    totalCount: result.totalCount,
+    complete: result.complete,
+    asOf,
+    followUpsAvailable: result.followUpsAvailable,
+  });
 
   return (
     <main className="min-h-screen bg-stone-100 px-4 py-10 text-slate-900">
@@ -75,10 +86,21 @@ export default async function WorkspacePage() {
           </div>
           <SignOutForm />
         </div>
+        <p className="text-sm"><Link className="text-teal-700 underline" href="/workspace/discover">Discover real jobs</Link></p>
+        <WorkspaceSnapshot snapshot={snapshot} />
         <WorkspaceApplications
           applications={applications}
           stages={STAGES}
+          today={newYorkDate(asOf)}
+          followUpsAvailable={result.followUpsAvailable}
+          followUpNotice={result.notice}
         />
+        <p className="text-sm">
+          <Link className="text-teal-700 underline" href="/workspace/contacts">Recruiter contacts</Link>
+        </p>
+        <p className="text-sm">
+          <Link className="text-teal-700 underline" href="/workspace/resume-library">Resume Library</Link>
+        </p>
         <p className="text-sm">
           <Link className="text-teal-700 underline" href="/">Return to credential-free demo</Link>
         </p>

@@ -1,0 +1,18 @@
+import { render, screen } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
+import Page, { dynamic } from './page';
+import { getSupabasePublicConfig } from '@/lib/supabase/config';
+import { getVerifiedUser } from '@/lib/supabase/server';
+import { loadTodayApplications } from '@/lib/today-queue-query';
+import { redirect } from 'next/navigation';
+vi.mock('@/lib/supabase/config', () => ({ getSupabasePublicConfig: vi.fn() }));
+vi.mock('@/lib/supabase/server', () => ({ getVerifiedUser: vi.fn() }));
+vi.mock('@/lib/today-queue-query', () => ({ loadTodayApplications: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }), redirect: vi.fn(() => { throw new Error('REDIRECT'); }) }));
+vi.mock('./actions', () => ({ updateTodayIntentAction: vi.fn() }));
+const client = { from: vi.fn() };
+beforeEach(() => { vi.resetAllMocks(); vi.mocked(getSupabasePublicConfig).mockReturnValue({ url: 'https://example.invalid', anonKey: 'fixture' }); vi.mocked(getVerifiedUser).mockResolvedValue({ user: { id: 'owner' } as never, client: client as never, error: null }); vi.mocked(loadTodayApplications).mockResolvedValue({ applications: [], available: true, complete: true }); });
+it('composes dynamic authenticated owner query and real queue', async () => { expect(dynamic).toBe('force-dynamic'); render(await Page()); expect(getVerifiedUser).toHaveBeenCalledWith({ readOnly: true }); expect(loadTodayApplications).toHaveBeenCalledWith(client, 'owner'); expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument(); expect(screen.getByText(/No saved jobs yet/)).toBeInTheDocument(); });
+it('does not access provider when configuration is missing', async () => { vi.mocked(getSupabasePublicConfig).mockReturnValue(null); render(await Page()); expect(screen.getByRole('status')).toHaveTextContent('Supabase is not configured'); expect(getVerifiedUser).not.toHaveBeenCalled(); expect(loadTodayApplications).not.toHaveBeenCalled(); });
+it('redirects unverified sessions before reading applications', async () => { vi.mocked(getVerifiedUser).mockResolvedValue({ user: null, client: null, error: new Error('unauthorized') }); await expect(Page()).rejects.toThrow('REDIRECT'); expect(redirect).toHaveBeenCalledWith('/login'); expect(loadTodayApplications).not.toHaveBeenCalled(); });
+it('renders migration unavailable as disabled workflow rather than empty success', async () => { vi.mocked(loadTodayApplications).mockResolvedValue({ applications: null, available: false, complete: false, notice: 'Apply the database migration first.' }); render(await Page()); expect(screen.getByRole('status')).toHaveTextContent('migration'); expect(screen.queryByRole('button')).not.toBeInTheDocument(); expect(screen.queryByText(/No saved jobs yet/)).not.toBeInTheDocument(); });
