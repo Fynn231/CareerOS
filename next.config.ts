@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
     basePath: pagesBasePath,
     // Emit /tracker/index.html so GitHub Pages serves /CareerOS/tracker/ without rewrites.
     trailingSlash: true,
-    env: { NEXT_PUBLIC_CAREEROS_STATIC_DEMO: "1", NEXT_PUBLIC_BASE_PATH: pagesBasePath },
+    env: { NEXT_PUBLIC_CAREEROS_STATIC_DEMO: "1" },
     // Tests import the hidden workspace routes, so the build-time typecheck would fail here.
     // `npm run typecheck` (CI) still checks the whole project with every route present.
     typescript: { ignoreBuildErrors: true },
