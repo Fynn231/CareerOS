@@ -1,0 +1,154 @@
+/**
+ * CSV/JSON import preview for application records. Parses and classifies rows; saves nothing.
+ */
+import { isHttpUrl } from '@/domain/validation';
+import { countApplications } from './application-records';
+import {
+  isConfirmingKind, isEventKind, isValidTimeZoneName, matchApplication, normalizeEmployer, normalizeRequisition,
+  normalizeTitle, type ApplicationRecord, type RecordEvent, type Track,
+} from './application-records';
+
+export const IMPORT_FIELDS = [
+  'employer', 'title', 'requisition_id', 'canonical_url', 'track', 'status', 'evidence_kind', 'evidence_date',
+  'evidence_id', 'resume_version', 'blocker', 'next_action', 'owner', 'deadline', 'deadline_tz',
+] as const;
+export type RawRow = Partial<Record<(typeof IMPORT_FIELDS)[number], string>>;
+
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = []; let field = ''; let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { field += '"'; i += 1; }
+      else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') { row.push(field); field = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i += 1;
+      row.push(field); field = '';
+      if (row.some(v => v !== '')) rows.push(row);
+      row = [];
+    } else field += ch;
+  }
+  row.push(field);
+  if (row.some(v => v !== '')) rows.push(row);
+  return rows;
+}
+
+export function parseImport(text: string, format: 'csv' | 'json'): { rows: RawRow[]; errors: { row: number; message: string }[] } {
+  if (format === 'json') {
+    try {
+      const data: unknown = JSON.parse(text);
+      if (!Array.isArray(data)) return { rows: [], errors: [{ row: 0, message: 'JSON import must be an array of records.' }] };
+      return { rows: data.map(item => Object.fromEntries(Object.entries(item ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)])) as RawRow), errors: [] };
+    } catch {
+      return { rows: [], errors: [{ row: 0, message: 'File is not valid JSON.' }] };
+    }
+  }
+  const [header, ...body] = parseCsv(text);
+  if (!header) return { rows: [], errors: [{ row: 0, message: 'File is empty.' }] };
+  const keys = header.map(h => h.trim());
+  return { rows: body.map(cells => Object.fromEntries(keys.map((k, i) => [k, (cells[i] ?? '').trim()])) as RawRow), errors: [] };
+}
+
+export type PreviewLabel = 'new' | 'exact' | 'needs_review' | 'duplicate_receipt' | 'invalid';
+export type PreviewRow = { row: number; label: PreviewLabel; reason: string; matchId: string | null; raw: RawRow };
+export type Preview = {
+  rows: PreviewRow[];
+  summary: {
+    confirmedMain: number; pendingConfirmation: number; blocked: number; ready: number;
+    sideIncomeConfirmed: number; invalid: number; needsReview: number; canCommit: boolean;
+  };
+};
+
+const STAGES = ['saved', 'applied', 'screening', 'interview', 'offer', 'rejected', 'withdrawn'];
+
+function validate(raw: RawRow): string | null {
+  if (!raw.employer?.trim()) return 'Employer is required.';
+  if (!raw.title?.trim()) return 'Title is required.';
+  if (raw.track && raw.track !== 'main' && raw.track !== 'side_income') return 'Track must be main or side_income.';
+  if (raw.status && !STAGES.includes(raw.status)) return 'Status is not a known stage.';
+  if (raw.evidence_kind && !isEventKind(raw.evidence_kind)) return 'Evidence kind is not recognised.';
+  if (raw.canonical_url && !isHttpUrl(raw.canonical_url)) return 'URL must be http or https.';
+  if (raw.deadline) {
+    if (Number.isNaN(new Date(raw.deadline).getTime())) return 'Deadline is not a valid date and time.';
+    if (!isValidTimeZoneName(raw.deadline_tz ?? null)) return 'A deadline needs a valid timezone name.';
+  }
+  return null;
+}
+
+type Pending = { id: string; record: ApplicationRecord; confirming: Set<string> };
+
+export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], existingEvents: RecordEvent[]): Preview {
+  const records: ApplicationRecord[] = [...existing];
+  const pending = new Map<string, Pending>();
+  const keysByApp = new Map<string, Set<string>>();
+  for (const ev of existingEvents) {
+    if (!isConfirmingKind(ev.kind)) continue;
+    const set = keysByApp.get(ev.applicationId) ?? new Set<string>();
+    set.add(ev.dedupeKey ?? `${ev.kind}|${ev.occurredAt.slice(0, 10)}`);
+    keysByApp.set(ev.applicationId, set);
+  }
+  const out: PreviewRow[] = [];
+  const synthetic: RecordEvent[] = [...existingEvents];
+  let nextId = 1;
+
+  rawRows.forEach((raw, index) => {
+    const row = index + 1;
+    const problem = validate(raw);
+    if (problem) { out.push({ row, label: 'invalid', reason: problem, matchId: null, raw }); return; }
+    const match = matchApplication({ employer: raw.employer!, title: raw.title!, requisitionId: raw.requisition_id }, records);
+    if (match.kind === 'review') {
+      out.push({ row, label: 'needs_review', reason: match.reason, matchId: match.ids[0], raw });
+      return;
+    }
+    let id: string; let label: PreviewLabel; let reason: string;
+    if (match.kind === 'exact') { id = match.id; label = 'exact'; reason = match.reason; }
+    else {
+      id = `import-${nextId++}`;
+      const record: ApplicationRecord = {
+        id, employer: raw.employer!.trim(), title: raw.title!.trim(), requisitionId: normalizeRequisition(raw.requisition_id),
+        canonicalUrl: raw.canonical_url || null, location: null, track: (raw.track || 'main') as Track,
+        stage: raw.status || 'saved', discoverySource: null, discoveryJobId: null,
+      };
+      records.push(record); pending.set(id, { id, record, confirming: new Set() });
+      label = 'new'; reason = 'No existing record matches.';
+    }
+    const kind = isEventKind(raw.evidence_kind) ? raw.evidence_kind : null;
+    if (kind && isConfirmingKind(kind)) {
+      const key = raw.evidence_id || `${normalizeEmployer(raw.employer!)}|${normalizeRequisition(raw.requisition_id) ?? normalizeTitle(raw.title!)}|${kind}|${raw.evidence_date ?? ''}`;
+      const set = keysByApp.get(id) ?? new Set<string>();
+      const alreadyConfirmed = (synthetic.some(e => e.applicationId === id && isConfirmingKind(e.kind)));
+      if (set.has(key)) { label = 'duplicate_receipt'; reason = 'This receipt is already recorded. The count does not change.'; }
+      else if (alreadyConfirmed) { label = 'duplicate_receipt'; reason = 'This application already has a confirmation. A second receipt does not add to the count.'; set.add(key); }
+      else set.add(key);
+      keysByApp.set(id, set);
+      if (!alreadyConfirmed) {
+        synthetic.push({ applicationId: id, kind, occurredAt: `${raw.evidence_date || '1970-01-01'}T00:00:00Z`, dedupeKey: key, deadlineAt: null, deadlineTz: null, completedAt: null, detail: null });
+      }
+    } else if (kind) {
+      synthetic.push({ applicationId: id, kind, occurredAt: `${raw.evidence_date || '1970-01-01'}T00:00:00Z`, dedupeKey: raw.evidence_id || null,
+        deadlineAt: raw.deadline ? new Date(raw.deadline).toISOString() : null, deadlineTz: raw.deadline_tz || null, completedAt: null, detail: null });
+    }
+    if (raw.blocker) {
+      synthetic.push({ applicationId: id, kind: 'blocker_opened', occurredAt: '9999-01-01T00:00:00Z', dedupeKey: null, deadlineAt: null, deadlineTz: null, completedAt: null,
+        detail: { issue: raw.blocker, nextAction: raw.next_action ?? '', tried: '', saved: '', group: 'other' } });
+    } else if (raw.resume_version && raw.status === 'saved') {
+      synthetic.push({ applicationId: id, kind: 'prepared', occurredAt: '1970-01-01T00:00:00Z', dedupeKey: null, deadlineAt: null, deadlineTz: null, completedAt: null, detail: null });
+    }
+    out.push({ row, label, reason, matchId: id, raw });
+  });
+
+  const counts = countApplications(records, synthetic);
+  const invalid = out.filter(r => r.label === 'invalid').length;
+  return {
+    rows: out,
+    summary: {
+      confirmedMain: counts.confirmed, pendingConfirmation: counts.pendingConfirmation, blocked: counts.blocked,
+      ready: counts.ready, sideIncomeConfirmed: counts.sideIncomeConfirmed, invalid,
+      needsReview: out.filter(r => r.label === 'needs_review').length, canCommit: invalid === 0,
+    },
+  };
+}

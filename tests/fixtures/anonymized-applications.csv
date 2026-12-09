@@ -1,0 +1,9 @@
+employer,title,requisition_id,canonical_url,track,status,evidence_kind,evidence_date,evidence_id,resume_version,blocker,next_action,deadline,deadline_tz
+Harbor County IT,Help Desk Analyst,REQ-1042,https://example.com/jobs/harbor-1042,main,applied,portal_confirmation,2026-12-08,conf-harbor-1042,RT-Support v2,,,,
+Harbor County IT,Help Desk Analyst,REQ-1042,https://example.com/jobs/harbor-1042,main,applied,employer_receipt,2026-12-08,mail-harbor-1042,RT-Support v2,,,,
+Harbor County IT,Help Desk Analyst,REQ-1043,https://example.com/jobs/harbor-1043,main,saved,,,,,,,,
+Meridian Biologics,IT Systems Analyst,R-7731,https://example.com/jobs/meridian-7731,main,saved,,,,RT-Systems-QA v1,email verification code needed,Enter the code sent to the applicant,,
+Lakeshore Health,Service Desk Associate,,https://example.com/jobs/lakeshore-sd,main,applied,,,,RT-Support v2,,,,
+Lakeshore Health Inc.,Service Desk Associate,,,main,saved,,,,,,,,
+Northwind Robotics,Junior QA Analyst,NW-88,https://example.com/jobs/northwind-88,main,screening,assessment_invite,2026-12-09,inv-nw-88,RT-Systems-QA v1,,Complete the online assessment,2026-12-10T17:00,America/Chicago
+Pixel Freelance Studio,Part-time Support Contractor,PF-3,,side_income,applied,portal_confirmation,2026-12-07,conf-pf-3,,,,,

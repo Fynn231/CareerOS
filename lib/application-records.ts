@@ -1,0 +1,201 @@
+/**
+ * Receipt-aware application records (pure core, no I/O).
+ *
+ * Rules enforced here:
+ *  - A submission counts only after an employer receipt or a clear portal confirmation.
+ *    `applied` with no such evidence is "pending confirmation": unverified, not failed.
+ *  - Identity: same employer + requisition (or same discovery identity) is one record;
+ *    different requisitions are always distinct; uncertain matches go to review.
+ *  - A blocker affects one application only.
+ *  - Deadlines are shown in their own timezone; a missing deadline or timezone is said, never guessed.
+ */
+export type Track = 'main' | 'side_income';
+
+export const EVENT_KINDS = [
+  'prepared', 'authorized', 'employer_receipt', 'portal_confirmation', 'assessment_invite',
+  'interview_invite', 'recruiter_reply', 'rejection', 'offer', 'blocker_opened', 'blocker_resolved',
+] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+
+export const CONFIRMING_KINDS: readonly EventKind[] = ['employer_receipt', 'portal_confirmation'];
+export const isConfirmingKind = (kind: string): boolean => (CONFIRMING_KINDS as readonly string[]).includes(kind);
+export const isEventKind = (value: unknown): value is EventKind =>
+  typeof value === 'string' && (EVENT_KINDS as readonly string[]).includes(value);
+
+export type ApplicationRecord = {
+  id: string;
+  employer: string;
+  title: string;
+  requisitionId: string | null;
+  canonicalUrl: string | null;
+  location: string | null;
+  track: Track;
+  stage: string;
+  discoverySource: string | null;
+  discoveryJobId: string | null;
+};
+
+export type BlockerDetail = { issue: string; tried: string; saved: string; nextAction: string; group: string };
+
+export type RecordEvent = {
+  applicationId: string;
+  kind: EventKind;
+  occurredAt: string;
+  dedupeKey: string | null;
+  deadlineAt: string | null;
+  deadlineTz: string | null;
+  completedAt: string | null;
+  detail: Partial<BlockerDetail> | null;
+};
+
+export type RecordStatus =
+  | 'confirmed' | 'blocked' | 'pending_confirmation' | 'authorized' | 'ready' | 'not_started' | 'closed';
+
+const LEGAL_SUFFIX = /\b(inc|incorporated|llc|ltd|limited|corp|corporation|co|company|plc|gmbh)\b/g;
+export const normalizeEmployer = (value: string): string =>
+  value.toLowerCase().replace(/[.,]/g, ' ').replace(LEGAL_SUFFIX, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+export const normalizeTitle = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const normalizeRequisition = (value: string | null | undefined): string | null => {
+  const v = (value ?? '').trim().toUpperCase();
+  return v === '' ? null : v;
+};
+
+export type MatchCandidate = {
+  employer: string; title: string; requisitionId?: string | null; location?: string | null;
+  discoverySource?: string | null; discoveryJobId?: string | null;
+};
+export type MatchResult =
+  | { kind: 'exact'; id: string; reason: string }
+  | { kind: 'review'; ids: string[]; reason: string }
+  | { kind: 'new' };
+
+export function matchApplication(candidate: MatchCandidate, existing: ApplicationRecord[]): MatchResult {
+  if (candidate.discoverySource && candidate.discoveryJobId) {
+    const hit = existing.find(e => e.discoverySource === candidate.discoverySource && e.discoveryJobId === candidate.discoveryJobId);
+    if (hit) return { kind: 'exact', id: hit.id, reason: 'Same discovery source and job ID.' };
+  }
+  const employer = normalizeEmployer(candidate.employer);
+  const req = normalizeRequisition(candidate.requisitionId);
+  const sameEmployer = existing.filter(e => normalizeEmployer(e.employer) === employer);
+  if (req) {
+    const hit = sameEmployer.find(e => normalizeRequisition(e.requisitionId) === req);
+    if (hit) return { kind: 'exact', id: hit.id, reason: 'Same employer and requisition ID.' };
+  }
+  const title = normalizeTitle(candidate.title);
+  const uncertain = sameEmployer.filter(e => {
+    if (normalizeTitle(e.title) !== title) return false;
+    const other = normalizeRequisition(e.requisitionId);
+    return !req || !other; // two different requisition IDs are always distinct roles
+  });
+  if (uncertain.length > 0) {
+    return { kind: 'review', ids: uncertain.map(e => e.id), reason: 'Same employer and title, but a requisition ID is missing on one side. Review before merging.' };
+  }
+  return { kind: 'new' };
+}
+
+const byTime = (a: RecordEvent, b: RecordEvent) => a.occurredAt.localeCompare(b.occurredAt);
+const eventsFor = (id: string, events: RecordEvent[]) => events.filter(e => e.applicationId === id).sort(byTime);
+
+function openBlocker(events: RecordEvent[]): RecordEvent | null {
+  let open: RecordEvent | null = null;
+  for (const e of events) {
+    if (e.kind === 'blocker_opened') open = e;
+    else if (e.kind === 'blocker_resolved') open = null;
+  }
+  return open;
+}
+
+const SUBMITTED_STAGES = ['applied', 'screening', 'interview', 'offer'];
+
+export function deriveStatus(app: ApplicationRecord, allEvents: RecordEvent[]): RecordStatus {
+  const events = eventsFor(app.id, allEvents);
+  if (events.some(e => isConfirmingKind(e.kind))) return 'confirmed';
+  if (openBlocker(events)) return 'blocked';
+  if (SUBMITTED_STAGES.includes(app.stage)) return 'pending_confirmation';
+  if (app.stage === 'rejected' || app.stage === 'withdrawn') return 'closed';
+  const authorizedAt = events.filter(e => e.kind === 'authorized').at(-1);
+  const preparedAt = events.filter(e => e.kind === 'prepared').at(-1);
+  if (authorizedAt && preparedAt) return 'authorized';
+  if (preparedAt) return 'ready';
+  return 'not_started';
+}
+
+export type Counts = {
+  confirmed: number; ready: number; blocked: number; pendingConfirmation: number; sideIncomeConfirmed: number;
+};
+export function countApplications(apps: ApplicationRecord[], events: RecordEvent[]): Counts {
+  const c: Counts = { confirmed: 0, ready: 0, blocked: 0, pendingConfirmation: 0, sideIncomeConfirmed: 0 };
+  for (const app of apps) {
+    const status = deriveStatus(app, events);
+    if (app.track === 'side_income') { if (status === 'confirmed') c.sideIncomeConfirmed += 1; continue; }
+    if (status === 'confirmed') c.confirmed += 1;
+    else if (status === 'blocked') c.blocked += 1;
+    else if (status === 'pending_confirmation') c.pendingConfirmation += 1;
+    else if (status === 'ready' || status === 'authorized') c.ready += 1;
+  }
+  return c;
+}
+
+const isValidTimeZone = (tz: string | null): tz is string => {
+  if (!tz) return false;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch { return false; }
+};
+export const isValidTimeZoneName = isValidTimeZone;
+
+export function deadlineLabel(deadlineAt: string | null, tz: string | null): string {
+  if (!deadlineAt) return 'No deadline stated';
+  const date = new Date(deadlineAt);
+  if (Number.isNaN(date.getTime())) return 'No deadline stated';
+  if (!isValidTimeZone(tz)) return 'Deadline timezone missing';
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+  }).format(date);
+}
+
+export type Lead = { id: string; employer: string; title: string };
+export type TodayCard = {
+  kind: 'assessment' | 'interview' | 'recruiter_reply' | 'ready' | 'lead';
+  applicationId: string; employer: string; title: string; deadlineLabel: string | null;
+};
+export type BlockedItem = {
+  applicationId: string; employer: string; title: string;
+  issue: string; tried: string; saved: string; nextAction: string; group: string;
+};
+
+const RANK: Record<TodayCard['kind'], number> = { assessment: 0, interview: 0, recruiter_reply: 1, ready: 2, lead: 3 };
+
+export function rankToday(input: { apps: ApplicationRecord[]; events: RecordEvent[]; leads: Lead[]; now: Date }): {
+  next: TodayCard | null; queue: TodayCard[]; blocked: BlockedItem[];
+} {
+  const cards: Array<TodayCard & { sort: number }> = [];
+  const blocked: BlockedItem[] = [];
+  for (const app of input.apps) {
+    const status = deriveStatus(app, input.events);
+    const events = eventsFor(app.id, input.events);
+    if (status === 'blocked') {
+      const d = openBlocker(events)?.detail ?? {};
+      blocked.push({ applicationId: app.id, employer: app.employer, title: app.title,
+        issue: d.issue ?? 'Blocker recorded without details', tried: d.tried ?? '', saved: d.saved ?? '',
+        nextAction: d.nextAction ?? 'Add the exact next step', group: d.group ?? 'other' });
+      continue;
+    }
+    const base = { applicationId: app.id, employer: app.employer, title: app.title };
+    for (const e of events) {
+      if (e.completedAt) continue;
+      if (e.kind === 'assessment_invite' || e.kind === 'interview_invite') {
+        const t = e.deadlineAt ? new Date(e.deadlineAt).getTime() : NaN;
+        cards.push({ ...base, kind: e.kind === 'assessment_invite' ? 'assessment' : 'interview',
+          deadlineLabel: deadlineLabel(e.deadlineAt, e.deadlineTz), sort: Number.isNaN(t) ? Number.MAX_SAFE_INTEGER : t });
+      } else if (e.kind === 'recruiter_reply') {
+        cards.push({ ...base, kind: 'recruiter_reply', deadlineLabel: null, sort: new Date(e.occurredAt).getTime() });
+      }
+    }
+    if (status === 'ready' || status === 'authorized') cards.push({ ...base, kind: 'ready', deadlineLabel: null, sort: 0 });
+  }
+  for (const lead of input.leads) {
+    cards.push({ kind: 'lead', applicationId: lead.id, employer: lead.employer, title: lead.title, deadlineLabel: null, sort: 0 });
+  }
+  cards.sort((a, b) => RANK[a.kind] - RANK[b.kind] || a.sort - b.sort);
+  const queue: TodayCard[] = cards.map(card => ({ kind: card.kind, applicationId: card.applicationId, employer: card.employer, title: card.title, deadlineLabel: card.deadlineLabel }));
+  return { next: queue[0] ?? null, queue, blocked };
+}
