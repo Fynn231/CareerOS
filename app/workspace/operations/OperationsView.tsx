@@ -12,7 +12,7 @@ const STATUS_LABEL: Record<RecordStatus, string> = {
 };
 type SortKey = 'employer' | 'status' | 'deadline';
 
-export function OperationsView({ apps, events, sample = false }: { apps: ApplicationRecord[]; events: RecordEvent[]; sample?: boolean }) {
+export function OperationsView({ apps, events, sample = false, incomplete = false }: { apps: ApplicationRecord[]; events: RecordEvent[]; sample?: boolean; incomplete?: boolean }) {
   const [goal, setGoal] = useState(70);
   const [sort, setSort] = useState<SortKey>('deadline');
   const counts = useMemo(() => countApplications(apps, events), [apps, events]);
@@ -51,6 +51,7 @@ export function OperationsView({ apps, events, sample = false }: { apps: Applica
     <h1>Operations view {sample && <span className={s.badge}>Fictional sample data</span>}</h1>
     <p>The same application records as Today, in one table. Only receipts and portal confirmations count as confirmed.
       Side-income roles are kept out of these counts. This page is read-only.</p>
+    {incomplete && <p role="alert">This list may be incomplete. Only loaded records are shown, so counts may be low. Reload to retry.</p>}
     <section className={s.paper} aria-labelledby="ops-counts">
       <h2 id="ops-counts">Sprint counts (main track)</h2>
       <ul className={s.counts} aria-label="Main track counts">
