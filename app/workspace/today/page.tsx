@@ -3,6 +3,8 @@ import { getSupabasePublicConfig } from '@/lib/supabase/config';
 import { getVerifiedUser } from '@/lib/supabase/server';
 import { loadTodayApplications } from '@/lib/today-queue-query';
 import { newYorkDate } from '@/lib/followups';
+import { loadOperationsRecords } from '@/lib/operations-query';
+import { rankToday } from '@/lib/application-records';
 import { TodayQueue } from './TodayQueue';
 export const dynamic = 'force-dynamic';
 export default async function TodayPage() {
@@ -13,5 +15,10 @@ export default async function TodayPage() {
     if (error || !user || !client)
         redirect('/login');
     const result = await loadTodayApplications(client, user.id);
-    return <TodayQueue {...result} today={today}/>;
+    // Deadlines, replies and blockers come from receipt events. Unavailable records simply omit the panel.
+    const ops = await loadOperationsRecords(client, user.id);
+    const attention = ops.available && ops.apps
+        ? { ...rankToday({ apps: ops.apps, events: ops.events, leads: [], now: new Date() }), complete: ops.complete }
+        : null;
+    return <TodayQueue {...result} today={today} attention={attention}/>;
 }
