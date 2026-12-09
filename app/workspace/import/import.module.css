@@ -1,5 +1,5 @@
-.root { max-width: 1100px; margin: 0 auto; padding: 28px 20px 48px; color: #e8efe9; }
-.eyebrow { font: 11px ui-monospace, monospace; letter-spacing: 2px; text-transform: uppercase; color: #a9d9c0; margin: 0 0 8px; }
+.root { max-width: 1100px; margin: 0 auto; padding: 28px 20px 48px; color: #1b2a24; }
+.eyebrow { font: 11px ui-monospace, monospace; letter-spacing: 2px; text-transform: uppercase; color: #2f6b52; margin: 0 0 8px; }
 .paper { background: #f3efe4; color: #1b2a24; border-radius: 6px; padding: 18px 20px; margin-top: 18px; }
 .paper h2 { margin: 0 0 10px; font-size: 18px; }
 .area { width: 100%; min-height: 150px; font: 13px ui-monospace, monospace; padding: 10px; border: 1px solid #8a9a90; border-radius: 4px; }

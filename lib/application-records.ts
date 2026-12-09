@@ -46,6 +46,8 @@ export type RecordEvent = {
   deadlineTz: string | null;
   completedAt: string | null;
   detail: Partial<BlockerDetail> | null;
+  /** Exact résumé version used, recorded on prepared/receipt events. */
+  resumeVersion?: string | null;
 };
 
 export type RecordStatus =
