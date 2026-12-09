@@ -1,7 +1,21 @@
-import { OperationsView } from './OperationsView';
+import { redirect } from 'next/navigation';
+import { getSupabasePublicConfig } from '@/lib/supabase/config';
+import { getVerifiedUser } from '@/lib/supabase/server';
+import { loadOperationsRecords } from '@/lib/operations-query';
 import { SAMPLE_APPLICATIONS, SAMPLE_EVENTS } from '@/lib/operations-sample';
+import { OperationsView } from './OperationsView';
 
-// Read-only. Shows fictional sample data until the receipt-aware records migration (held) is approved.
-export default function OperationsPage() {
-  return <OperationsView apps={SAMPLE_APPLICATIONS} events={SAMPLE_EVENTS} sample />;
+export const dynamic = 'force-dynamic';
+
+// Read-only. Real records for the signed-in owner; fictional sample data only when Supabase is not configured.
+export default async function OperationsPage() {
+  if (!getSupabasePublicConfig()) return <OperationsView apps={SAMPLE_APPLICATIONS} events={SAMPLE_EVENTS} sample />;
+  const { user, client, error } = await getVerifiedUser({ readOnly: true });
+  if (error || !user || !client) redirect('/login');
+  const result = await loadOperationsRecords(client, user.id);
+  if (!result.available || !result.apps) {
+    return <main id="careeros-operations"><h1>Operations view</h1>
+      <p role={result.error ? 'alert' : 'status'}>{result.error ?? result.notice}</p></main>;
+  }
+  return <OperationsView apps={result.apps} events={result.events} incomplete={!result.complete} />;
 }
