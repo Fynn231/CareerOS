@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { safePostingUrl, selectTodayQueue } from "@/lib/today-queue";
 import type { TodayApplication, TodayQueryResult } from "@/lib/today-queue-query";
+import type { BlockedItem, TodayCard } from "@/lib/application-records";
 import { updateTodayIntentAction, type TodayFormState } from "./actions";
 import s from "./TodayQueue.module.css";
 
@@ -79,8 +80,39 @@ function Job({ row, today, action, pending }: {
   );
 }
 
-export function TodayQueue({ applications, available, complete, error, notice, today }: {
+export type TodayAttention = { queue: TodayCard[]; blocked: BlockedItem[]; complete: boolean };
+const CARD_LABEL: Record<TodayCard["kind"], string> = {
+  assessment: "Assessment", interview: "Interview", recruiter_reply: "Recruiter reply", ready: "Ready to submit", lead: "Lead",
+};
+
+function Attention({ attention }: { attention: TodayAttention }) {
+  const cards = attention.queue.filter(card => card.kind !== "ready" && card.kind !== "lead");
+  if (!cards.length && !attention.blocked.length && attention.complete) return null;
+  return (
+    <section className={s.section} aria-labelledby="today-attention">
+      <h2 id="today-attention">Needs your attention</h2>
+      {!attention.complete && <p className={s.notice} role="alert">Receipt records may be incomplete, so this list may be missing items.</p>}
+      {cards.map((card, i) => (
+        <article className={s.job} key={`${card.applicationId}-${card.kind}-${i}`}>
+          <h3>{card.employer}</h3>
+          <p>{card.title}</p>
+          <p>{CARD_LABEL[card.kind]}{card.deadlineLabel ? ` · ${card.deadlineLabel}` : ""}</p>
+        </article>
+      ))}
+      {attention.blocked.map(item => (
+        <article className={s.job} key={item.applicationId}>
+          <h3>{item.employer}</h3>
+          <p>{item.title}</p>
+          <p>Blocked: {item.issue}. Next: {item.nextAction}.</p>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+export function TodayQueue({ applications, available, complete, error, notice, today, attention = null }: {
   today: string;
+  attention?: TodayAttention | null;
 } & TodayQueryResult) {
   const router = useRouter();
   const [state, action, pending] = useActionState<TodayFormState, FormData>(
@@ -112,6 +144,7 @@ export function TodayQueue({ applications, available, complete, error, notice, t
           <Link href="/workspace/discover">Discover real jobs</Link>
           <Link href="/workspace">Update application status</Link>
         </header>
+        {attention && <Attention attention={attention} />}
         {error ? (
           <p className={s.notice} role="alert">{error}</p>
         ) : !usable ? (
