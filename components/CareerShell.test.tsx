@@ -221,3 +221,16 @@ it("provides bounded responsive guide surfaces, visible focus, reduced-motion ru
   expect(shell).toMatch(/\.utilities/);
   expect(shell).toMatch(/\.hint/);
 });
+
+it("offers only the public demo pages in the static Pages build", async () => {
+  vi.resetModules();
+  vi.stubEnv("NEXT_PUBLIC_CAREEROS_STATIC_DEMO", "1");
+  const { CareerShell: StaticShell } = await import("./CareerShell");
+  route.pathname = "/quest";
+  render(<StaticShell><main>Static fixture</main></StaticShell>);
+  const nav = screen.getByRole("navigation", { name: "Primary CareerOS navigation" });
+  expect(within(nav).getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(["/quest", "/tracker"]);
+  expect(screen.queryByRole("link", { name: "Help" })).toBeNull();
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
