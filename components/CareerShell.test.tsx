@@ -175,7 +175,7 @@ it.each([["/workspace/help", "Help"], ["/workspace/prepare/tutorial", "Quick sta
   route.pathname = pathname;
   render(<CareerShell><main>Guide fixture</main></CareerShell>);
   const primary = screen.getByRole("navigation", { name: "Primary CareerOS navigation" });
-  expect(within(primary).getAllByRole("link")).toHaveLength(9);
+  expect(within(primary).getAllByRole("link")).toHaveLength(11);
   const utility = screen.getByRole("group", { name: "Help and learning" });
   expect(screen.getByRole("navigation")).toBe(primary);
   expect(within(utility).getByRole("link", { name: "Help" })).toHaveAttribute("href", "/workspace/help");
@@ -233,4 +233,13 @@ it("offers only the public demo pages in the static Pages build", async () => {
   expect(screen.queryByRole("link", { name: "Help" })).toBeNull();
   vi.unstubAllEnvs();
   vi.resetModules();
+});
+
+it("links to Operations and Import preview and marks the active one", () => {
+  route.pathname = "/workspace/operations";
+  render(<CareerShell><main>Ops fixture</main></CareerShell>);
+  expect(screen.getByRole("link", { name: "Operations" })).toHaveAttribute("href", "/workspace/operations");
+  expect(screen.getByRole("link", { name: "Operations" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "Import preview" })).toHaveAttribute("href", "/workspace/import");
+  route.pathname = "/quest";
 });

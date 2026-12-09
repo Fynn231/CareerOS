@@ -13,6 +13,8 @@ const destinations = [
   { href: '/workspace', label: 'Private workspace' },
   { href: '/workspace/resume-library', label: 'Resumes' },
   { href: '/workspace/contacts', label: 'Recruiter contacts' },
+  { href: '/workspace/operations', label: 'Operations' },
+  { href: '/workspace/import', label: 'Import preview' },
   { href: '/quest', label: 'Quest Board' },
   { href: '/tracker', label: 'Classic tracker' },
   { href: '/login', label: 'Account access' },
@@ -36,7 +38,7 @@ export function CareerShell({ children }: { children: ReactNode }) {
   const mode = ['/', '/quest', '/tracker'].includes(pathname) ? 'Fictional demo'
     : pathname === '/prepare' ? 'Local preparation'
     : pathname === '/login' ? 'Account access'
-    : ['/workspace', '/workspace/discover', '/workspace/today', '/workspace/contacts', '/workspace/resumes', '/workspace/resume-library', '/workspace/prepare'].includes(pathname) ? 'Private account'
+    : ['/workspace', '/workspace/discover', '/workspace/today', '/workspace/contacts', '/workspace/resumes', '/workspace/resume-library', '/workspace/prepare', '/workspace/operations', '/workspace/import'].includes(pathname) ? 'Private account'
     : 'CareerOS';
   return <div className={s.shell}>
     <a className={s.skip} href="#careeros-content" onClick={() => document.getElementById('careeros-content')?.focus()}>Skip to content</a>
