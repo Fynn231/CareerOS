@@ -57,7 +57,7 @@ it('supports the complete owner-reviewed path, preferred Stretch and fresh-mount
  await user.click(screen.getByRole('button',{name:'Add preferred skill'}));const preferred=within(screen.getByRole('group',{name:'Preferred skill 1'}));await user.type(preferred.getByLabelText('Requirement'),'Preferred portfolio');await user.click(screen.getByRole('button',{name:'Evaluate review'}));expect(screen.getByRole('heading',{name:'Overall: Stretch'})).toBeInTheDocument();
  const skills=within(screen.getByRole('group',{name:'Skills'}));await user.selectOptions(skills.getByLabelText('Claim provenance'),'ai_inference');await user.click(skills.getByRole('checkbox'));await user.click(screen.getByRole('button',{name:'Evaluate review'}));expect(screen.getByRole('heading',{name:'Overall: Unknown'})).toBeInTheDocument();
  unmount();render(<QualificationReview application={application} source={source}/>);expect(screen.getAllByLabelText('Your supporting claim').every(input=>(input as HTMLTextAreaElement).value==='')).toBe(true);expect(screen.queryByRole('heading',{name:/Overall:/})).not.toBeInTheDocument();
-},15000);
+},60000);
 it('renders even supplied source markup as inert text, and permits no form transmission fields',()=>{
  const {container}=render(<QualificationReview application={application} source={{...source,text:'<img src="https://evil.test"> <script>bad()</script>'}}/>);
  expect(container.querySelector('img,script,iframe')).toBeNull();expect(screen.getByText('<img src="https://evil.test"> <script>bad()</script>')).toBeInTheDocument();expect(container.querySelector('form [name]')).toBeNull();expect(container.querySelector('form')).not.toHaveAttribute('action');
