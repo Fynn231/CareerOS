@@ -11,6 +11,8 @@ const hidden = [
   ['app/login', 'app/_static-hidden-login'],
   ['app/workspace', 'app/_static-hidden-workspace'],
   ['app/auth', 'app/_static-hidden-auth'],
+  // Route handlers (application export, résumé library) need a server.
+  ['app/api', 'app/_static-hidden-api'],
   // Local resume-bundle tool: works statically, but is an empty screen for public visitors.
   ['app/prepare', 'app/_static-hidden-prepare'],
   ['proxy.ts', 'proxy.static-hidden.ts.txt'],

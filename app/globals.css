@@ -1,24 +1,47 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f1ea;
-  --foreground: #1f2937;
+  /* Shared ink, paper and sage vocabulary, drawn from the encounter desk. */
+  --cos-environment: #101a22;
+  --cos-raised-dark: #1b2c30;
+  --cos-card-dark: #17272b;
+  --cos-control-dark: #101d22;
+  --cos-text-secondary: #c2ccc7;
+  --cos-paper: #f0e9d9;
+  --cos-panel: #fbf8f0;
+  --cos-ink: #1f2937;
+  --cos-muted-dark: #b6c4c1;
+  --cos-line-dark: #3a5055;
+  --cos-line-paper: #d4d0c3;
+  --cos-sage: #a9d9c0;
+  --cos-accent-ink: #285c4d;
+  --cos-focus: #0d9488;
+  --cos-focus-dark: #f1c87d;
+  --cos-radius: 4px;
+  --cos-font-editorial: Georgia, "Times New Roman", serif;
+  --background: var(--cos-environment);
+  --foreground: var(--cos-paper);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-stone-100: var(--cos-paper);
+  --color-stone-200: var(--cos-line-paper);
+  --color-white: var(--cos-panel);
+  --color-teal-700: var(--cos-accent-ink);
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
 }
 
 *:focus-visible {
-  outline: 2px solid #0d9488;
-  outline-offset: 2px;
+  outline: 3px solid var(--cos-focus);
+  outline-offset: 3px;
 }

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ error?: string | string[] }> | { error?: string | string[] };
+  searchParams?: Promise<{ error?: string | string[] }>;
 }) {
   const resolved = (await Promise.resolve(searchParams ?? {})) as { error?: string | string[] };
   const authError = Array.isArray(resolved.error) ? resolved.error[0] : resolved.error;

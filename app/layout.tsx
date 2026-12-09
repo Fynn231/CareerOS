@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
+import { CareerShell } from "@/components/CareerShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CareerOS | Job Quest Demo",
+  title: "CareerOS | Career command center",
   description:
-    "CareerOS fictional interactive job quest demo. Explore authored technology roles and build a session-only party. No applications are submitted; refresh resets changes.",
+    "Explore fictional roles, work on local application preparation, and manage private account records in CareerOS. Demo exploration never submits applications.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full bg-stone-100 font-sans text-slate-900">
-        {children}
+      <body className="min-h-full font-sans">
+        <CareerShell>{children}</CareerShell>
       </body>
     </html>
   );
