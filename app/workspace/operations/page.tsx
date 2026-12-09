@@ -3,11 +3,12 @@ import { getSupabasePublicConfig } from '@/lib/supabase/config';
 import { getVerifiedUser } from '@/lib/supabase/server';
 import { loadOperationsRecords } from '@/lib/operations-query';
 import { SAMPLE_APPLICATIONS, SAMPLE_EVENTS } from '@/lib/operations-sample';
+import { RecordEventForm } from './RecordEventForm';
 import { OperationsView } from './OperationsView';
 
 export const dynamic = 'force-dynamic';
 
-// Read-only. Real records for the signed-in owner; fictional sample data only when Supabase is not configured.
+// The table is read-only; events are added only through the explicit form. Real records for the signed-in owner; fictional sample data only when Supabase is not configured.
 export default async function OperationsPage() {
   if (!getSupabasePublicConfig()) return <OperationsView apps={SAMPLE_APPLICATIONS} events={SAMPLE_EVENTS} sample />;
   const { user, client, error } = await getVerifiedUser({ readOnly: true });
@@ -17,5 +18,8 @@ export default async function OperationsPage() {
     return <main id="careeros-operations"><h1>Operations view</h1>
       <p role={result.error ? 'alert' : 'status'}>{result.error ?? result.notice}</p></main>;
   }
-  return <OperationsView apps={result.apps} events={result.events} incomplete={!result.complete} />;
+  return <>
+    <OperationsView apps={result.apps} events={result.events} incomplete={!result.complete} />
+    <RecordEventForm apps={result.apps.map(a => ({ id: a.id, employer: a.employer, title: a.title }))} />
+  </>;
 }

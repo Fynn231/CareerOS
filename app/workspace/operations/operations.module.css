@@ -15,3 +15,8 @@
 .sort:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
 .blocked { color: #8a1f1f; font-weight: 600; }
 .group h3 { margin: 12px 0 6px; font-size: 15px; text-transform: capitalize; }
+.form { display: grid; gap: 10px; max-width: 560px; }
+.form label { display: grid; gap: 4px; font-size: 14px; }
+.form input, .form select { min-height: 36px; padding: 0 8px; }
+.form fieldset { border: 1px solid #c9d2cb; padding: 10px; display: grid; gap: 8px; }
+.form button { min-height: 40px; justify-self: start; padding: 0 16px; }
