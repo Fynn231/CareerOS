@@ -1,7 +1,3 @@
-# CareerOS astral guild
+# Art
 
-`astral-guild.png` is original AI-generated key art created for this CareerOS development session on October 23, 2026. Source dimensions: 1536 × 1024. No external stock artist or franchise attribution is claimed.
-
-Left third: cloud warden (Heroes). Middle third: compass scout (Side quests). Right third: orbital sentinel (Final bosses). EncounterArt displays category-specific viewports of the original image without editing its pixels. Existing authored SVG artwork remains as a load-error fallback.
-
-The artwork is fantasy presentation, not a representation of an employer, hiring likelihood, or earned progression. Actual browser crop/loading acceptance remains pending because the execution environment blocks local server listening and browser local-file access.
+Quest-card art is authored inline SVG in `components/quest/EncounterArt.tsx` (no image files, no external assets). It is placeholder art in the project's direction: an ascending staircase toward a tower, emerald and gold, adventurous RPG atmosphere. Replace it freely with final artwork; check licensing before any public release of replacement images.
