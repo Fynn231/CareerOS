@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { STATIC_DEMO } from '@/lib/static-demo';
 import s from './CareerShell.module.css';
 
 const destinations = [
@@ -16,6 +17,9 @@ const destinations = [
   { href: '/tracker', label: 'Classic tracker' },
   { href: '/login', label: 'Account access' },
 ];
+
+// The static Pages build has no backend, so it offers only the public demo pages.
+const visibleDestinations = STATIC_DEMO ? destinations.filter(({ href }) => href === '/quest' || href === '/tracker') : destinations;
 
 export function CareerShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,16 +50,16 @@ export function CareerShell({ children }: { children: ReactNode }) {
       <div className={s.identity}>
         <Link className={s.brand} href="/" prefetch={false}>Career<span>OS</span></Link>
       </div>
-      <div className={s.utilities} role="group" aria-label="Help and learning">
+      {!STATIC_DEMO && <div className={s.utilities} role="group" aria-label="Help and learning">
         <Link href="/workspace/help" prefetch={false} aria-current={pathname === '/workspace/help' ? 'page' : undefined}>Help</Link>
         <Link href="/workspace/prepare/tutorial" prefetch={false} aria-current={pathname === '/workspace/prepare/tutorial' ? 'page' : undefined}
           onClick={() => setHintDismissed(true)}>Quick start</Link>
-      </div>
+      </div>}
       <span className={s.mode} aria-label="Current data mode"><small>Data mode</small>{mode}</span>
       <button className={s.menu} ref={menuButton} type="button" aria-controls="careeros-navigation" aria-expanded={menuOpen}
         onClick={() => setMenuOpen(open => !open)}>Menu</button>
       <nav className={s.navigation} id="careeros-navigation" aria-label="Primary CareerOS navigation" data-open={menuOpen}>
-        {destinations.map(({ href, label }) => <Link key={href} href={href} prefetch={false}
+        {visibleDestinations.map(({ href, label }) => <Link key={href} href={href} prefetch={false}
           aria-current={active === href ? 'page' : undefined}>{label}{['/quest', '/tracker'].includes(href) && <span className={s.demoBadge} aria-hidden="true">Demo</span>}</Link>)}
       </nav>
     </header>

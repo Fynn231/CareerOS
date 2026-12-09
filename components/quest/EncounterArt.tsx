@@ -17,7 +17,7 @@ export function EncounterArt({ category }: { category: Category }) {
   if (failed) return <EncounterArtFallback category={category}/>;
   return <svg viewBox="0 0 600 390" role="img" aria-label={portrait.label}>
     <svg width="600" height="390" viewBox={`${portrait.panel * 512} 40 512 420`} preserveAspectRatio="xMidYMid slice" overflow="hidden">
-      <image href="/art/astral-guild.png" width="1536" height="1024" onError={() => setFailed(true)}/>
+      <image href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/art/astral-guild.png`} width="1536" height="1024" onError={() => setFailed(true)}/>
     </svg>
   </svg>;
 }
