@@ -21,5 +21,5 @@ it('shows an alert and blocks commit when a row is invalid', () => {
   render(<ImportPreview />);
   fireEvent.change(screen.getByLabelText(/Paste records/), { target: { value: 'employer,title,track\n,Role,main\n' } });
   fireEvent.click(screen.getByRole('button', { name: 'Preview import' }));
-  expect(screen.getByRole('alert')).toHaveTextContent('1 row(s) are invalid');
+  expect(screen.getByRole('alert')).toHaveTextContent('1 invalid and 0 needing review');
 });

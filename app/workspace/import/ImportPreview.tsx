@@ -54,7 +54,7 @@ export function ImportPreview() {
         <li><strong>{preview.summary.needsReview}</strong>Needs review</li>
         <li><strong>{preview.summary.sideIncomeConfirmed}</strong>Side income confirmed (not in main)</li>
       </ul>
-      {!preview.summary.canCommit && <p role="alert" className={s.invalid}>{preview.summary.invalid} row(s) are invalid. Fix them before anything could be imported.</p>}
+      {!preview.summary.canCommit && <p role="alert" className={s.invalid}>{preview.summary.invalid} invalid and {preview.summary.needsReview} needing review. Resolve them before anything could be imported.</p>}
       <div className={s.tableWrap}>
         <table className={s.table}>
           <caption>Row by row</caption>

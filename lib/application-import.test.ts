@@ -44,7 +44,8 @@ describe('previewImport on the fixture', () => {
   });
   it('reports blocker and deadline rows without inventing data', () => {
     expect(preview.summary.blocked).toBe(1);
-    expect(preview.summary.canCommit).toBe(true);
+    // The fixture has one row needing review, which now blocks commit until resolved.
+    expect(preview.summary.canCommit).toBe(false);
   });
 });
 
@@ -79,5 +80,24 @@ describe('fixtures contain no real-looking personal data', () => {
     expect(csv).not.toMatch(/@/);
     expect(csv).not.toMatch(/\d{3}[-. ]\d{3}[-. ]\d{4}/);
     for (const url of csv.match(/https?:\/\/[^,\s]+/g) ?? []) expect(url).toMatch(/^https:\/\/example\.com\//);
+  });
+});
+
+import { MAX_IMPORT_CHARS, MAX_IMPORT_ROWS, parseImport as parseBounded, previewImport as previewBounded } from './application-import';
+describe('import limits and commit gating', () => {
+  it('rejects oversized and over-long imports without parsing them', () => {
+    expect(parseBounded('x'.repeat(MAX_IMPORT_CHARS + 1), 'csv').errors[0].message).toMatch(/too large/);
+    const rows = 'employer,title\n' + Array.from({ length: MAX_IMPORT_ROWS + 1 }, (_, i) => `E${i},T`).join('\n');
+    expect(parseBounded(rows, 'csv').errors[0].message).toMatch(/more than/);
+  });
+  it('blocks commit while any row still needs review', () => {
+    const existing = [{ id: 'a', employer: 'Acme', title: 'Analyst', requisitionId: null, canonicalUrl: null, location: null, track: 'main' as const, stage: 'saved', discoverySource: null, discoveryJobId: null }];
+    const p = previewBounded([{ employer: 'Acme', title: 'Analyst' }], existing, []);
+    expect(p.summary.needsReview).toBe(1);
+    expect(p.summary.canCommit).toBe(false);
+  });
+  it('counts a saved row with a résumé and no explicit status as ready', () => {
+    const p = previewBounded([{ employer: 'Beta', title: 'Tech', resume_version: 'v1' }], [], []);
+    expect(p.summary.ready).toBe(1);
   });
 });
