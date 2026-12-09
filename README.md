@@ -13,7 +13,7 @@ and Security+ guide the explanatory dossier; no additional experience is assumed
 
 The public demo is memory-only: refresh clears party/name changes. No cookies, browser storage,
 real openings, applications, XP, salaries, or recruitment probabilities are created by Quest mode.
-Encounter characters use original locally stored generated astral-guild artwork, with authored inline SVG fallbacks. No remote image or font services are required at runtime. See public/art/README.md for provenance.
+Encounter art is authored inline SVG (an ascending staircase to a tower, emerald and gold). No remote image or font services are required at runtime. Placeholder art, intended to be replaced.
 See [quest deck evidence](docs/quest-deck-evidence.md) for validation and browser-QA limits.
 
 ## Requirements
