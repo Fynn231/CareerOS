@@ -1,0 +1,17 @@
+.root { max-width: 1200px; margin: 0 auto; padding: 28px 20px 48px; color: #1b2a24; }
+.eyebrow { font: 11px ui-monospace, monospace; letter-spacing: 2px; text-transform: uppercase; color: #2f6b52; margin: 0 0 8px; }
+.badge { display: inline-block; border: 1px solid #2f6b52; color: #2f6b52; border-radius: 3px; padding: 3px 8px; font: 11px ui-monospace, monospace; text-transform: uppercase; letter-spacing: 1px; }
+.paper { background: #f3efe4; color: #1b2a24; border-radius: 6px; padding: 18px 20px; margin-top: 18px; }
+.paper h2 { margin: 0 0 10px; font-size: 18px; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.counts li { background: #fff; border: 1px solid #c9d2cb; border-radius: 4px; padding: 10px; }
+.counts strong { display: block; font-size: 26px; }
+.goal { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+.goal input { width: 80px; min-height: 36px; padding: 0 8px; }
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { text-align: left; padding: 8px; border-bottom: 1px solid #c9d2cb; vertical-align: top; }
+.sort { all: unset; cursor: pointer; font-weight: 700; min-height: 32px; }
+.sort:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
+.blocked { color: #8a1f1f; font-weight: 600; }
+.group h3 { margin: 12px 0 6px; font-size: 15px; text-transform: capitalize; }
