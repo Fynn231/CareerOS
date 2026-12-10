@@ -7,6 +7,8 @@ import { saveSkillTags } from './actions';
 import s from './ResumeLibrary.module.css';
 function SkillTags({row}:{row:ResumeDocument}) {
  const router=useRouter();const [text,setText]=useState(row.skill_tags.join(', ')),[pending,setPending]=useState(false),[state,setState]=useState<{error?:string;message?:string}>({});
+ const stored=row.skill_tags.join(', ');const [synced,setSynced]=useState(stored);
+ if(synced!==stored){setSynced(stored);setText(stored);}
  useEffect(()=>{if(state.message)router.refresh();},[state,router]);
  async function save(event:FormEvent<HTMLFormElement>){event.preventDefault();if(pending)return;setPending(true);setState({});const form=new FormData();form.set('documentId',row.id);form.set('tags',text);try{setState(await saveSkillTags(form));}catch{setState({error:'Tags were not confirmed. Reload before retrying.'});}finally{setPending(false);}}
  return <form onSubmit={save}><label>Skill tags (comma-separated, used to suggest this version)<input value={text} maxLength={4000} disabled={pending} onChange={e=>setText(e.target.value)} placeholder="e.g. SQL, help desk, Python"/></label><button disabled={pending}>Save tags</button>

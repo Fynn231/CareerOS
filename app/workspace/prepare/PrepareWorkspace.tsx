@@ -11,6 +11,8 @@ import { saveJobDescription } from './description-action';
 import { selectResume } from '@/lib/resume-selection';
 function Description({job}:{job:PrepareApplication}) {
  const router=useRouter();const [text,setText]=useState(job.description??''),[pending,setPending]=useState(false),[state,setState]=useState<{error?:string;message?:string}>({});
+ const stored=job.description??'';const [synced,setSynced]=useState(stored);
+ if(synced!==stored){setSynced(stored);setText(stored);}
  useEffect(()=>{if(state.message)router.refresh();},[state,router]);
  async function save(event:FormEvent<HTMLFormElement>){event.preventDefault();if(pending)return;setPending(true);setState({});const form=new FormData();form.set('applicationId',job.id);form.set('description',text);try{setState(await saveJobDescription(form));}catch{setState({error:'Description was not confirmed. Reload before retrying.'});}finally{setPending(false);}}
  return <form onSubmit={save}><label>Job description (paste it from the posting)<textarea className={s.textarea} rows={6} maxLength={20000} value={text} disabled={pending} onChange={e=>setText(e.target.value)}/></label><button disabled={pending}>Save description</button>
@@ -21,7 +23,6 @@ function Suggestion({job,documents,onUse}:{job:PrepareApplication;documents:Resu
  const d=selectResume({title:job.role,description:job.description},documents.map(row=>({id:row.id,label:row.friendly_name,version:row.version_label,tags:row.skill_tags})));
  return <div aria-label="Résumé suggestion"><h3>Suggested résumé</h3><p>{d.reason}</p>
   {d.outcome==='selected'&&d.chosen&&<button type="button" onClick={()=>onUse(d.chosen!.id)}>Use {d.chosen.label} — {d.chosen.version}</button>}
-  {d.missing.length>0&&<p>Posting terms not in the tags: {d.missing.join(', ')}. Add a tag only if that version already shows it.</p>}
   <p>This is a suggestion from your own tags. Nothing is saved until you press Save selection.</p></div>;
 }
 function JobPreparation({job,documents,current}:{job:PrepareApplication;documents:ResumeDocument[];current:string}) {
