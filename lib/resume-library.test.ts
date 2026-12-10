@@ -10,7 +10,7 @@ describe('private resume inputs', () => {
   });
   it('rejects malformed metadata without throwing or accepting arbitrary object paths',()=>{
     const owner='11111111-1111-4111-8111-111111111111',id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-    const row={id,owner_id:owner,friendly_name:'Synthetic',version_label:'v1',original_filename:'synthetic.pdf',mime_type:'application/pdf',size_bytes:100,sha256:'a'.repeat(64),object_path:`${owner}/${id}.pdf`,created_at:'2026-10-22'};
+    const row={id,owner_id:owner,friendly_name:'Synthetic',version_label:'v1',original_filename:'synthetic.pdf',mime_type:'application/pdf',size_bytes:100,sha256:'a'.repeat(64),object_path:`${owner}/${id}.pdf`,created_at:'2026-10-22',skill_tags:[]};
     expect(validDocument(row,owner)).toBe(true);
     for(const invalid of [{friendly_name:null},{version_label:undefined},{object_path:'other/file.pdf'},{owner_id:id},{original_filename:'x.pdf\n'},{sha256:'a'.repeat(64)+'\n'}]) expect(validDocument({...row,...invalid},owner)).toBe(false);
   });

@@ -4,6 +4,7 @@ import { assertSameOrigin } from '@/lib/security/same-origin';
 import { getVerifiedUser } from '@/lib/supabase/server';
 import { loadLibrary, ownedDocument } from '@/lib/resume-library-server';
 import { isUuid } from '@/lib/resume-library';
+import { parseSkillTags } from '@/lib/skill-tags';
 export async function saveResumeSelection(form:FormData):Promise<{error?:string;message?:string}> {
  try {await assertSameOrigin();}catch{return {error:'Invalid request origin.'};}
  const applicationId=form.get('applicationId'),documentId=form.get('documentId');
@@ -24,4 +25,23 @@ export async function saveResumeSelection(form:FormData):Promise<{error?:string;
  }catch{return {error:'Selection change was not confirmed. Reload before retrying.'};}
  revalidatePath('/workspace/prepare');
  return {message:'Preparation resume selection saved. Application status unchanged.'};
+}
+
+/** Saves owner-entered skill tags on one résumé version. The file, name, label and hash never change. */
+export async function saveSkillTags(form:FormData):Promise<{error?:string;message?:string}> {
+ try {await assertSameOrigin();}catch{return {error:'Invalid request origin.'};}
+ const documentId=form.get('documentId'),text=form.get('tags');
+ if(form.getAll('documentId').length!==1||form.getAll('tags').length!==1||!isUuid(documentId)||typeof text!=='string'||text.length>4000) return {error:'Invalid tags.'};
+ const parsed=parseSkillTags(text);
+ if(!parsed.ok) return {error:parsed.error};
+ try {
+  const {user,client,error}=await getVerifiedUser();
+  if(error||!user||!client) return {error:'You must be signed in.'};
+  if(!(await ownedDocument(client,user.id,documentId))) return {error:'That résumé version was not found.'};
+  const result=await client.from('resume_documents').update({skill_tags:parsed.tags}).eq('id',documentId).eq('owner_id',user.id).select('id,skill_tags');
+  if(result.error||result.data?.length!==1||result.data[0]?.id!==documentId||JSON.stringify(result.data[0]?.skill_tags)!==JSON.stringify(parsed.tags)) return {error:'Tags were not confirmed. Reload before retrying.'};
+ }catch{return {error:'Tags were not confirmed. Reload before retrying.'};}
+ revalidatePath('/workspace/resume-library');
+ revalidatePath('/workspace/prepare');
+ return {message:parsed.tags.length?`Saved ${parsed.tags.length} tag(s). The résumé file is unchanged.`:'Tags cleared. The résumé file is unchanged.'};
 }
