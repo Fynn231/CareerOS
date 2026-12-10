@@ -15,10 +15,11 @@ export default async function TodayPage() {
     if (error || !user || !client)
         redirect('/login');
     const result = await loadTodayApplications(client, user.id);
-    // Deadlines, replies and blockers come from receipt events. Unavailable records simply omit the panel.
+    // Deadlines, replies and blockers come from receipt events. A missing migration omits the panel;
+    // a failed load is shown as an alert, never as "nothing needs attention".
     const ops = await loadOperationsRecords(client, user.id);
     const attention = ops.available && ops.apps
         ? { ...rankToday({ apps: ops.apps, events: ops.events, leads: [], now: new Date() }), complete: ops.complete }
-        : null;
+        : ops.error ? { queue: [], blocked: [], complete: false, error: 'Receipt records could not be loaded, so deadlines and blockers are not shown. Reload to retry.' } : null;
     return <TodayQueue {...result} today={today} attention={attention}/>;
 }

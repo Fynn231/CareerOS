@@ -32,3 +32,9 @@ it('shows deadlines and blockers from receipt records for the signed-in owner', 
   expect(screen.getByText(/Blocked: Email code needed. Next: Enter the code./)).toBeInTheDocument();
 });
 it('omits the attention panel when receipt records are unavailable', async () => { render(await Page()); expect(screen.queryByRole('heading', { name: 'Needs your attention' })).not.toBeInTheDocument(); });
+it('shows a failed receipt load as an alert, not as nothing to do', async () => {
+  vi.mocked(loadOperationsRecords).mockResolvedValue({ apps: null, events: [], available: false, complete: false, error: 'x' });
+  render(await Page());
+  expect(screen.getByRole('heading', { name: 'Needs your attention' })).toBeInTheDocument();
+  expect(screen.getByText(/Receipt records could not be loaded/)).toHaveAttribute('role', 'alert');
+});
