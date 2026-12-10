@@ -7,6 +7,23 @@ import { safePostingUrl } from '@/lib/today-queue';
 import { saveResumeSelection } from '../resume-library/actions';
 import s from './PrepareWorkspace.module.css';
 import { SubmissionConfirmation } from './SubmissionConfirmation';
+import { saveJobDescription } from './description-action';
+import { selectResume } from '@/lib/resume-selection';
+function Description({job}:{job:PrepareApplication}) {
+ const router=useRouter();const [text,setText]=useState(job.description??''),[pending,setPending]=useState(false),[state,setState]=useState<{error?:string;message?:string}>({});
+ useEffect(()=>{if(state.message)router.refresh();},[state,router]);
+ async function save(event:FormEvent<HTMLFormElement>){event.preventDefault();if(pending)return;setPending(true);setState({});const form=new FormData();form.set('applicationId',job.id);form.set('description',text);try{setState(await saveJobDescription(form));}catch{setState({error:'Description was not confirmed. Reload before retrying.'});}finally{setPending(false);}}
+ return <form onSubmit={save}><label>Job description (paste it from the posting)<textarea className={s.textarea} rows={6} maxLength={20000} value={text} disabled={pending} onChange={e=>setText(e.target.value)}/></label><button disabled={pending}>Save description</button>
+  {pending&&<p role="status">Saving description…</p>}{state.error&&<p role="alert">{state.error}</p>}{state.message&&<p role="status">{state.message}</p>}</form>;
+}
+function Suggestion({job,documents,onUse}:{job:PrepareApplication;documents:ResumeDocument[];onUse:(id:string)=>void}) {
+ if(!job.description) return <p>Save the job description to get a résumé suggestion based on your skill tags.</p>;
+ const d=selectResume({title:job.role,description:job.description},documents.map(row=>({id:row.id,label:row.friendly_name,version:row.version_label,tags:row.skill_tags})));
+ return <div aria-label="Résumé suggestion"><h3>Suggested résumé</h3><p>{d.reason}</p>
+  {d.outcome==='selected'&&d.chosen&&<button type="button" onClick={()=>onUse(d.chosen!.id)}>Use {d.chosen.label} — {d.chosen.version}</button>}
+  {d.missing.length>0&&<p>Posting terms not in the tags: {d.missing.join(', ')}. Add a tag only if that version already shows it.</p>}
+  <p>This is a suggestion from your own tags. Nothing is saved until you press Save selection.</p></div>;
+}
 function JobPreparation({job,documents,current}:{job:PrepareApplication;documents:ResumeDocument[];current:string}) {
  const router=useRouter();const [draft,setDraft]=useState(current),[synced,setSynced]=useState(current),[pending,setPending]=useState(false),[state,setState]=useState<{error?:string;message?:string}>({});
  if(synced!==current){setSynced(current);setDraft(current);}
@@ -19,6 +36,8 @@ function JobPreparation({job,documents,current}:{job:PrepareApplication;document
   <p>Check requirements, career direction, experience, geography, authorization and guaranteed pay. The review is local and unsaved; it does not approve a resume or change this application.</p>
   <p>Current preparation selection: {selected?`${selected.friendly_name} — ${selected.version_label}`:'None'}</p>
   {selected&&<p><a href={`/api/resume-library/${selected.id}/file`} target="_blank" rel="noopener noreferrer">{selected.mime_type==='application/pdf'?'PDF preview':'DOCX text preview'}</a><a href={`/api/resume-library/${selected.id}/file?download=1`}>Download selected original</a></p>}
+  <Description job={job}/>
+  <Suggestion job={job} documents={documents} onUse={setDraft}/>
   <form onSubmit={submit}><label>Preparation resume<select value={draft} disabled={pending} onChange={e=>setDraft(e.target.value)}><option value="">No selection (clear current)</option>{documents.map(row=><option key={row.id} value={row.id}>{row.friendly_name} — {row.version_label} ({row.mime_type==='application/pdf'?'PDF':'DOCX'})</option>)}</select></label><button disabled={pending||(!current&&!draft)}>Save selection</button></form>
   <p>Saving replaces or explicitly clears only this job’s current preparation selection. It is not proof of the file actually submitted. Opening this page or a posting does not mark Applied or attach anything to an employer.</p>
   <p><Link href={`/workspace/resume-library?application=${job.id}`}>Upload a resume</Link><Link href="/workspace">Explicitly update application status in workspace</Link></p>
