@@ -13,5 +13,13 @@ describe('skill tags', () => {
     expect(validSkillTags(['SQL'])).toBe(true);
     expect(validSkillTags([''])).toBe(false);
     expect(validSkillTags('SQL')).toBe(false);
+    expect(parseSkillTags('a\u0085b').ok).toBe(false);
+    expect(parseSkillTags('😀'.repeat(60))).toEqual({ ok: true, tags: ['😀'.repeat(60)] });
+  });
+  it('accepts every value the database accepts, so one row cannot disable the library', () => {
+    expect(validSkillTags(['\u00a0'])).toBe(true);
+    expect(validSkillTags(['😀'.repeat(60)])).toBe(true);
+    expect(validSkillTags(['😀'.repeat(61)])).toBe(false);
+    expect(validSkillTags(['   '])).toBe(false);
   });
 });
