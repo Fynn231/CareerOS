@@ -50,7 +50,7 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
     <p className={s.eyebrow}>CareerOS · Operations</p>
     <h1>Operations view {sample && <span className={s.badge}>Fictional sample data</span>}</h1>
     <p>The same application records as Today, in one table. Only receipts and portal confirmations count as confirmed.
-      Side-income roles are kept out of these counts. This page is read-only.</p>
+      Side-income roles are kept out of these counts. The table is read-only.</p>
     {incomplete && <p role="alert">This list may be incomplete. Only loaded records are shown, so counts may be low. Reload to retry.</p>}
     <section className={s.paper} aria-labelledby="ops-counts">
       <h2 id="ops-counts">Sprint counts (main track)</h2>
