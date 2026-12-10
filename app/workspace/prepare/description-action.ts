@@ -10,8 +10,8 @@ export async function saveJobDescription(form:FormData):Promise<{error?:string;m
  const applicationId=form.get('applicationId'),raw=form.get('description');
  if(form.getAll('applicationId').length!==1||form.getAll('description').length!==1||!isUuid(applicationId)||typeof raw!=='string') return {error:'Invalid description.'};
  const description=raw.replace(/\r\n/g,'\n').trim();
- if(description.length>MAX_DESCRIPTION_CHARS) return {error:`Keep the description to ${MAX_DESCRIPTION_CHARS.toLocaleString('en-US')} characters or fewer.`};
- if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(description)) return {error:'The description contains invalid characters.'};
+ if([...description].length>MAX_DESCRIPTION_CHARS) return {error:`Keep the description to ${MAX_DESCRIPTION_CHARS.toLocaleString('en-US')} characters or fewer.`};
+ if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/.test(description)) return {error:'The description contains invalid characters.'};
  try {
   const {user,client,error}=await getVerifiedUser();
   if(error||!user||!client) return {error:'You must be signed in.'};

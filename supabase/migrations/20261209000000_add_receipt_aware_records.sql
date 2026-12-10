@@ -1,4 +1,4 @@
--- HELD LOCAL PROPOSAL. Separate approval required before hosted apply. Not applied anywhere.
+-- Applied to the hosted project on 2026-12-09 via the Supabase SQL editor (owner-approved). Not recorded in supabase_migrations history; see docs/ci-notes.md.
 -- Ticket T2 for receipt-aware application records (see docs/receipt-aware-records.rollback.sql).
 --
 -- Adds: requisition ID, canonical URL and track to applications, and an append-only

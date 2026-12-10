@@ -24,7 +24,7 @@ export async function loadPreparation(client: SupabaseClient,owner:string): Prom
    client.from('applications').select('id,company,role,posting_url,stage,description',{count:'exact'}).eq('owner_id',owner).order('created_at',{ascending:false}),
    client.from('application_resume_selections').select('application_id,resume_document_id',{count:'exact'}).eq('owner_id',owner),
   ]);
-  if(apps.error||selections.error||!Array.isArray(apps.data)||!Array.isArray(selections.data)||apps.count!==apps.data.length||selections.count!==selections.data.length||!apps.data.every(row=>isUuid(row.id)&&typeof row.company==='string'&&typeof row.role==='string'&&typeof row.stage==='string'&&(row.posting_url===null||typeof row.posting_url==='string')&&(row.description===null||(typeof row.description==='string'&&row.description.length<=MAX_DESCRIPTION_CHARS)))||!selections.data.every(row=>isUuid(row.application_id)&&isUuid(row.resume_document_id))) throw Error();
+  if(apps.error||selections.error||!Array.isArray(apps.data)||!Array.isArray(selections.data)||apps.count!==apps.data.length||selections.count!==selections.data.length||!apps.data.every(row=>isUuid(row.id)&&typeof row.company==='string'&&typeof row.role==='string'&&typeof row.stage==='string'&&(row.posting_url===null||typeof row.posting_url==='string')&&(row.description===null||(typeof row.description==='string'&&[...row.description].length<=MAX_DESCRIPTION_CHARS)))||!selections.data.every(row=>isUuid(row.application_id)&&isUuid(row.resume_document_id))) throw Error();
   return {applications:apps.data,selections:selections.data,error:null};
  } catch {return {applications:[],selections:[],error:'Unable to load complete preparation options. Selection controls are disabled. Reload to retry.'};}
 }
