@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from 'next/navigation';
 import { getVerifiedUser } from '@/lib/supabase/server';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
@@ -19,3 +20,5 @@ export default async function ResumeLibraryPage({searchParams}:{searchParams:Pro
  }
  return <ResumeLibraryWorkspace {...library} applicationId={application as string|undefined}/>;
 }
+
+export const metadata: Metadata = { title: "Résumé library" };
