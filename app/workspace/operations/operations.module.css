@@ -42,7 +42,7 @@
 .table th, .table td, .table caption { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .table td:nth-child(3), .table td:nth-child(4) { white-space: nowrap; }
 .table thead th { background: var(--cos-control-dark); color: var(--cos-muted-dark); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; }
-.table tbody tr:hover { background: rgba(169, 217, 192, .05); }
+.table tbody tr:hover td { background-color: #1c2e31; }
 .sort { all: unset; cursor: pointer; min-height: 24px; color: var(--cos-sage); text-decoration: underline; text-underline-offset: 3px; }
 .sort:focus-visible { outline: 3px solid var(--cos-focus-dark); outline-offset: 2px; }
 .blocked { color: #ffb4a8; font-weight: 600; }
