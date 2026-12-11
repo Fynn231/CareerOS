@@ -5,6 +5,7 @@ import { loadOperationsRecords } from '@/lib/operations-query';
 import { SAMPLE_APPLICATIONS, SAMPLE_EVENTS } from '@/lib/operations-sample';
 import { RecordEventForm } from './RecordEventForm';
 import { OperationsView } from './OperationsView';
+import s from './operations.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,11 +16,10 @@ export default async function OperationsPage() {
   if (error || !user || !client) redirect('/login');
   const result = await loadOperationsRecords(client, user.id);
   if (!result.available || !result.apps) {
-    return <main id="careeros-operations"><h1>Operations view</h1>
+    return <main id="careeros-operations" className={s.root}><p className={s.eyebrow}>CareerOS · Operations</p><h1>Operations view</h1>
       <p role={result.error ? 'alert' : 'status'}>{result.error ?? result.notice}</p></main>;
   }
-  return <>
-    <OperationsView apps={result.apps} events={result.events} incomplete={!result.complete} />
+  return <OperationsView apps={result.apps} events={result.events} incomplete={!result.complete}>
     <RecordEventForm apps={result.apps.map(a => ({ id: a.id, employer: a.employer, title: a.title }))} />
-  </>;
+  </OperationsView>;
 }

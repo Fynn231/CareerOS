@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   countApplications, deadlineLabel, deriveStatus, rankToday, type ApplicationRecord, type RecordEvent, type RecordStatus,
 } from '@/lib/application-records';
@@ -12,7 +12,7 @@ const STATUS_LABEL: Record<RecordStatus, string> = {
 };
 type SortKey = 'employer' | 'status' | 'deadline';
 
-export function OperationsView({ apps, events, sample = false, incomplete = false }: { apps: ApplicationRecord[]; events: RecordEvent[]; sample?: boolean; incomplete?: boolean }) {
+export function OperationsView({ apps, events, sample = false, incomplete = false, children }: { apps: ApplicationRecord[]; events: RecordEvent[]; sample?: boolean; incomplete?: boolean; children?: ReactNode }) {
   const [goal, setGoal] = useState(70);
   const [sort, setSort] = useState<SortKey>('deadline');
   const counts = useMemo(() => countApplications(apps, events), [apps, events]);
@@ -68,7 +68,7 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
     </section>
     <section className={s.paper} aria-labelledby="ops-queue">
       <h2 id="ops-queue">Queue</h2>
-      <div className={s.tableWrap}>
+      <div className={s.tableWrap} role="region" aria-label="Applications table, scrolls sideways" tabIndex={0}>
         <table className={s.table}>
           <caption>Applications, sortable</caption>
           <thead><tr>
@@ -93,5 +93,6 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
       </div>)}
       <p>Other applications stay available while these wait.</p>
     </section>
+    {children}
   </main>;
 }
