@@ -65,7 +65,7 @@ export function AnalyticsPanel({ analytics }: Props) {
       </div>
 
       <details className="mt-5 text-sm">
-        <summary className="cursor-pointer font-medium text-slate-700">
+        <summary className="cursor-pointer py-1 font-medium text-slate-700">
           Definitions
         </summary>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-600">

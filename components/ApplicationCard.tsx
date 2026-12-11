@@ -81,7 +81,7 @@ export function ApplicationCard({
                 href={app.postingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-teal-700 underline-offset-2 hover:underline"
+                className="inline-block max-w-full truncate py-1 align-top text-teal-700 underline-offset-2 hover:underline"
               >
                 {app.postingUrl}
               </a>
@@ -145,7 +145,7 @@ export function ApplicationCard({
         <button
           type="button"
           onClick={() => setFollowUpOpen((v) => !v)}
-          className="text-sm font-medium text-teal-700 hover:underline focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="inline-flex min-h-8 items-center text-sm font-medium text-teal-700 hover:underline focus:outline-none focus:ring-2 focus:ring-teal-500"
         >
           {followUpOpen ? "Cancel follow-up" : "Add follow-up"}
         </button>
