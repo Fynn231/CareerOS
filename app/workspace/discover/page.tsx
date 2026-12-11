@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from 'next/navigation';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
 import { getVerifiedUser } from '@/lib/supabase/server';
@@ -30,3 +31,5 @@ export default async function DiscoverPage({searchParams}:{searchParams:Promise<
   const [feed, readiness] = await Promise.all([loadDiscoveryFeed(source),capability()]);
   return <DiscoverWorkspace {...base} {...readiness} feed={{...feed,jobs:filterJobs(feed.jobs,keywords,location)}}/>;
 }
+
+export const metadata: Metadata = { title: "Discover jobs" };
