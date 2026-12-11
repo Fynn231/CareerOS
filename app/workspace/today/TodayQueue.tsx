@@ -80,13 +80,21 @@ function Job({ row, today, action, pending }: {
   );
 }
 
-export type TodayAttention = { queue: TodayCard[]; blocked: BlockedItem[]; complete: boolean };
+export type TodayAttention = { queue: TodayCard[]; blocked: BlockedItem[]; complete: boolean; error?: string };
 const CARD_LABEL: Record<TodayCard["kind"], string> = {
   assessment: "Assessment", interview: "Interview", recruiter_reply: "Recruiter reply", ready: "Ready to submit", lead: "Lead",
 };
 
 function Attention({ attention }: { attention: TodayAttention }) {
   const cards = attention.queue.filter(card => card.kind !== "ready" && card.kind !== "lead");
+  if (attention.error) {
+    return (
+      <section className={s.section} aria-labelledby="today-attention">
+        <h2 id="today-attention">Needs your attention</h2>
+        <p className={s.notice} role="alert">{attention.error}</p>
+      </section>
+    );
+  }
   if (!cards.length && !attention.blocked.length && attention.complete) return null;
   return (
     <section className={s.section} aria-labelledby="today-attention">
