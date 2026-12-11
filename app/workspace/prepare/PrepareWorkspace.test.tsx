@@ -1,9 +1,9 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';import userEvent from '@testing-library/user-event';
 import { PrepareWorkspace } from './PrepareWorkspace';
-const m=vi.hoisted(()=>({save:vi.fn(),refresh:vi.fn()}));vi.mock('../resume-library/actions',()=>({saveResumeSelection:m.save}));vi.mock('next/navigation',()=>({useRouter:()=>({refresh:m.refresh})}));
-const app={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',company:'Synthetic Co',role:'Engineer',stage:'saved',posting_url:'https://example.test/job'};
-const doc={id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',owner_id:'11111111-1111-4111-8111-111111111111',friendly_name:'Engineering',version_label:'v1',original_filename:'synthetic.pdf',mime_type:'application/pdf',size_bytes:100,sha256:'a'.repeat(64),object_path:'unused',created_at:'2026-10-22'};
+const m=vi.hoisted(()=>({save:vi.fn(),refresh:vi.fn(),describe:vi.fn()}));vi.mock('./description-action',()=>({saveJobDescription:m.describe}));vi.mock('../resume-library/actions',()=>({saveResumeSelection:m.save}));vi.mock('next/navigation',()=>({useRouter:()=>({refresh:m.refresh})}));
+const app={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',company:'Synthetic Co',role:'Engineer',stage:'saved',posting_url:'https://example.test/job',description:null};
+const doc={id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',owner_id:'11111111-1111-4111-8111-111111111111',friendly_name:'Engineering',version_label:'v1',original_filename:'synthetic.pdf',mime_type:'application/pdf',size_bytes:100,sha256:'a'.repeat(64),object_path:'unused',created_at:'2026-10-22',skill_tags:[]};
 beforeEach(()=>{vi.clearAllMocks();m.save.mockResolvedValue({error:'Synthetic save failure'});});
 it('chooses a real job, shows actual current resume and preserves an unsaved selection on error and unchanged refresh',async()=>{
  const user=userEvent.setup();const props={applications:[app],documents:[doc],selections:[],available:true,error:null};const {rerender}=render(<PrepareWorkspace {...props}/>);
@@ -19,4 +19,24 @@ it('shows stored selection and acknowledges changes without marking applied',asy
 });
 it('fails closed when dependent queries fail',()=>{
  render(<PrepareWorkspace applications={[]} documents={null} selections={[]} available={false} error="Migration unavailable"/>);expect(screen.getByRole('alert')).toHaveTextContent('Migration unavailable');expect(screen.queryByLabelText('Saved job')).not.toBeInTheDocument();
+});
+it('suggests a version from the saved description and tags without saving it',async()=>{
+ const user=userEvent.setup();
+ const tagged={...doc,id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',friendly_name:'Support',skill_tags:['help desk','Active Directory','ticketing']};
+ const job={...app,role:'Help Desk Analyst',description:'Tier 1 help desk, ticketing and Active Directory resets.'};
+ render(<PrepareWorkspace applications={[job]} documents={[doc,tagged]} selections={[]} initialApplication={job.id} available error={null}/>);
+ expect(screen.getByLabelText('Résumé suggestion')).toHaveTextContent('Support v1 matched');
+ await user.click(screen.getByRole('button',{name:'Use Support — v1'}));
+ expect(screen.getByLabelText('Preparation resume')).toHaveValue(tagged.id);
+ expect(m.save).not.toHaveBeenCalled();
+});
+it('asks for a description before suggesting, and saves it through the action',async()=>{
+ const user=userEvent.setup();m.describe.mockResolvedValue({message:'Description saved. Application status unchanged.'});
+ render(<PrepareWorkspace applications={[app]} documents={[doc]} selections={[]} initialApplication={app.id} available error={null}/>);
+ expect(screen.getByText(/Save the job description to get a résumé suggestion/)).toBeInTheDocument();
+ await user.type(screen.getByLabelText(/Job description/),'SQL reporting');
+ await user.click(screen.getByRole('button',{name:'Save description'}));
+ expect(m.describe).toHaveBeenCalledTimes(1);
+ const sent=m.describe.mock.calls[0][0] as FormData;expect(sent.get('applicationId')).toBe(app.id);expect(sent.get('description')).toBe('SQL reporting');
+ expect(await screen.findByText('Description saved. Application status unchanged.')).toBeInTheDocument();
 });

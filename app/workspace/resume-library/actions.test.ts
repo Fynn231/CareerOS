@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { saveResumeSelection } from './actions';
+import { saveResumeSelection, saveSkillTags } from './actions';
 const m=vi.hoisted(()=>({verify:vi.fn(),origin:vi.fn(),library:vi.fn(),owned:vi.fn()}));
 vi.mock('@/lib/supabase/server',()=>({getVerifiedUser:m.verify}));vi.mock('@/lib/security/same-origin',()=>({assertSameOrigin:m.origin}));vi.mock('@/lib/resume-library-server',()=>({loadLibrary:m.library,ownedDocument:m.owned}));vi.mock('next/cache',()=>({revalidatePath:vi.fn()}));
 const owner='11111111-1111-4111-8111-111111111111',app='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',doc='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -32,4 +32,12 @@ it('denies origin failures, unverified sessions and missing owned jobs before se
 });
 it('never treats zero affected selection rows as success',async()=>{
  upsert.mockReturnValue({select:async()=>({data:[],error:null})});expect((await saveResumeSelection(form())).error).toBeTruthy();
+});
+it('saves parsed skill tags on an owned version only, with readback',async()=>{
+ let payload:unknown;const q={eq:()=>q,select:async()=>({data:[{id:doc,skill_tags:['SQL','help desk']}],error:null})};
+ from.mockImplementation(()=>({update:(v:unknown)=>{payload=v;return q;}}));
+ const f=new FormData();f.set('documentId',doc);f.set('tags','SQL, help desk, sql');
+ expect((await saveSkillTags(f)).message).toContain('2 tag');expect(payload).toEqual({skill_tags:['SQL','help desk']});
+ m.owned.mockResolvedValueOnce(null);expect((await saveSkillTags(f)).error).toContain('not found');
+ const bad=new FormData();bad.set('documentId',doc);bad.set('tags','x'.repeat(61));expect((await saveSkillTags(bad)).error).toBeTruthy();
 });

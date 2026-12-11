@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ResumeLibraryWorkspace } from './ResumeLibraryWorkspace';
 const refresh=vi.hoisted(()=>vi.fn());vi.mock('next/navigation',()=>({useRouter:()=>({refresh})}));
-const doc={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',owner_id:'11111111-1111-4111-8111-111111111111',friendly_name:'Synthetic engineering',version_label:'October v1',original_filename:'synthetic.pdf',mime_type:'application/pdf',size_bytes:100,sha256:'a'.repeat(64),object_path:'unused',created_at:'2026-10-22T12:00:00Z'};
+const doc={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',owner_id:'11111111-1111-4111-8111-111111111111',friendly_name:'Synthetic engineering',version_label:'October v1',original_filename:'synthetic.pdf',mime_type:'application/pdf',size_bytes:100,sha256:'a'.repeat(64),object_path:'unused',created_at:'2026-10-22T12:00:00Z',skill_tags:[]};
 beforeEach(()=>{vi.clearAllMocks();vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:false,json:async()=>({error:'Synthetic upload failure'})}));});
 it('does not expose upload controls for unavailable metadata or Storage',()=>{
  render(<ResumeLibraryWorkspace documents={null} available={false} error="Migration unavailable" />);expect(screen.getByRole('alert')).toHaveTextContent('Migration unavailable');expect(screen.queryByLabelText('Resume file')).not.toBeInTheDocument();
