@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from 'next/navigation';
 import { getVerifiedUser } from '@/lib/supabase/server';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
@@ -15,3 +16,5 @@ export default async function PreparePage({searchParams}:{searchParams:Promise<{
  if(application&&!preparation.error&&!preparation.applications.some(row=>row.id===application)) notFound();
  return <PrepareWorkspace applications={preparation.applications} documents={library.documents} selections={preparation.selections} initialApplication={application as string|undefined} available={library.available&&!preparation.error} error={library.error??preparation.error}/>;
 }
+
+export const metadata: Metadata = { title: "Application prep" };

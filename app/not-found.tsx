@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from 'next/link';
 import { STATIC_DEMO } from '@/lib/static-demo';
 
@@ -19,3 +20,5 @@ export default function NotFound() {
     </main>
   );
 }
+
+export const metadata: Metadata = { title: "Page not found" };
