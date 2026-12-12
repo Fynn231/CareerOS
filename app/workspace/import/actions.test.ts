@@ -34,3 +34,12 @@ it('removes the new applications when their events fail', async () => {
   expect((await commitImportAction(csv, 'csv')).error).toContain('removed again');
   expect(remove).toHaveBeenCalledTimes(1);
 });
+it('cleans up when the events request throws, and does not claim nothing was saved when existing records were touched', async () => {
+  eventInsert.mockImplementation(() => { throw new Error('network'); });
+  expect((await commitImportAction(csv, 'csv')).error).toContain('removed again');
+  expect(remove).toHaveBeenCalledTimes(1);
+  m.load.mockResolvedValueOnce({ available: true, complete: true, events: [], apps: [{ id: 'old', employer: 'Acme', title: 'Analyst', requisitionId: 'A-1', canonicalUrl: null, location: null, track: 'main', stage: 'applied', discoverySource: null, discoveryJobId: null }] });
+  const error = (await commitImportAction(csv, 'csv')).error!;
+  expect(error).toContain('Check Operations');
+  expect(error).not.toContain('Nothing was saved');
+});

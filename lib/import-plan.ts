@@ -31,8 +31,10 @@ export function planImport(
     return { ok: false, preview, error: `${preview.summary.invalid} invalid and ${preview.summary.needsReview} needing review. Nothing was saved.` };
   }
   const ids = new Map<string, string>(existing.map(a => [a.id, a.id]));
-  const known = new Map<string, string>(); // reference -> application id
-  for (const ev of existingEvents) if (ev.dedupeKey) known.set(ev.dedupeKey, ev.applicationId);
+  // reference -> which application and event it stands for
+  const signature = (kind: string, deadline: string | null) => `${kind}|${deadline ? new Date(deadline).toISOString() : ''}`;
+  const known = new Map<string, { app: string; what: string }>();
+  for (const ev of existingEvents) if (ev.dedupeKey) known.set(ev.dedupeKey, { app: ev.applicationId, what: signature(ev.kind, ev.deadlineAt) });
   const applications: AppInsert[] = [];
   const events: EventRowInsert[] = [];
 
@@ -52,9 +54,11 @@ export function planImport(
     const identity = [normalizeEmployer(raw.employer!), normalizeRequisition(raw.requisition_id) ?? normalizeTitle(raw.title!)].join('|');
     const reference = (parts: string[]) => `import:${createHash('sha256').update([identity, ...parts].join('|')).digest('hex')}`;
     const add = (kind: EventKind, dedupe: string, extra: Partial<EventRowInsert> = {}): string | null => {
-      const owner = known.get(dedupe);
-      if (owner !== undefined) return owner === applicationId ? null : 'collision';
-      known.set(dedupe, applicationId!);
+      const what = signature(kind, extra.deadline_at ?? null);
+      const seen = known.get(dedupe);
+      // Skipping is only safe for the very same event; anything else would silently lose data.
+      if (seen) return seen.app === applicationId && seen.what === what ? null : 'collision';
+      known.set(dedupe, { app: applicationId!, what });
       events.push({
         owner_id: ownerId, application_id: applicationId!, kind, source: 'import', dedupe_key: dedupe,
         occurred_at: raw.evidence_date ? `${raw.evidence_date}T12:00:00.000Z` : now.toISOString(),
@@ -72,10 +76,10 @@ export function planImport(
     if (!problem && raw.blocker) {
       problem = add('blocker_opened', reference(['blocker', raw.blocker]),
         { occurred_at: now.toISOString(), detail: { issue: raw.blocker, nextAction: raw.next_action ?? '', group: 'other' } });
-    } else if (!problem && !kind && raw.resume_version && (raw.status || 'saved') === 'saved') {
+    } else if (!problem && kind !== 'prepared' && raw.resume_version && (raw.status || 'saved') === 'saved') {
       problem = add('prepared', reference(['prepared', raw.resume_version]));
     }
-    if (problem) return { ok: false, preview, error: `Row ${item.row}: evidence_id "${raw.evidence_id}" is already used by a different application. Nothing was saved.` };
+    if (problem) return { ok: false, preview, error: `Row ${item.row}: evidence_id "${raw.evidence_id}" already stands for a different event or application. Give each event its own evidence_id. Nothing was saved.` };
   }
   return { ok: true, preview, applications, events };
 }

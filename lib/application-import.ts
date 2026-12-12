@@ -38,11 +38,12 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-export const MAX_IMPORT_CHARS = 1_000_000;
+// Bytes of UTF-8. Kept under Next's 1 MB server action body limit, so a previewable list can also be saved.
+export const MAX_IMPORT_CHARS = 900_000;
 export const MAX_IMPORT_ROWS = 5000;
 
 export function parseImport(text: string, format: 'csv' | 'json'): { rows: RawRow[]; errors: { row: number; message: string }[] } {
-  if (text.length > MAX_IMPORT_CHARS) return { rows: [], errors: [{ row: 0, message: 'Import is too large (limit 1 MB).' }] };
+  if (new TextEncoder().encode(text).length > MAX_IMPORT_CHARS) return { rows: [], errors: [{ row: 0, message: 'Import is too large (limit 900 KB).' }] };
   const result = parseImportUnbounded(text, format);
   if (result.rows.length > MAX_IMPORT_ROWS) return { rows: [], errors: [{ row: 0, message: `Import has more than ${MAX_IMPORT_ROWS} rows.` }] };
   return result;
@@ -53,7 +54,7 @@ function parseImportUnbounded(text: string, format: 'csv' | 'json'): { rows: Raw
     try {
       const data: unknown = JSON.parse(text);
       if (!Array.isArray(data)) return { rows: [], errors: [{ row: 0, message: 'JSON import must be an array of records.' }] };
-      return { rows: data.map(item => Object.fromEntries(Object.entries(item ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)])) as RawRow), errors: [] };
+      return { rows: data.map(item => Object.fromEntries(Object.entries(item ?? {}).map(([k, v]) => [k.trim(), v == null ? '' : String(v).trim()])) as RawRow), errors: [] };
     } catch {
       return { rows: [], errors: [{ row: 0, message: 'File is not valid JSON.' }] };
     }
@@ -70,7 +71,7 @@ export type Preview = {
   rows: PreviewRow[];
   summary: {
     confirmedMain: number; pendingConfirmation: number; blocked: number; ready: number;
-    sideIncomeConfirmed: number; invalid: number; needsReview: number; canCommit: boolean;
+    sideIncomeConfirmed: number; invalid: number; needsReview: number; notApplied: number; canCommit: boolean;
   };
 };
 
@@ -87,6 +88,7 @@ export function importDeadline(raw: RawRow): string | null {
   const value = raw.deadline ?? '';
   if (!value) return null;
   if (HAS_OFFSET.test(value)) {
+    if (!isRealDate(value.slice(0, 10))) return null; // Date() would roll 30 February into March.
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? null : date.toISOString();
   }
@@ -139,6 +141,7 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
   const out: PreviewRow[] = [];
   const synthetic: RecordEvent[] = [...existingEvents];
   let nextId = 1;
+  let notApplied = 0;
 
   rawRows.forEach((raw, index) => {
     const row = index + 1;
@@ -150,7 +153,16 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
       return;
     }
     let id: string; let label: PreviewLabel; let reason: string;
-    if (match.kind === 'exact') { id = match.id; label = 'exact'; reason = match.reason; }
+    if (match.kind === 'exact') {
+      id = match.id; label = 'exact'; reason = match.reason;
+      const record = records.find(r => r.id === id)!;
+      const differs = [
+        raw.status && raw.status !== record.stage ? 'status' : '',
+        raw.track && raw.track !== record.track ? 'track' : '',
+        raw.canonical_url && raw.canonical_url !== record.canonicalUrl ? 'URL' : '',
+      ].filter(Boolean);
+      if (differs.length) { reason += ` Not applied to the existing record: ${differs.join(', ')}.`; notApplied += 1; }
+    }
     else {
       id = `import-${nextId++}`;
       const record: ApplicationRecord = {
@@ -193,7 +205,7 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
     summary: {
       confirmedMain: counts.confirmed, pendingConfirmation: counts.pendingConfirmation, blocked: counts.blocked,
       ready: counts.ready, sideIncomeConfirmed: counts.sideIncomeConfirmed, invalid,
-      needsReview: out.filter(r => r.label === 'needs_review').length, canCommit: invalid === 0 && out.every(r => r.label !== 'needs_review'),
+      notApplied, needsReview: out.filter(r => r.label === 'needs_review').length, canCommit: invalid === 0 && out.every(r => r.label !== 'needs_review'),
     },
   };
 }
