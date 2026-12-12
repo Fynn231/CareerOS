@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from 'next/navigation';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
 import { getVerifiedUser } from '@/lib/supabase/server';
@@ -23,3 +24,5 @@ export default async function OperationsPage() {
     <RecordEventForm apps={result.apps.map(a => ({ id: a.id, employer: a.employer, title: a.title }))} />
   </>;
 }
+
+export const metadata: Metadata = { title: "Operations" };

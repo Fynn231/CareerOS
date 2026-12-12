@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from 'next/navigation';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
 import { getVerifiedUser } from '@/lib/supabase/server';
@@ -23,3 +24,5 @@ export default async function TodayPage() {
         : ops.error ? { queue: [], blocked: [], complete: false, error: 'Receipt records could not be loaded, so deadlines and blockers are not shown. Reload to retry.' } : null;
     return <TodayQueue {...result} today={today} attention={attention}/>;
 }
+
+export const metadata: Metadata = { title: "Today" };

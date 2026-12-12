@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { LoginForm } from "./LoginForm";
@@ -44,3 +45,5 @@ export default async function LoginPage({
     </main>
   );
 }
+
+export const metadata: Metadata = { title: "Account access" };
