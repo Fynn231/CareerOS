@@ -54,9 +54,13 @@ export type RecordStatus =
   | 'confirmed' | 'blocked' | 'pending_confirmation' | 'authorized' | 'ready' | 'not_started' | 'closed';
 
 const LEGAL_SUFFIX = /\b(inc|incorporated|llc|ltd|limited|corp|corporation|co|company|plc|gmbh)\b/g;
+// Letters and digits of any script. A name that normalizes to nothing keeps its own text, so two
+// unrelated names (for example "&" and "Co.") can never match each other by being empty.
+const fold = (value: string): string => value.normalize('NFKC').toLowerCase().trim();
+const words = (value: string): string => value.replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
 export const normalizeEmployer = (value: string): string =>
-  value.toLowerCase().replace(/[.,]/g, ' ').replace(LEGAL_SUFFIX, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
-export const normalizeTitle = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  words(fold(value).replace(/[.,]/g, ' ').replace(LEGAL_SUFFIX, ' ')) || fold(value);
+export const normalizeTitle = (value: string): string => words(fold(value)) || fold(value);
 export const normalizeRequisition = (value: string | null | undefined): string | null => {
   const v = (value ?? '').trim().toUpperCase();
   return v === '' ? null : v;

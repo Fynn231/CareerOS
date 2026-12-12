@@ -65,3 +65,34 @@ describe('import validation that matches the database', () => {
     expect(importDeadline({ deadline: '2026-12-10T17:00:00-06:00', deadline_tz: 'America/Chicago' })).toBe('2026-12-10T23:00:00.000Z');
   });
 });
+
+describe('review findings', () => {
+  it('keeps unrelated non-Latin and suffix-only employer names apart', () => {
+    const p = plan(`${head}任天堂,Analyst,A-1,saved,,,,,,,,\nЯндекс,Analyst,A-1,saved,,,,,,,,\nCo.,Analyst,A-1,saved,,,,,,,,\n&,Analyst,A-1,saved,,,,,,,,\n`);
+    if (!p.ok) throw new Error(p.error);
+    expect(p.applications).toHaveLength(4);
+  });
+  it('refuses one reference standing for two different events instead of dropping one', () => {
+    expect(plan(`${head}Acme,Analyst,A-1,applied,recruiter_reply,,m1,,,,,\nAcme,Analyst,A-1,applied,interview_invite,,m1,,,,2026-12-20T10:00,America/Chicago\n`))
+      .toMatchObject({ ok: false, error: expect.stringContaining('different event') });
+    const first = plan(`${head}Acme,Analyst,A-1,screening,interview_invite,,m2,,,,2026-12-20T10:00,America/Chicago\n`);
+    if (!first.ok) throw new Error(first.error);
+    const saved = asExisting(first);
+    expect(plan(`${head}Acme,Analyst,A-1,screening,interview_invite,,m2,,,,2026-12-21T10:00,America/Chicago\n`, saved.apps, saved.events)).toMatchObject({ ok: false });
+  });
+  it('says when a status change is not applied to an existing record', () => {
+    const first = plan(`${head}Acme,Analyst,A-1,applied,,,,,,,,\n`);
+    if (!first.ok) throw new Error(first.error);
+    const saved = asExisting(first);
+    const again = plan(`${head}Acme,Analyst,A-1,interview,,,,,,,,\n`, saved.apps, saved.events);
+    expect(again.preview.summary.notApplied).toBe(1);
+    expect(again.preview.rows[0].reason).toContain('Not applied to the existing record: status');
+  });
+  it('trims JSON values, rejects impossible offset dates, and saves the prepared record the preview counts', () => {
+    expect(parseImport('[{"employer":" A ","title":"B","evidence_id":"   "}]', 'json').rows[0]).toMatchObject({ employer: 'A', evidence_id: '' });
+    expect(importDeadline({ deadline: '2026-02-30T10:00Z' })).toBeNull();
+    const p = plan(`${head}Acme,Analyst,A-1,saved,recruiter_reply,,,RT v1,,,,\n`);
+    if (!p.ok) throw new Error(p.error);
+    expect(p.events.map(e => e.kind).sort()).toEqual(['prepared', 'recruiter_reply']);
+  });
+});
