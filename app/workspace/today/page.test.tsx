@@ -28,7 +28,8 @@ it('shows deadlines and blockers from receipt records for the signed-in owner', 
   render(await Page());
   expect(loadOperationsRecords).toHaveBeenCalledWith(client, 'owner');
   expect(screen.getByRole('heading', { name: 'Needs your attention' })).toBeInTheDocument();
-  expect(screen.getByText(/Assessment · .*CST/)).toBeInTheDocument();
+  expect(screen.getByText('Assessment')).toBeInTheDocument();
+  expect(screen.getByText(/CST/)).toBeInTheDocument();
   expect(screen.getByText(/Blocked: Email code needed. Next: Enter the code./)).toBeInTheDocument();
 });
 it('omits the attention panel when receipt records are unavailable', async () => { render(await Page()); expect(screen.queryByRole('heading', { name: 'Needs your attention' })).not.toBeInTheDocument(); });

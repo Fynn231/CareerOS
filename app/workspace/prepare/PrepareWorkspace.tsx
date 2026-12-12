@@ -21,7 +21,7 @@ function Description({job}:{job:PrepareApplication}) {
 function Suggestion({job,documents,onUse}:{job:PrepareApplication;documents:ResumeDocument[];onUse:(id:string)=>void}) {
  if(!job.description) return <p>Save the job description to get a résumé suggestion based on your skill tags.</p>;
  const d=selectResume({title:job.role,description:job.description},documents.map(row=>({id:row.id,label:row.friendly_name,version:row.version_label,tags:row.skill_tags})));
- return <div aria-label="Résumé suggestion"><h3>Suggested résumé</h3><p>{d.reason}</p>
+ return <div className={s.suggestion} aria-label="Résumé suggestion"><h4>Suggested résumé</h4><p>{d.reason}</p>
   {d.outcome==='selected'&&d.chosen&&<button type="button" onClick={()=>onUse(d.chosen!.id)}>Use {d.chosen.label} — {d.chosen.version}</button>}
   <p>This is a suggestion from your own tags. Nothing is saved until you press Save selection.</p></div>;
 }
@@ -33,12 +33,15 @@ function JobPreparation({job,documents,current}:{job:PrepareApplication;document
  async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();if(pending)return;setPending(true);setState({});const form=new FormData();form.set('applicationId',job.id);form.set('documentId',draft);try{setState(await saveResumeSelection(form));}catch{setState({error:'Selection was not confirmed. Reload before retrying.'});}finally{setPending(false);}}
  return <><section className={s.paper}><p className={s.eyebrow}>02 / Prepare with confidence</p><h2>{job.company}</h2><p>{job.role} · Current status: {job.stage}</p>
   <p>{posting?<a href={posting} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Open saved posting</a>:'Posting unavailable. Update it in the workspace.'}</p>
+  <h3 className={s.step}>1. Check the fit</h3>
   <p><Link href={`/workspace/qualification?application=${job.id}`}>Review qualification and relevance</Link></p>
   <p>Check requirements, career direction, experience, geography, authorization and guaranteed pay. The review is local and unsaved; it does not approve a resume or change this application.</p>
   <p>Current preparation selection: {selected?`${selected.friendly_name} — ${selected.version_label}`:'None'}</p>
   {selected&&<p><a href={`/api/resume-library/${selected.id}/file`} target="_blank" rel="noopener noreferrer">{selected.mime_type==='application/pdf'?'PDF preview':'DOCX text preview'}</a><a href={`/api/resume-library/${selected.id}/file?download=1`}>Download selected original</a></p>}
+  <h3 className={s.step}>2. Match a résumé</h3>
   <Description job={job}/>
   <Suggestion job={job} documents={documents} onUse={setDraft}/>
+  <h3 className={s.step}>3. Save your choice</h3>
   <form onSubmit={submit}><label>Preparation resume<select value={draft} disabled={pending} onChange={e=>setDraft(e.target.value)}><option value="">No selection (clear current)</option>{documents.map(row=><option key={row.id} value={row.id}>{row.friendly_name} — {row.version_label} ({row.mime_type==='application/pdf'?'PDF':'DOCX'})</option>)}</select></label><button disabled={pending||(!current&&!draft)}>Save selection</button></form>
   <p>Saving replaces or explicitly clears only this job’s current preparation selection. It is not proof of the file actually submitted. Opening this page or a posting does not mark Applied or attach anything to an employer.</p>
   <p><Link href={`/workspace/resume-library?application=${job.id}`}>Upload a resume</Link><Link href="/workspace">Explicitly update application status in workspace</Link></p>
