@@ -22,7 +22,7 @@ it('renders DOCX preview as escaped text, not document HTML',async()=>{
 it('acknowledges upload success before refreshing and clears only the submitted upload draft',async()=>{
  const user=userEvent.setup();vi.mocked(fetch).mockResolvedValue({ok:true,json:async()=>({message:'Synthetic version uploaded.'})} as Response);refresh.mockImplementation(()=>expect(screen.getByRole('status')).toHaveTextContent('Synthetic version uploaded.'));
  render(<ResumeLibraryWorkspace documents={[]} available error={null}/>);await user.type(screen.getByLabelText('Friendly name'),'Synthetic');await user.type(screen.getByLabelText('Version label'),'v1');await user.upload(screen.getByLabelText('Resume file'),new File(['%PDF-1.7'],'synthetic.pdf',{type:'application/pdf'}));
- fireEvent.submit(screen.getByRole('button',{name:'Upload new version'}).closest('form')!);expect(await screen.findByText('Synthetic version uploaded.')).toHaveAttribute('role','status');expect(screen.getByLabelText('Friendly name')).toHaveValue('');expect(refresh).toHaveBeenCalled();
+ fireEvent.submit(screen.getByRole('button',{name:'Upload new version'}).closest('form')!);expect(await screen.findByText('Synthetic version uploaded.')).toHaveAttribute('role','status');expect(screen.getByLabelText('Friendly name')).toHaveValue('');await waitFor(()=>expect(refresh).toHaveBeenCalled());
 });
 it('offers real private preview/download and explicit cancellable deletion',async()=>{
  const user=userEvent.setup();render(<ResumeLibraryWorkspace documents={[doc]} available error={null}/>);
