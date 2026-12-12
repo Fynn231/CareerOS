@@ -44,3 +44,12 @@ it('redirects unverified sessions and shows unavailable as a notice, not an empt
   expect(screen.getByRole('status')).toHaveTextContent('Apply the migration.');
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
 });
+it('keeps the record-event form inside the main landmark and the wide table keyboard-scrollable', async () => {
+  vi.mocked(loadOperationsRecords).mockResolvedValue({ apps: [app], events: [], available: true, complete: true });
+  render(await Page());
+  const main = screen.getByRole('main');
+  expect(main).toContainElement(screen.getByRole('heading', { name: 'Record an event' }));
+  const region = screen.getByRole('region', { name: /Applications table/ });
+  expect(region).toHaveAttribute('tabindex', '0');
+  expect(region).toContainElement(screen.getByRole('table'));
+});

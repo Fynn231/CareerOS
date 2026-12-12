@@ -1,22 +1,81 @@
-.root { max-width: 1200px; margin: 0 auto; padding: 28px 20px 48px; color: #1b2a24; }
-.eyebrow { font: 11px ui-monospace, monospace; letter-spacing: 2px; text-transform: uppercase; color: #2f6b52; margin: 0 0 8px; }
-.badge { display: inline-block; border: 1px solid #2f6b52; color: #2f6b52; border-radius: 3px; padding: 3px 8px; font: 11px ui-monospace, monospace; text-transform: uppercase; letter-spacing: 1px; }
-.paper { background: #f3efe4; color: #1b2a24; border-radius: 6px; padding: 18px 20px; margin-top: 18px; }
-.paper h2 { margin: 0 0 10px; font-size: 18px; }
-.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.counts li { background: #fff; border: 1px solid #c9d2cb; border-radius: 4px; padding: 10px; }
-.counts strong { display: block; font-size: 26px; }
-.goal { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
-.goal input { width: 80px; min-height: 36px; padding: 0 8px; }
-.tableWrap { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.table th, .table td { text-align: left; padding: 8px; border-bottom: 1px solid #c9d2cb; vertical-align: top; }
-.sort { all: unset; cursor: pointer; font-weight: 700; min-height: 32px; }
-.sort:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
-.blocked { color: #8a1f1f; font-weight: 600; }
-.group h3 { margin: 12px 0 6px; font-size: 15px; text-transform: capitalize; }
-.form { display: grid; gap: 10px; max-width: 560px; }
-.form label { display: grid; gap: 4px; font-size: 14px; }
-.form input, .form select { min-height: 36px; padding: 0 8px; }
-.form fieldset { border: 1px solid #c9d2cb; padding: 10px; display: grid; gap: 8px; }
-.form button { min-height: 40px; justify-self: start; padding: 0 16px; }
+/* Matches the dark workspace treatment used by Today (TodayQueue.module.css). */
+.root {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 12% 0%, var(--cos-raised-dark), transparent 65%), var(--cos-environment);
+  color: var(--cos-paper);
+  padding: clamp(16px, 4vw, 48px) max(clamp(16px, 4vw, 48px), calc((100% - 1200px) / 2));
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+.root h1, .root h2, .root h3, .root p { margin: 0; }
+.root h1 { font: 2.5rem var(--cos-font-editorial); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.root h2 { font: 1.6rem var(--cos-font-editorial); margin-bottom: 4px; }
+.root p { line-height: 1.6; max-width: 76ch; }
+.root :focus-visible { outline: 3px solid var(--cos-focus-dark); outline-offset: 3px; }
+.root [role="alert"] { color: #ffb4a8; }
+
+.eyebrow { color: var(--cos-muted-dark); font-size: .85rem; }
+.badge { border: 1px solid var(--cos-sage); color: var(--cos-sage); border-radius: var(--cos-radius); padding: 3px 8px; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 1px; }
+
+.paper {
+  border: 1px solid var(--cos-line-dark);
+  border-radius: 16px;
+  background: var(--cos-card-dark);
+  color: var(--cos-paper);
+  padding: clamp(12px, 3vw, 24px);
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.counts li { background: var(--cos-control-dark); border: 1px solid var(--cos-line-dark); border-radius: 12px; padding: 14px 16px; color: var(--cos-text-secondary); }
+.counts strong { display: block; font: 2rem var(--cos-font-editorial); color: var(--cos-paper); }
+
+.goal { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+.tableWrap { overflow-x: auto; border: 1px solid var(--cos-line-dark); border-radius: 12px; }
+.table { width: 100%; min-width: 900px; border-collapse: separate; border-spacing: 0; font-size: .9rem; }
+.table caption { text-align: left; padding: 10px 12px; color: var(--cos-muted-dark); font-size: .85rem; }
+.table th, .table td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--cos-line-dark); vertical-align: top; }
+.table th, .table td, .table caption { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.table td:nth-child(3), .table td:nth-child(4) { white-space: nowrap; }
+.table thead th { background: var(--cos-control-dark); color: var(--cos-muted-dark); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; }
+.table tbody tr:hover td { background-color: #1c2e31; }
+.sort { all: unset; cursor: pointer; min-height: 24px; color: var(--cos-sage); text-decoration: underline; text-underline-offset: 3px; }
+.sort:focus-visible { outline: 3px solid var(--cos-focus-dark); outline-offset: 2px; }
+.blocked { color: #ffb4a8; font-weight: 600; }
+
+.group { display: grid; gap: 6px; }
+.group h3 { font-size: 1.05rem; text-transform: capitalize; }
+.group ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.6; }
+
+.form { display: grid; gap: 12px; max-width: 560px; }
+.form label { display: grid; gap: 6px; font-size: .875rem; }
+.form fieldset { border: 1px solid var(--cos-line-dark); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+.form legend { padding: 0 6px; color: var(--cos-muted-dark); font-size: .85rem; }
+
+.goal input, .form input, .form select, .form button {
+  box-sizing: border-box;
+  min-height: 44px;
+  font: inherit;
+  border: 1px solid var(--cos-line-paper);
+  border-radius: var(--cos-radius);
+  padding: 8px 12px;
+  background: var(--cos-control-dark);
+  color: var(--cos-paper);
+  color-scheme: dark;
+}
+.goal input { width: 96px; }
+.form button { justify-self: start; cursor: pointer; background: var(--cos-sage); color: var(--cos-environment); font-weight: 600; padding: 10px 20px; }
+.form button:disabled { opacity: .65; cursor: wait; }
+
+@media (max-width: 480px) {
+  .root h1 { font-size: 2rem; }
+  .form button { justify-self: stretch; }
+}
+
+/* Keep the employer visible while the table scrolls sideways on narrow screens. */
+.table th:first-child, .table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--cos-card-dark); box-shadow: 1px 0 0 var(--cos-line-dark); }
+.table thead th:first-child { background: var(--cos-control-dark); }
