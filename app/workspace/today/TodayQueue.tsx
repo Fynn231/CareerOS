@@ -58,7 +58,7 @@ function Job({ row, today, action, pending }: {
         )}
       </div>
       <details className={s.plan}>
-        <summary>Change date</summary>
+        <summary>{row.planned_application_date ? "Change or clear date" : "Set a date"}</summary>
         <div className={s.controls}>
           <form action={action} onReset={event => restoreDateDraft(event.currentTarget)}>
             {identity}
@@ -173,9 +173,10 @@ export function TodayQueue({ applications, available, complete, error, notice, t
             <Link href="/workspace/discover">Discover real jobs</Link>
             <Link href="/workspace">Update application status</Link>
           </nav>
+          <p className={s.meta}>Opening a posting does not submit an application or confirm employer receipt.</p>
           <details className={s.help}>
             <summary>How planning works</summary>
-            <p>A planned date is your intention, not an application status. Opening a posting does not submit an application or confirm employer receipt.</p>
+            <p>A planned date is your intention, not an application status.</p>
             <p>Clear plan removes only the planned date, not the saved job. Past plans are not proof that you applied.</p>
           </details>
         </header>
