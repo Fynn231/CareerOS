@@ -37,48 +37,57 @@ function Job({ row, today, action, pending }: {
 
   return (
     <article className={s.job}>
-      <h3>{row.company}</h3>
-      <p>{row.role}</p>
-      <p>Saved job · {row.planned_application_date
-        ? `Planned for ${row.planned_application_date}`
-        : "No planned date"}</p>
-      {url ? (
-        <a href={url} target="_blank" rel="noopener noreferrer">Open saved posting</a>
-      ) : (
-        <p>Posting unavailable. <Link href="/workspace">Edit posting in workspace</Link></p>
-      )}
-      <Link href={`/workspace/prepare?application=${row.id}`}>Prepare</Link>
-      <div className={s.controls}>
-        <form action={action}>
-          {identity}
-          <input type="hidden" name="intent" value="schedule" readOnly />
-          <input type="hidden" name="date" value={today} readOnly />
-          <button disabled={pending}>Plan for today</button>
-        </form>
-        <form action={action} onReset={event => restoreDateDraft(event.currentTarget)}>
-          {identity}
-          <input type="hidden" name="intent" value="schedule" readOnly />
-          <label>
-            Planned application date
-            <input
-              type="date" name="date" required value={date} disabled={pending}
-              onChange={event => {
-                draft.current = event.target.value;
-                setDate(event.target.value);
-              }}
-            />
-          </label>
-          <button disabled={pending}>Save date</button>
-        </form>
-        <form action={action}>
-          {identity}
-          <input type="hidden" name="intent" value="clear" readOnly />
-          <button disabled={pending}>Clear plan</button>
-        </form>
+      <div className={s.jobHead}>
+        <h3>{row.company}</h3>
+        <p className={s.meta}>Saved job · {row.planned_application_date
+          ? `Planned for ${row.planned_application_date}`
+          : "No planned date"}</p>
       </div>
+      <p>{row.role}</p>
+      {!url && <p>Posting unavailable. <Link href="/workspace">Edit posting in workspace</Link></p>}
+      <div className={s.actions}>
+        <Link className={s.primary} href={`/workspace/prepare?application=${row.id}`}>Prepare</Link>
+        {url && <a href={url} target="_blank" rel="noopener noreferrer">Open saved posting</a>}
+        {row.planned_application_date !== today && (
+          <form action={action}>
+            {identity}
+            <input type="hidden" name="intent" value="schedule" readOnly />
+            <input type="hidden" name="date" value={today} readOnly />
+            <button className={s.secondary} disabled={pending}>Plan for today</button>
+          </form>
+        )}
+      </div>
+      <details className={s.plan}>
+        <summary>{row.planned_application_date ? "Change or clear date" : "Set a date"}</summary>
+        <div className={s.controls}>
+          <form action={action} onReset={event => restoreDateDraft(event.currentTarget)}>
+            {identity}
+            <input type="hidden" name="intent" value="schedule" readOnly />
+            <label>
+              Planned application date
+              <input
+                type="date" name="date" required value={date} disabled={pending}
+                onChange={event => {
+                  draft.current = event.target.value;
+                  setDate(event.target.value);
+                }}
+              />
+            </label>
+            <button disabled={pending}>Save date</button>
+          </form>
+          <form action={action}>
+            {identity}
+            <input type="hidden" name="intent" value="clear" readOnly />
+            <button className={s.secondary} disabled={pending}>Clear plan</button>
+          </form>
+        </div>
+      </details>
     </article>
   );
 }
+
+const longDate = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" })
+  .format(new Date(`${iso}T12:00:00Z`));
 
 export type TodayAttention = { queue: TodayCard[]; blocked: BlockedItem[]; complete: boolean; error?: string };
 const CARD_LABEL: Record<TodayCard["kind"], string> = {
@@ -100,20 +109,29 @@ function Attention({ attention }: { attention: TodayAttention }) {
     <section className={s.section} aria-labelledby="today-attention">
       <h2 id="today-attention">Needs your attention</h2>
       {!attention.complete && <p className={s.notice} role="alert">Receipt records may be incomplete, so this list may be missing items.</p>}
-      {cards.map((card, i) => (
-        <article className={s.job} key={`${card.applicationId}-${card.kind}-${i}`}>
-          <h3>{card.employer}</h3>
-          <p>{card.title}</p>
-          <p>{CARD_LABEL[card.kind]}{card.deadlineLabel ? ` · ${card.deadlineLabel}` : ""}</p>
-        </article>
-      ))}
-      {attention.blocked.map(item => (
-        <article className={s.job} key={item.applicationId}>
-          <h3>{item.employer}</h3>
-          <p>{item.title}</p>
-          <p>Blocked: {item.issue}. Next: {item.nextAction}.</p>
-        </article>
-      ))}
+      <ul className={s.attention}>
+        {cards.map((card, i) => (
+          <li key={`${card.applicationId}-${card.kind}-${i}`}>
+            <span className={s.tag}>{CARD_LABEL[card.kind]}</span>
+            <div>
+              <h3>{card.employer}</h3>
+              <p>{card.title}</p>
+              {card.deadlineLabel && <p className={s.due}>{card.deadlineLabel}</p>}
+            </div>
+          </li>
+        ))}
+        {attention.blocked.map(item => (
+          <li key={item.applicationId}>
+            <span className={`${s.tag} ${s.tagBlocked}`}>Blocked</span>
+            <div>
+              <h3>{item.employer}</h3>
+              <p>{item.title}</p>
+              <p className={s.due}>Blocked: {item.issue}. Next: {item.nextAction}.</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Link href="/workspace/operations">Record what happened</Link>
     </section>
   );
 }
@@ -144,13 +162,23 @@ export function TodayQueue({ applications, available, complete, error, notice, t
     <main className={s.page}>
       <div className={s.content}>
         <header className={s.intro}>
-          <p className={s.eyebrow}>Private application planning</p>
           <h1>Today</h1>
-          <p><time dateTime={today}>{today}</time> · America/New_York</p>
-          <p>A planned date is your intention, not an application status. Opening a posting does not submit an application or confirm employer receipt.</p>
-          <p>Clear plan removes only the planned date, not the saved job. Past plans are not proof that you applied.</p>
-          <Link href="/workspace/discover">Discover real jobs</Link>
-          <Link href="/workspace">Update application status</Link>
+          <p className={s.meta}><time dateTime={today}>{longDate(today)}</time> · America/New_York</p>
+          {usable && complete && (
+            <p className={s.summary}>
+              {queue.today.length} planned today · {queue.overdue.length} past planned date · {queue.other.length} other saved
+            </p>
+          )}
+          <nav className={s.links} aria-label="Today shortcuts">
+            <Link href="/workspace/discover">Discover real jobs</Link>
+            <Link href="/workspace">Update application status</Link>
+          </nav>
+          <p className={s.meta}>Opening a posting does not submit an application or confirm employer receipt.</p>
+          <details className={s.help}>
+            <summary>How planning works</summary>
+            <p>A planned date is your intention, not an application status.</p>
+            <p>Clear plan removes only the planned date, not the saved job. Past plans are not proof that you applied.</p>
+          </details>
         </header>
         {attention && <Attention attention={attention} />}
         {error ? (
