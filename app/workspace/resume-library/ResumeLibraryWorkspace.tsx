@@ -3,7 +3,18 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { MAX_FILE_BYTES, type LibraryResult, type ResumeDocument } from '@/lib/resume-library';
+import { saveSkillTags } from './actions';
 import s from './ResumeLibrary.module.css';
+function SkillTags({row}:{row:ResumeDocument}) {
+ const router=useRouter();const [text,setText]=useState(row.skill_tags.join(', ')),[pending,setPending]=useState(false),[state,setState]=useState<{error?:string;message?:string}>({});
+ const stored=row.skill_tags.join(', ');const [synced,setSynced]=useState(stored);
+ if(synced!==stored){setSynced(stored);setText(stored);}
+ useEffect(()=>{if(state.message)router.refresh();},[state,router]);
+ async function save(event:FormEvent<HTMLFormElement>){event.preventDefault();if(pending)return;setPending(true);setState({});const form=new FormData();form.set('documentId',row.id);form.set('tags',text);try{setState(await saveSkillTags(form));}catch{setState({error:'Tags were not confirmed. Reload before retrying.'});}finally{setPending(false);}}
+ return <form onSubmit={save}><label>Skill tags (comma-separated, used to suggest this version)<input value={text} maxLength={4000} disabled={pending} onChange={e=>setText(e.target.value)} placeholder="e.g. SQL, help desk, Python"/></label><button disabled={pending}>Save tags</button>
+  <p>Tags describe what this version already shows. They never change the file or add claims.</p>
+  {pending&&<p role="status">Saving tags…</p>}{state.error&&<p role="alert">{state.error}</p>}{state.message&&<p role="status">{state.message}</p>}</form>;
+}
 function Document({row}:{row:ResumeDocument}) {
  const router=useRouter(); const [preview,setPreview]=useState(false),[text,setText]=useState<string|null>(null),[confirm,setConfirm]=useState(false),[pending,setPending]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const trigger=useRef<HTMLButtonElement>(null);const cancel=useRef<HTMLButtonElement>(null);const status=useRef<HTMLParagraphElement>(null);
@@ -17,6 +28,7 @@ function Document({row}:{row:ResumeDocument}) {
  async function remove(){setPending(true);setError('');try{const response=await fetch(`/api/resume-library/${row.id}`,{method:'DELETE',headers:{'X-Confirm-Delete':row.id}});const result=await response.json();if(!response.ok)throw Error(result.error||'Deletion was not confirmed. Reload before retrying.');setConfirm(false);setMessage(result.message);}catch(e){setError(e instanceof Error?e.message:'Deletion was not confirmed.');}finally{setPending(false);}}
  return <article className={s.paper}>
   <h2>{row.friendly_name}</h2><p>Version: {row.version_label}</p><p>{row.original_filename} · {pdf?'PDF':'DOCX'} · {row.size_bytes.toLocaleString()} bytes · Uploaded {row.created_at.slice(0,10)}</p>
+  <SkillTags row={row}/>
   <div className={s.controls}><button disabled={pending} onClick={showPreview}>{pdf?'PDF preview':'DOCX text preview'}</button><a href={`${url}?download=1`} referrerPolicy="no-referrer">Download original</a><button ref={trigger} disabled={pending} onClick={()=>setConfirm(true)}>Delete version</button></div>
   {preview&&pdf&&<><p>Isolated native PDF preview. If your browser cannot display it, download the original. Validation is not a malware scan.</p><iframe className={s.preview} title={`PDF preview: ${row.friendly_name}`} src={url} sandbox="" referrerPolicy="no-referrer" /></>}
   {preview&&!pdf&&<><p>Plain body-text preview, not Word layout. Headers, footers and images are not shown; download the original for the complete document. Text is escaped and no document HTML is rendered.</p>{text!==null&&<pre className={s.text}>{text}</pre>}</>}
