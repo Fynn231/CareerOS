@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { LIBRARY_UNAVAILABLE, RESUME_BUCKET, isUuid, validDocument, type LibraryResult, type PrepareApplication, type ResumeSelection } from './resume-library';
-export const DOCUMENT_COLUMNS='id,owner_id,friendly_name,version_label,original_filename,mime_type,size_bytes,sha256,object_path,created_at';
+import { LIBRARY_UNAVAILABLE, MAX_DESCRIPTION_CHARS, RESUME_BUCKET, isUuid, validDocument, type LibraryResult, type PrepareApplication, type ResumeSelection } from './resume-library';
+export const DOCUMENT_COLUMNS='id,owner_id,friendly_name,version_label,original_filename,mime_type,size_bytes,sha256,object_path,created_at,skill_tags';
 export async function loadLibrary(client: SupabaseClient, owner: string): Promise<LibraryResult> {
  try {
   const result=await client.from('resume_documents').select(DOCUMENT_COLUMNS,{count:'exact'}).eq('owner_id',owner).order('created_at',{ascending:false});
@@ -21,10 +21,10 @@ export async function ownedDocument(client: SupabaseClient,owner:string,id:strin
 export async function loadPreparation(client: SupabaseClient,owner:string): Promise<{applications:PrepareApplication[];selections:ResumeSelection[];error:string|null}> {
  try {
   const [apps,selections]=await Promise.all([
-   client.from('applications').select('id,company,role,posting_url,stage',{count:'exact'}).eq('owner_id',owner).order('created_at',{ascending:false}),
+   client.from('applications').select('id,company,role,posting_url,stage,description',{count:'exact'}).eq('owner_id',owner).order('created_at',{ascending:false}),
    client.from('application_resume_selections').select('application_id,resume_document_id',{count:'exact'}).eq('owner_id',owner),
   ]);
-  if(apps.error||selections.error||!Array.isArray(apps.data)||!Array.isArray(selections.data)||apps.count!==apps.data.length||selections.count!==selections.data.length||!apps.data.every(row=>isUuid(row.id)&&typeof row.company==='string'&&typeof row.role==='string'&&typeof row.stage==='string'&&(row.posting_url===null||typeof row.posting_url==='string'))||!selections.data.every(row=>isUuid(row.application_id)&&isUuid(row.resume_document_id))) throw Error();
+  if(apps.error||selections.error||!Array.isArray(apps.data)||!Array.isArray(selections.data)||apps.count!==apps.data.length||selections.count!==selections.data.length||!apps.data.every(row=>isUuid(row.id)&&typeof row.company==='string'&&typeof row.role==='string'&&typeof row.stage==='string'&&(row.posting_url===null||typeof row.posting_url==='string')&&(row.description===null||(typeof row.description==='string'&&[...row.description].length<=MAX_DESCRIPTION_CHARS)))||!selections.data.every(row=>isUuid(row.application_id)&&isUuid(row.resume_document_id))) throw Error();
   return {applications:apps.data,selections:selections.data,error:null};
  } catch {return {applications:[],selections:[],error:'Unable to load complete preparation options. Selection controls are disabled. Reload to retry.'};}
 }

@@ -1,4 +1,4 @@
--- HELD LOCAL PROPOSAL. Separate approval required before hosted apply. Not applied anywhere.
+-- Applied to the hosted project on 2026-12-09 via the Supabase SQL editor (owner-approved). Not recorded in supabase_migrations history; see docs/ci-notes.md.
 -- Adds owner-entered skill tags to résumé versions and an optional posting description to applications,
 -- so résumé selection can match real terms instead of guessing. Rollback: docs/skill-tags-description.rollback.sql
 -- Requires 20261022010000_create_resume_library.sql. The résumé file itself stays immutable:
