@@ -22,7 +22,9 @@ describe('readEventInput', () => {
     expect(readEventInput(form(base), 'o')).toMatchObject({ ok: false, error: expect.stringContaining('timezone') });
     expect(readEventInput(form({ ...base, deadlineTz: 'Mars/Base' }), 'o').ok).toBe(false);
     const ok = readEventInput(form({ ...base, deadlineTz: 'America/Chicago' }), 'o');
-    expect(ok).toMatchObject({ ok: true, row: { deadline_tz: 'America/Chicago' } });
+    expect(ok).toMatchObject({ ok: true, row: { deadline_tz: 'America/Chicago', deadline_at: '2026-12-10T23:00:00.000Z' } });
+    expect(readEventInput(form({ kind: 'interview_invite', deadlineTz: 'America/Chicago' }), 'o')).toMatchObject({ ok: false, error: expect.stringContaining('Enter the deadline') });
+    expect(readEventInput(form({ kind: 'interview_invite', deadlineAt: '2026-03-08T02:30', deadlineTz: 'America/Chicago' }), 'o')).toMatchObject({ ok: false, error: expect.stringContaining('does not exist') });
     expect(readEventInput(form({ kind: 'assessment_invite' }), 'o')).toMatchObject({ ok: true, row: { deadline_at: null, deadline_tz: null } });
     expect(readEventInput(form({ deadlineAt: '2026-12-10T17:00', deadlineTz: 'America/Chicago' }), 'o').ok).toBe(false);
   });
@@ -31,5 +33,7 @@ describe('readEventInput', () => {
     expect(readEventInput(form({ kind: 'blocker_opened', issue: 'Code needed', nextAction: 'Enter the code', group: 'verification' }), 'o'))
       .toMatchObject({ ok: true, row: { detail: { issue: 'Code needed', nextAction: 'Enter the code', group: 'verification' } } });
     expect(readEventInput(form({ issue: 'ignored' }), 'o')).toMatchObject({ ok: true, row: { detail: {} } });
+    const long = '漢'.repeat(500);
+    expect(readEventInput(form({ kind: 'blocker_opened', issue: long, tried: long, saved: long, nextAction: long }), 'o')).toMatchObject({ ok: false, error: expect.stringContaining('too long') });
   });
 });
