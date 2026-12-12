@@ -8,3 +8,6 @@
   (e.g. `TZ=America/New_York npx vitest run lib/zoned-time.test.ts`).
 - **Hosted migrations applied through the Supabase dashboard are not recorded in
   `supabase_migrations.schema_migrations`.** Reconcile the history before using `supabase db push`.
+- **Flaky: asserting an effect right after `findBy…` (fixed 2026-12-12).** `router.refresh()` runs in a
+  `useEffect` after the success status renders, so a slow runner can assert before it has run. Wrap such
+  assertions in `waitFor`. Seen once in `ResumeLibraryWorkspace.test.tsx` (CI run 49031352541).
