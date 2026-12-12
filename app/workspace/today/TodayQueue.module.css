@@ -32,7 +32,7 @@
 .meta, .summary { color: var(--cos-muted-dark); font-size: .9rem; }
 .summary { color: var(--cos-paper); }
 .links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.help summary, .plan summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--cos-muted-dark); font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
+.help summary, .plan summary { cursor: pointer; display: list-item; width: fit-content; line-height: 44px; color: var(--cos-muted-dark); font-size: .9rem; }
 .help p { margin-top: 8px; font-size: .9rem; }
 .jobHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }

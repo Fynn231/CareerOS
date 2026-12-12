@@ -105,3 +105,12 @@ it('shows truthful empty, incomplete and unavailable states without false invent
     expect(screen.getByRole('alert')).toHaveTextContent('Load failed');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });
+it('offers no redundant plan button for a job already planned today, and labels the date control by state', () => {
+    render(<TodayQueue {...props} applications={[{ ...row, planned_application_date: props.today }]}/>);
+    expect(screen.queryByRole('button', { name: 'Plan for today' })).not.toBeInTheDocument();
+    expect(screen.getByText('Change or clear date')).toBeInTheDocument();
+});
+it('shows no job counts when the list may be incomplete', () => {
+    render(<TodayQueue {...props} complete={false}/>);
+    expect(screen.queryByText(/planned today ·/)).not.toBeInTheDocument();
+});

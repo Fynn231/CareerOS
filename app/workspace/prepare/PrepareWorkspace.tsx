@@ -36,12 +36,12 @@ function JobPreparation({job,documents,current}:{job:PrepareApplication;document
   <h3 className={s.step}>1. Check the fit</h3>
   <p><Link href={`/workspace/qualification?application=${job.id}`}>Review qualification and relevance</Link></p>
   <p>Check requirements, career direction, experience, geography, authorization and guaranteed pay. The review is local and unsaved; it does not approve a resume or change this application.</p>
-  <p>Current preparation selection: {selected?`${selected.friendly_name} — ${selected.version_label}`:'None'}</p>
-  {selected&&<p><a href={`/api/resume-library/${selected.id}/file`} target="_blank" rel="noopener noreferrer">{selected.mime_type==='application/pdf'?'PDF preview':'DOCX text preview'}</a><a href={`/api/resume-library/${selected.id}/file?download=1`}>Download selected original</a></p>}
   <h3 className={s.step}>2. Match a résumé</h3>
   <Description job={job}/>
   <Suggestion job={job} documents={documents} onUse={setDraft}/>
   <h3 className={s.step}>3. Save your choice</h3>
+  <p>Current preparation selection: {selected?`${selected.friendly_name} — ${selected.version_label}`:'None'}</p>
+  {selected&&<p><a href={`/api/resume-library/${selected.id}/file`} target="_blank" rel="noopener noreferrer">{selected.mime_type==='application/pdf'?'PDF preview':'DOCX text preview'}</a><a href={`/api/resume-library/${selected.id}/file?download=1`}>Download selected original</a></p>}
   <form onSubmit={submit}><label>Preparation resume<select value={draft} disabled={pending} onChange={e=>setDraft(e.target.value)}><option value="">No selection (clear current)</option>{documents.map(row=><option key={row.id} value={row.id}>{row.friendly_name} — {row.version_label} ({row.mime_type==='application/pdf'?'PDF':'DOCX'})</option>)}</select></label><button disabled={pending||(!current&&!draft)}>Save selection</button></form>
   <p>Saving replaces or explicitly clears only this job’s current preparation selection. It is not proof of the file actually submitted. Opening this page or a posting does not mark Applied or attach anything to an employer.</p>
   <p><Link href={`/workspace/resume-library?application=${job.id}`}>Upload a resume</Link><Link href="/workspace">Explicitly update application status in workspace</Link></p>
