@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getVerifiedUser } from "@/lib/supabase/server";
@@ -108,3 +109,5 @@ export default async function WorkspacePage() {
     </main>
   );
 }
+
+export const metadata: Metadata = { title: "Private workspace" };

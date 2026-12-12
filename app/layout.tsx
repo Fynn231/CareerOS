@@ -3,7 +3,10 @@ import { CareerShell } from "@/components/CareerShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CareerOS | Career command center",
+  title: {
+    default: "CareerOS | Career command center",
+    template: "%s | CareerOS",
+  },
   description:
     "Explore fictional roles, work on local application preparation, and manage private account records in CareerOS. Demo exploration never submits applications.",
 };

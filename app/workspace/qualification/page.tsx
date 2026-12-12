@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getVerifiedUser } from '@/lib/supabase/server';
@@ -25,3 +26,5 @@ export default async function QualificationPage({searchParams}:{searchParams:Pro
  const source=identity?await fetchQualificationJobText(identity.source,identity.jobId):{status:'unsupported' as const,reason:'Unsupported or manual posting: no employer text was fetched. You can review locally, but unverified mandatory facts remain Unknown.'};
  return <QualificationReview key={application} application={loaded.application} source={source}/>;
 }
+
+export const metadata: Metadata = { title: "Qualification" };
