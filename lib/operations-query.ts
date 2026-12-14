@@ -72,7 +72,7 @@ function toEvent(value: unknown, known: Set<string>): RecordEvent | null | 'skip
   if (r.deadline_at !== null && !isTimestamp(r.deadline_at)) return null;
   if (!known.has(r.application_id)) return 'skip';
   return {
-    applicationId: r.application_id, kind: r.kind, occurredAt: r.occurred_at, dedupeKey: r.dedupe_key,
+    id: str(r.id) ? r.id : undefined, applicationId: r.application_id, kind: r.kind, occurredAt: r.occurred_at, dedupeKey: r.dedupe_key,
     deadlineAt: r.deadline_at, deadlineTz: r.deadline_tz, completedAt: r.completed_at,
     detail: detailOf(r.detail), resumeVersion: r.resume_version_label,
   };

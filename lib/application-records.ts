@@ -38,6 +38,7 @@ export type ApplicationRecord = {
 export type BlockerDetail = { issue: string; tried: string; saved: string; nextAction: string; group: string };
 
 export type RecordEvent = {
+  id?: string;
   applicationId: string;
   kind: EventKind;
   occurredAt: string;
@@ -162,7 +163,12 @@ export type Lead = { id: string; employer: string; title: string };
 export type TodayCard = {
   kind: 'assessment' | 'interview' | 'recruiter_reply' | 'ready' | 'lead';
   applicationId: string; employer: string; title: string; deadlineLabel: string | null;
+  /** The receipt event behind the card, when it is one that can be marked done. */
+  eventId?: string;
 };
+/** Events a person finishes by hand: they stay on Today until marked done. */
+export const COMPLETABLE_KINDS = ['assessment_invite', 'interview_invite', 'recruiter_reply'] as const;
+const DONE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 export type BlockedItem = {
   applicationId: string; employer: string; title: string;
   issue: string; tried: string; saved: string; nextAction: string; group: string;
@@ -171,13 +177,20 @@ export type BlockedItem = {
 const RANK: Record<TodayCard['kind'], number> = { assessment: 0, interview: 0, recruiter_reply: 1, ready: 2, lead: 3 };
 
 export function rankToday(input: { apps: ApplicationRecord[]; events: RecordEvent[]; leads: Lead[]; now: Date }): {
-  next: TodayCard | null; queue: TodayCard[]; blocked: BlockedItem[];
+  next: TodayCard | null; queue: TodayCard[]; blocked: BlockedItem[]; done: TodayCard[];
 } {
+  const done: Array<TodayCard & { at: number }> = [];
   const cards: Array<TodayCard & { sort: number }> = [];
   const blocked: BlockedItem[] = [];
   for (const app of input.apps) {
     const status = deriveStatus(app, input.events);
     const events = eventsFor(app.id, input.events);
+    const base = { applicationId: app.id, employer: app.employer, title: app.title };
+    for (const e of events) {
+      const at = e.completedAt ? new Date(e.completedAt).getTime() : NaN;
+      const kind = e.kind === 'assessment_invite' ? 'assessment' : e.kind === 'interview_invite' ? 'interview' : e.kind === 'recruiter_reply' ? 'recruiter_reply' : null;
+      if (kind && e.id && input.now.getTime() - at < DONE_WINDOW_MS) done.push({ ...base, kind, deadlineLabel: null, eventId: e.id, at });
+    }
     if (status === 'blocked') {
       const d = openBlocker(events)?.detail ?? {};
       blocked.push({ applicationId: app.id, employer: app.employer, title: app.title,
@@ -185,15 +198,17 @@ export function rankToday(input: { apps: ApplicationRecord[]; events: RecordEven
         nextAction: d.nextAction ?? 'Add the exact next step', group: d.group ?? 'other' });
       continue;
     }
-    const base = { applicationId: app.id, employer: app.employer, title: app.title };
+    const closed = app.stage === 'rejected' || app.stage === 'withdrawn';
+    const rejectedAt = events.filter(e => e.kind === 'rejection').at(-1)?.occurredAt;
     for (const e of events) {
-      if (e.completedAt) continue;
+      // Nothing to prepare for once the employer has said no.
+      if (e.completedAt || closed || (rejectedAt && e.occurredAt <= rejectedAt)) continue;
       if (e.kind === 'assessment_invite' || e.kind === 'interview_invite') {
         const t = e.deadlineAt ? new Date(e.deadlineAt).getTime() : NaN;
         cards.push({ ...base, kind: e.kind === 'assessment_invite' ? 'assessment' : 'interview',
-          deadlineLabel: deadlineLabel(e.deadlineAt, e.deadlineTz), sort: Number.isNaN(t) ? Number.MAX_SAFE_INTEGER : t });
+          eventId: e.id, deadlineLabel: deadlineLabel(e.deadlineAt, e.deadlineTz), sort: Number.isNaN(t) ? Number.MAX_SAFE_INTEGER : t });
       } else if (e.kind === 'recruiter_reply') {
-        cards.push({ ...base, kind: 'recruiter_reply', deadlineLabel: null, sort: new Date(e.occurredAt).getTime() });
+        cards.push({ ...base, kind: 'recruiter_reply', eventId: e.id, deadlineLabel: null, sort: new Date(e.occurredAt).getTime() });
       }
     }
     if (status === 'ready' || status === 'authorized') cards.push({ ...base, kind: 'ready', deadlineLabel: null, sort: 0 });
@@ -202,6 +217,7 @@ export function rankToday(input: { apps: ApplicationRecord[]; events: RecordEven
     cards.push({ kind: 'lead', applicationId: lead.id, employer: lead.employer, title: lead.title, deadlineLabel: null, sort: 0 });
   }
   cards.sort((a, b) => RANK[a.kind] - RANK[b.kind] || a.sort - b.sort);
-  const queue: TodayCard[] = cards.map(card => ({ kind: card.kind, applicationId: card.applicationId, employer: card.employer, title: card.title, deadlineLabel: card.deadlineLabel }));
-  return { next: queue[0] ?? null, queue, blocked };
+  const queue: TodayCard[] = cards.map(card => ({ kind: card.kind, applicationId: card.applicationId, employer: card.employer, title: card.title, deadlineLabel: card.deadlineLabel, eventId: card.eventId }));
+  done.sort((a, b) => b.at - a.at);
+  return { next: queue[0] ?? null, queue, blocked, done: done.slice(0, 10).map(({ applicationId, employer, title, kind, deadlineLabel, eventId }) => ({ applicationId, employer, title, kind, deadlineLabel, eventId })) };
 }
