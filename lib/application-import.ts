@@ -3,6 +3,7 @@
  */
 import { isHttpUrl } from '@/domain/validation';
 import { countApplications } from './application-records';
+import { zonedWallTimeToUtc } from './zoned-time';
 import {
   isConfirmingKind, isEventKind, isValidTimeZoneName, matchApplication, normalizeEmployer, normalizeRequisition,
   normalizeTitle, type ApplicationRecord, type RecordEvent, type Track,
@@ -37,11 +38,12 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-export const MAX_IMPORT_CHARS = 1_000_000;
+// Bytes of UTF-8. Kept under Next's 1 MB server action body limit, so a previewable list can also be saved.
+export const MAX_IMPORT_CHARS = 900_000;
 export const MAX_IMPORT_ROWS = 5000;
 
 export function parseImport(text: string, format: 'csv' | 'json'): { rows: RawRow[]; errors: { row: number; message: string }[] } {
-  if (text.length > MAX_IMPORT_CHARS) return { rows: [], errors: [{ row: 0, message: 'Import is too large (limit 1 MB).' }] };
+  if (new TextEncoder().encode(text).length > MAX_IMPORT_CHARS) return { rows: [], errors: [{ row: 0, message: 'Import is too large (limit 900 KB).' }] };
   const result = parseImportUnbounded(text, format);
   if (result.rows.length > MAX_IMPORT_ROWS) return { rows: [], errors: [{ row: 0, message: `Import has more than ${MAX_IMPORT_ROWS} rows.` }] };
   return result;
@@ -52,7 +54,7 @@ function parseImportUnbounded(text: string, format: 'csv' | 'json'): { rows: Raw
     try {
       const data: unknown = JSON.parse(text);
       if (!Array.isArray(data)) return { rows: [], errors: [{ row: 0, message: 'JSON import must be an array of records.' }] };
-      return { rows: data.map(item => Object.fromEntries(Object.entries(item ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)])) as RawRow), errors: [] };
+      return { rows: data.map(item => Object.fromEntries(Object.entries(item ?? {}).map(([k, v]) => [k.trim(), v == null ? '' : String(v).trim()])) as RawRow), errors: [] };
     } catch {
       return { rows: [], errors: [{ row: 0, message: 'File is not valid JSON.' }] };
     }
@@ -69,22 +71,57 @@ export type Preview = {
   rows: PreviewRow[];
   summary: {
     confirmedMain: number; pendingConfirmation: number; blocked: number; ready: number;
-    sideIncomeConfirmed: number; invalid: number; needsReview: number; canCommit: boolean;
+    sideIncomeConfirmed: number; invalid: number; needsReview: number; notApplied: number; canCommit: boolean;
   };
 };
 
 const STAGES = ['saved', 'applied', 'screening', 'interview', 'offer', 'rejected', 'withdrawn'];
 
+const IMPORTABLE_KINDS = [
+  'prepared', 'employer_receipt', 'portal_confirmation', 'assessment_invite', 'interview_invite', 'recruiter_reply', 'rejection', 'offer',
+];
+const HAS_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+const CONTROL = /\p{Cc}/u;
+
+/** A deadline with an explicit offset is used as written; otherwise it is wall-clock time in deadline_tz. */
+export function importDeadline(raw: RawRow): string | null {
+  const value = raw.deadline ?? '';
+  if (!value) return null;
+  if (HAS_OFFSET.test(value)) {
+    if (!isRealDate(value.slice(0, 10))) return null; // Date() would roll 30 February into March.
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  }
+  const converted = zonedWallTimeToUtc(value, raw.deadline_tz ?? '');
+  return converted.ok ? converted.iso : null;
+}
+
+const isRealDate = (value: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(value)
+  && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+
+// Limits match the database constraints, so a clean preview does not fail when saved.
+const LIMITS: Partial<Record<keyof RawRow, number>> = {
+  employer: 120, title: 120, requisition_id: 120, canonical_url: 2048, evidence_id: 200, resume_version: 120, blocker: 500, next_action: 500,
+};
+
 function validate(raw: RawRow): string | null {
   if (!raw.employer?.trim()) return 'Employer is required.';
   if (!raw.title?.trim()) return 'Title is required.';
+  for (const [field, max] of Object.entries(LIMITS)) {
+    const value = raw[field as keyof RawRow] ?? '';
+    if ([...value.trim()].length > (max as number)) return `${field} is longer than ${max} characters.`;
+    if (CONTROL.test(value.trim())) return `${field} has line breaks or control characters.`;
+  }
   if (raw.track && raw.track !== 'main' && raw.track !== 'side_income') return 'Track must be main or side_income.';
   if (raw.status && !STAGES.includes(raw.status)) return 'Status is not a known stage.';
   if (raw.evidence_kind && !isEventKind(raw.evidence_kind)) return 'Evidence kind is not recognised.';
-  if (raw.canonical_url && !isHttpUrl(raw.canonical_url)) return 'URL must be http or https.';
+  if (raw.evidence_kind && !IMPORTABLE_KINDS.includes(raw.evidence_kind)) return 'This evidence kind cannot be imported. Use the blocker column for blockers.';
+  if (raw.evidence_date && !isRealDate(raw.evidence_date)) return 'Evidence date must be a real YYYY-MM-DD date.';
+  if (raw.canonical_url && (!isHttpUrl(raw.canonical_url) || !/^https?:\/\/[^\s/?#]+/.test(raw.canonical_url))) return 'URL must be http or https.';
   if (raw.deadline) {
-    if (Number.isNaN(new Date(raw.deadline).getTime())) return 'Deadline is not a valid date and time.';
+    if (raw.evidence_kind !== 'assessment_invite' && raw.evidence_kind !== 'interview_invite') return 'A deadline needs an assessment or interview invite in evidence_kind.';
     if (!isValidTimeZoneName(raw.deadline_tz ?? null)) return 'A deadline needs a valid timezone name.';
+    if (!importDeadline(raw)) return 'Deadline must be a real time such as 2026-12-10T17:00 that happens once in that timezone.';
   }
   return null;
 }
@@ -104,6 +141,7 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
   const out: PreviewRow[] = [];
   const synthetic: RecordEvent[] = [...existingEvents];
   let nextId = 1;
+  let notApplied = 0;
 
   rawRows.forEach((raw, index) => {
     const row = index + 1;
@@ -115,7 +153,16 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
       return;
     }
     let id: string; let label: PreviewLabel; let reason: string;
-    if (match.kind === 'exact') { id = match.id; label = 'exact'; reason = match.reason; }
+    if (match.kind === 'exact') {
+      id = match.id; label = 'exact'; reason = match.reason;
+      const record = records.find(r => r.id === id)!;
+      const differs = [
+        raw.status && raw.status !== record.stage ? 'status' : '',
+        raw.track && raw.track !== record.track ? 'track' : '',
+        raw.canonical_url && raw.canonical_url !== record.canonicalUrl ? 'URL' : '',
+      ].filter(Boolean);
+      if (differs.length) { reason += ` Not applied to the existing record: ${differs.join(', ')}.`; notApplied += 1; }
+    }
     else {
       id = `import-${nextId++}`;
       const record: ApplicationRecord = {
@@ -140,7 +187,7 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
       }
     } else if (kind) {
       synthetic.push({ applicationId: id, kind, occurredAt: `${raw.evidence_date || '1970-01-01'}T00:00:00Z`, dedupeKey: raw.evidence_id || null,
-        deadlineAt: raw.deadline ? new Date(raw.deadline).toISOString() : null, deadlineTz: raw.deadline_tz || null, completedAt: null, detail: null });
+        deadlineAt: importDeadline(raw), deadlineTz: raw.deadline ? raw.deadline_tz! : null, completedAt: null, detail: null });
     }
     if (raw.blocker) {
       synthetic.push({ applicationId: id, kind: 'blocker_opened', occurredAt: '9999-01-01T00:00:00Z', dedupeKey: null, deadlineAt: null, deadlineTz: null, completedAt: null,
@@ -158,7 +205,7 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
     summary: {
       confirmedMain: counts.confirmed, pendingConfirmation: counts.pendingConfirmation, blocked: counts.blocked,
       ready: counts.ready, sideIncomeConfirmed: counts.sideIncomeConfirmed, invalid,
-      needsReview: out.filter(r => r.label === 'needs_review').length, canCommit: invalid === 0 && out.every(r => r.label !== 'needs_review'),
+      notApplied, needsReview: out.filter(r => r.label === 'needs_review').length, canCommit: invalid === 0 && out.every(r => r.label !== 'needs_review'),
     },
   };
 }
