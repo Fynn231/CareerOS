@@ -11,7 +11,7 @@ vi.mock('@/lib/supabase/server', () => ({ getVerifiedUser: vi.fn() }));
 vi.mock('@/lib/operations-query', () => ({ loadOperationsRecords: vi.fn() }));
 vi.mock('@/lib/today-queue-query', () => ({ loadTodayApplications: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }), redirect: vi.fn(() => { throw new Error('REDIRECT'); }) }));
-vi.mock('./actions', () => ({ updateTodayIntentAction: vi.fn() }));
+vi.mock('./actions', () => ({ updateTodayIntentAction: vi.fn(), setEventDoneAction: vi.fn() }));
 const client = { from: vi.fn() };
 beforeEach(() => { vi.resetAllMocks(); vi.mocked(getSupabasePublicConfig).mockReturnValue({ url: 'https://example.invalid', anonKey: 'fixture' }); vi.mocked(getVerifiedUser).mockResolvedValue({ user: { id: 'owner' } as never, client: client as never, error: null }); vi.mocked(loadTodayApplications).mockResolvedValue({ applications: [], available: true, complete: true }); vi.mocked(loadOperationsRecords).mockResolvedValue({ apps: null, events: [], available: false, complete: false }); });
 it('composes dynamic authenticated owner query and real queue', async () => { expect(dynamic).toBe('force-dynamic'); render(await Page()); expect(getVerifiedUser).toHaveBeenCalledWith({ readOnly: true }); expect(loadTodayApplications).toHaveBeenCalledWith(client, 'owner'); expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument(); expect(screen.getByText(/No saved jobs yet/)).toBeInTheDocument(); });

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { safePostingUrl, selectTodayQueue } from "@/lib/today-queue";
 import type { TodayApplication, TodayQueryResult } from "@/lib/today-queue-query";
 import type { BlockedItem, TodayCard } from "@/lib/application-records";
-import { updateTodayIntentAction, type TodayFormState } from "./actions";
+import { setEventDoneAction, updateTodayIntentAction, type EventDoneState, type TodayFormState } from "./actions";
 import s from "./TodayQueue.module.css";
 
 function Job({ row, today, action, pending }: {
@@ -89,12 +89,29 @@ function Job({ row, today, action, pending }: {
 const longDate = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" })
   .format(new Date(`${iso}T12:00:00Z`));
 
-export type TodayAttention = { queue: TodayCard[]; blocked: BlockedItem[]; complete: boolean; error?: string };
+export type TodayAttention = { queue: TodayCard[]; blocked: BlockedItem[]; done?: TodayCard[]; complete: boolean; error?: string };
 const CARD_LABEL: Record<TodayCard["kind"], string> = {
   assessment: "Assessment", interview: "Interview", recruiter_reply: "Recruiter reply", ready: "Ready to submit", lead: "Lead",
 };
 
+function DoneButton({ card, done, action, pending }: { card: TodayCard; done: boolean; action: (form: FormData) => void; pending: boolean }) {
+  if (!card.eventId) return null;
+  return (
+    <form action={action}>
+      <input type="hidden" name="eventId" value={card.eventId} readOnly />
+      <input type="hidden" name="done" value={done ? "yes" : "no"} readOnly />
+      <button className={s.done} disabled={pending} aria-label={`${done ? "Mark done" : "Reopen"}: ${CARD_LABEL[card.kind]} at ${card.employer}, ${card.title}`}>
+        {done ? "Mark done" : "Reopen"}
+      </button>
+    </form>
+  );
+}
+
 function Attention({ attention }: { attention: TodayAttention }) {
+  const [state, action, pending] = useActionState<EventDoneState, FormData>(setEventDoneAction, {});
+  const router = useRouter();
+  useEffect(() => { if (state.message) router.refresh(); }, [state, router]);
+  const done = attention.done ?? [];
   const cards = attention.queue.filter(card => card.kind !== "ready" && card.kind !== "lead");
   if (attention.error) {
     return (
@@ -104,11 +121,13 @@ function Attention({ attention }: { attention: TodayAttention }) {
       </section>
     );
   }
-  if (!cards.length && !attention.blocked.length && attention.complete) return null;
+  if (!cards.length && !attention.blocked.length && !done.length && attention.complete) return null;
   return (
     <section className={s.section} aria-labelledby="today-attention">
       <h2 id="today-attention">Needs your attention</h2>
       {!attention.complete && <p className={s.notice} role="alert">Receipt records may be incomplete, so this list may be missing items.</p>}
+      {!pending && state.error && <p className={s.notice} role="alert">{state.error}</p>}
+      {!pending && state.message && <p className={s.notice} role="status">{state.message}</p>}
       <ul className={s.attention}>
         {cards.map((card, i) => (
           <li key={`${card.applicationId}-${card.kind}-${i}`}>
@@ -117,6 +136,7 @@ function Attention({ attention }: { attention: TodayAttention }) {
               <h3>{card.employer}</h3>
               <p>{card.title}</p>
               {card.deadlineLabel && <p className={s.due}>{card.deadlineLabel}</p>}
+              <DoneButton card={card} done action={action} pending={pending} />
             </div>
           </li>
         ))}
@@ -131,6 +151,23 @@ function Attention({ attention }: { attention: TodayAttention }) {
           </li>
         ))}
       </ul>
+      {done.length > 0 && (
+        <details className={s.plan}>
+          <summary>Recently done ({done.length})</summary>
+          <ul className={s.attention}>
+            {done.map(card => (
+              <li key={card.eventId}>
+                <span className={s.tag}>{CARD_LABEL[card.kind]}</span>
+                <div>
+                  <h3>{card.employer}</h3>
+                  <p>{card.title}</p>
+                  <DoneButton card={card} done={false} action={action} pending={pending} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <Link href="/workspace/operations">Record what happened</Link>
     </section>
   );

@@ -5,7 +5,7 @@ import { TodayQueue } from './TodayQueue';
 import { updateTodayIntentAction } from './actions';
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
-vi.mock('./actions', () => ({ updateTodayIntentAction: vi.fn() }));
+vi.mock('./actions', () => ({ updateTodayIntentAction: vi.fn(), setEventDoneAction: vi.fn() }));
 const row = { id: '11111111-1111-4111-8111-111111111111', company: 'Fictional Co', role: 'Engineer', stage: 'saved', posting_url: 'https://example.invalid/job', planned_application_date: null };
 const props = { applications: [row], available: true, complete: true, today: '2026-10-22' };
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(updateTodayIntentAction).mockResolvedValue({ message: 'Application plan saved.' }); });
@@ -113,4 +113,13 @@ it('offers no redundant plan button for a job already planned today, and labels 
 it('shows no job counts when the list may be incomplete', () => {
     render(<TodayQueue {...props} complete={false}/>);
     expect(screen.queryByText(/planned today ·/)).not.toBeInTheDocument();
+});
+
+it('offers Mark done on receipt items and Reopen under Recently done', () => {
+  const card = { kind: 'interview' as const, applicationId: 'a', employer: 'Acme', title: 'Analyst', deadlineLabel: null, eventId: 'e1' };
+  render(<TodayQueue today="2026-12-14" applications={[]} available complete
+    attention={{ queue: [card], blocked: [], done: [{ ...card, employer: 'Beta', eventId: 'e2' }], complete: true }} />);
+  expect(screen.getByRole('button', { name: 'Mark done: Interview at Acme, Analyst' })).toBeInTheDocument();
+  expect(screen.getByText('Recently done (1)')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Reopen: Interview at Beta, Analyst', hidden: true })).toBeInTheDocument();
 });
