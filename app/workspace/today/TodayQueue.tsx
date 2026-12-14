@@ -110,7 +110,13 @@ function DoneButton({ card, done, action, pending }: { card: TodayCard; done: bo
 function Attention({ attention }: { attention: TodayAttention }) {
   const [state, action, pending] = useActionState<EventDoneState, FormData>(setEventDoneAction, {});
   const router = useRouter();
-  useEffect(() => { if (state.message) router.refresh(); }, [state, router]);
+  const heading = useRef<HTMLHeadingElement>(null);
+  // The pressed button leaves with its card, so move focus somewhere that still exists.
+  useEffect(() => {
+    if (!state.message) return;
+    heading.current?.focus();
+    router.refresh();
+  }, [state, router]);
   const done = attention.done ?? [];
   const cards = attention.queue.filter(card => card.kind !== "ready" && card.kind !== "lead");
   if (attention.error) {
@@ -124,10 +130,12 @@ function Attention({ attention }: { attention: TodayAttention }) {
   if (!cards.length && !attention.blocked.length && !done.length && attention.complete) return null;
   return (
     <section className={s.section} aria-labelledby="today-attention">
-      <h2 id="today-attention">Needs your attention</h2>
+      <h2 id="today-attention" ref={heading} tabIndex={-1}>Needs your attention</h2>
       {!attention.complete && <p className={s.notice} role="alert">Receipt records may be incomplete, so this list may be missing items.</p>}
       {!pending && state.error && <p className={s.notice} role="alert">{state.error}</p>}
-      {!pending && state.message && <p className={s.notice} role="status">{state.message}</p>}
+      {/* Always mounted, so screen readers announce the new text. */}
+      <p role="status" className={!pending && state.message ? s.notice : undefined}>{pending ? "" : state.message}</p>
+      {!cards.length && !attention.blocked.length && attention.complete && <p>Nothing open right now.</p>}
       <ul className={s.attention}>
         {cards.map((card, i) => (
           <li key={`${card.applicationId}-${card.kind}-${i}`}>

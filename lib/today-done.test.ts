@@ -19,3 +19,9 @@ it('drops invites once the application is closed or a later rejection arrives', 
   expect(rank([event({}), event({ id: 'e2', kind: 'rejection', occurredAt: '2026-12-02T00:00:00Z' })]).queue).toEqual([]);
   expect(rank([event({ id: 'e2', kind: 'rejection', occurredAt: '2026-11-01T00:00:00Z' }), event({})]).queue).toHaveLength(1);
 });
+it('offers no Reopen when the item could not come back', () => {
+  const finished = event({ completedAt: '2026-12-13T00:00:00Z' });
+  expect(rank([finished], app({ stage: 'rejected' })).done).toEqual([]);
+  expect(rank([finished, event({ id: 'e2', kind: 'rejection', occurredAt: '2026-12-02T00:00:00Z' })]).done).toEqual([]);
+  expect(rank([finished, event({ id: 'e3', kind: 'blocker_opened', occurredAt: '2026-12-02T00:00:00Z' })]).done).toEqual([]);
+});
