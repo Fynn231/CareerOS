@@ -11,6 +11,18 @@ export type AuthFormState = {
   message?: string;
 };
 
+/** Says why a sign-up failed when that is safe. Whether an address is already registered is never revealed. */
+function signUpErrorMessage(error: { code?: string; status?: number }): string {
+  switch (error.code) {
+    case "weak_password": return "That password is too weak. Use a longer one, or a mix of letters, numbers and symbols.";
+    case "email_address_invalid": return "That email address is not accepted. Check it for typos.";
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit": return "Too many attempts for now. Wait a few minutes and try again.";
+    case "signup_disabled": return "New accounts are turned off for this workspace.";
+    default: return "Unable to create account. Try again in a moment.";
+  }
+}
+
 export const signInAction = async (
   _prev: AuthFormState,
   formData: FormData,
@@ -68,6 +80,10 @@ export const signUpAction = async (
   if (!email || !password || password.length < 8) {
     return { error: "Enter a valid email and a password with at least 8 characters." };
   }
+  // Checked here as well as in the form: the browser check is only a convenience.
+  if (password !== String(formData.get("confirmPassword") ?? "")) {
+    return { error: "The two passwords do not match. Nothing was created." };
+  }
 
   let appOrigin: string;
   try {
@@ -84,7 +100,7 @@ export const signUpAction = async (
       password,
       options: { emailRedirectTo: `${appOrigin}/auth/callback?next=/workspace` },
     });
-    if (error) return { error: "Unable to create account." };
+    if (error) return { error: signUpErrorMessage(error) };
     if (!data.session) {
       return { message: "Account created. Check your email to confirm the account before signing in." };
     }

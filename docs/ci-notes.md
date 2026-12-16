@@ -11,3 +11,8 @@
 - **Flaky: asserting an effect right after `findBy…` (fixed 2026-12-12).** `router.refresh()` runs in a
   `useEffect` after the success status renders, so a slow runner can assert before it has run. Wrap such
   assertions in `waitFor`. Seen once in `ResumeLibraryWorkspace.test.tsx` (CI run 49031352541).
+- **Every button dead on the local sign-in page (fixed 2026-12-16).** The sign-in flow is pinned to
+  `http://127.0.0.1:3102` (`APP_ORIGIN`, Supabase callback), but `next dev` blocks all dev assets from
+  any origin other than `localhost`, so React never hydrated: no Menu, no Next/Skip, no sign-in.
+  `allowedDevOrigins: ["127.0.0.1"]` in `next.config.ts` fixes it. Symptom to look for: forms render
+  but the browser console shows `WebSocket ... /_next/hmr failed`.
