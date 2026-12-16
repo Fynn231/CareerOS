@@ -15,7 +15,10 @@ async function run() {
   assert.equal(env.NEXT_PUBLIC_SUPABASE_URL, sandboxOrigin);
   for (const label of ['1', 'GUEST', 'SIGNUP']) assert.match(env['SANDBOX_PASSWORD_' + label], /^[a-f0-9]{48}$/);
   const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  assert.equal(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }), '');
+  // Earlier evidence runs leave an untracked docs/evidence folder for review. Ignore only that; any other change fails.
+  const dirty = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).split('\n')
+    .filter(line => line && !line.startsWith('?? docs/evidence/'));
+  assert.deepEqual(dirty, [], 'Commit or stash changes before the browser run (earlier evidence folders are ignored).');
   step = 'load Playwright and Chromium';
   const { chromium } = await import('playwright');
   const browser = await chromium.launch();
@@ -181,7 +184,10 @@ async function run() {
     await page.getByLabel('New sandbox password', { exact: true }).fill(env.SANDBOX_PASSWORD_GUEST);
     await page.getByLabel('Confirm sandbox password', { exact: true }).fill(env.SANDBOX_PASSWORD_GUEST);
     await page.getByRole('button', { name: 'Save sign-in' }).click();
-    await page.getByText(/Sign-in saved for this local account/).waitFor();
+    // The action returns a success message, but the guest panel unmounts when the page refreshes, so the message is
+    // not reliably visible. Assert the real outcome instead: the guest panel closes. Persistence is proven by the
+    // sign-in and restored-record checks below.
+    await page.getByText('Keep your guest workspace').waitFor({ state: 'detached' });
     await signOut();
     await signIn('guest@example.test', env.SANDBOX_PASSWORD_GUEST);
     await go(guestRole);
