@@ -1,3 +1,4 @@
+import { sandboxEnabled } from './supabase/sandbox.mjs';
 import { getSource, parseJob, validJobId, isExcludedTitle, type DiscoveryJob } from './job-discovery';
 import type { JobSourceText } from './job-relevance';
 export type DiscoveryFeed = {jobs: DiscoveryJob[]; checkedAt: string | null; partial: boolean; excluded: number; invalid: number; error?: string};
@@ -16,6 +17,7 @@ function endpoint(source: unknown, id?: unknown): string {
     : `https://api.lever.co/v0/postings/${config.board}${id === undefined ? '' : `/${id}`}?mode=json${id === undefined ? '&limit=1001' : ''}`;
 }
 async function publicJson(url: string, fetcher: typeof fetch): Promise<unknown> {
+  if (sandboxEnabled()) throw new Error('Live boards are disabled in the sandbox.');
   const controller = new AbortController();
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;

@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { transportOptions } from "@/lib/supabase/sandbox.mjs";
 import { getSupabasePublicConfig } from "./lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
@@ -13,6 +14,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(config.url, config.anonKey, {
+    ...transportOptions(),
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet) => {
