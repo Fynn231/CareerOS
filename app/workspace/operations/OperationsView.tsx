@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  countApplications, deadlineLabel, deriveStatus, rankToday, type ApplicationRecord, type RecordEvent, type RecordStatus,
+  countApplications, deadlineLabel, deriveStatus, isLiveEvent, rankToday, type ApplicationRecord, type RecordEvent, type RecordStatus,
 } from '@/lib/application-records';
 import s from './operations.module.css';
 
@@ -20,7 +20,7 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
 
   const rows = useMemo(() => apps.map(app => {
     const mine = events.filter(ev => ev.applicationId === app.id);
-    const invite = mine.find(ev => (ev.kind === 'assessment_invite' || ev.kind === 'interview_invite') && !ev.completedAt);
+    const invite = mine.find(ev => (ev.kind === 'assessment_invite' || ev.kind === 'interview_invite') && !ev.completedAt && isLiveEvent(app, ev, events));
     const evidence = mine.filter(ev => ev.kind === 'employer_receipt' || ev.kind === 'portal_confirmation').map(ev => ev.kind === 'employer_receipt' ? 'Employer receipt' : 'Portal confirmation');
     const resume = [...mine].reverse().find(ev => ev.resumeVersion)?.resumeVersion ?? null;
     const block = blocked.find(b => b.applicationId === app.id);
