@@ -1,5 +1,5 @@
-import { beforeEach, expect, it, vi } from 'vitest';
-import { updateTodayIntentAction } from './actions';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { setEventDoneAction, updateTodayIntentAction } from './actions';
 import { getVerifiedUser } from '@/lib/supabase/server';
 import { assertSameOrigin } from '@/lib/security/same-origin';
 import { revalidatePath } from 'next/cache';
@@ -54,4 +54,29 @@ it('returns the same generic failure for zero/foreign rows, errors, missing colu
     select.mockRejectedValueOnce(new Error('private'));
     expect(await updateTodayIntentAction({}, form('clear'))).toEqual({ error: 'Unable to update application plan.' });
     expect(revalidatePath).not.toHaveBeenCalled();
+});
+
+describe('setEventDoneAction', () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  const form = (eventId: string, done = 'yes') => { const f = new FormData(); f.set('eventId', eventId); f.set('done', done); return f; };
+  const stub = (rows: unknown[]) => {
+    const q = { update: vi.fn(() => q), eq: vi.fn(() => q), in: vi.fn(() => q), select: vi.fn(async () => ({ data: rows, error: null })) };
+    vi.mocked(getVerifiedUser).mockResolvedValue({ user: { id: 'owner' } as never, client: { from: () => q } as never, error: null });
+    return q;
+  };
+  it('changes only completed_at on the owner\'s completable event', async () => {
+    const q = stub([{ id }]);
+    expect((await setEventDoneAction({}, form(id))).message).toContain('Marked done');
+    expect(q.update).toHaveBeenCalledWith({ completed_at: expect.any(String) });
+    expect(q.eq).toHaveBeenCalledWith('owner_id', 'owner');
+    expect(q.in).toHaveBeenCalledWith('kind', ['assessment_invite', 'interview_invite', 'recruiter_reply']);
+    await setEventDoneAction({}, form(id, 'no'));
+    expect(q.update).toHaveBeenLastCalledWith({ completed_at: null });
+  });
+  it('rejects a bad id and reports when nothing was updated', async () => {
+    const q = stub([]);
+    expect((await setEventDoneAction({}, form('x'))).error).toBe('Invalid request.');
+    expect(q.update).not.toHaveBeenCalled();
+    expect((await setEventDoneAction({}, form(id))).error).toContain('not updated');
+  });
 });

@@ -44,4 +44,6 @@
 .tag { justify-self: start; border: 1px solid var(--cos-sage); color: var(--cos-sage); border-radius: 999px; padding: 2px 10px; font-size: .8rem; }
 .tagBlocked { border-color: var(--cos-focus-dark); color: var(--cos-focus-dark); }
 .due { font-weight: 600; }
+button.done { box-sizing: border-box; min-height: 44px; margin-top: 8px; padding: 8px 16px; font: inherit; cursor: pointer; border: 1px solid var(--cos-line-paper); border-radius: var(--cos-radius); background: transparent; color: var(--cos-paper); }
+button.done:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 480px) { .attention li { grid-template-columns: minmax(0, 1fr); } }
