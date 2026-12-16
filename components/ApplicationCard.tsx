@@ -73,7 +73,7 @@ export function ApplicationCard({
       <dl className="mt-4 grid gap-2 text-sm">
         {app.postingUrl && (
           <div className="flex flex-col gap-0.5">
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-slate-600">
               Posting
             </dt>
             <dd className="truncate">
@@ -90,7 +90,7 @@ export function ApplicationCard({
         )}
         {app.appliedDate && (
           <div className="flex flex-col gap-0.5">
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-slate-600">
               Applied date (user-reported)
             </dt>
             <dd className="text-slate-700">{app.appliedDate}</dd>
@@ -98,7 +98,7 @@ export function ApplicationCard({
         )}
         {app.notes && (
           <div className="flex flex-col gap-0.5">
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-slate-600">
               Notes
             </dt>
             <dd className="whitespace-pre-wrap text-slate-700">{app.notes}</dd>
@@ -108,7 +108,7 @@ export function ApplicationCard({
 
       {followUps.length > 0 && (
         <div className="mt-4 border-t border-stone-100 pt-3">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
             Follow-ups
           </h4>
           <ul className="mt-2 space-y-2">
@@ -120,7 +120,7 @@ export function ApplicationCard({
                 <div className="min-w-0">
                   <p className="font-medium text-slate-800">Due {f.dueDate}</p>
                   {f.notes && <p className="text-slate-600">{f.notes}</p>}
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600">
                     {f.completedAt ? `Completed ${f.completedAt.slice(0, 10)}` : "Open"}
                   </p>
                 </div>
@@ -197,7 +197,7 @@ export function ApplicationCard({
           <div className="flex justify-end">
             <button
               type="submit"
-              className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
               Save follow-up
             </button>

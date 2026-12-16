@@ -68,7 +68,7 @@ export function CareerShell({ children }: { children: ReactNode }) {
     {mode === 'Private account' && !hintDismissed && <aside className={s.hint} aria-label="New to the workflow?">
       <p><strong>New to the workflow?</strong> The optional quick start explains Discover, Today, resumes, and tracking. Your tools are ready without it.</p>
       <Link href="/workspace/prepare/tutorial" prefetch={false} onClick={() => setHintDismissed(true)}>Start the guide</Link>
-      <button type="button" aria-label="Dismiss quick start hint" onClick={() => {
+      <button type="button" aria-label="Not now, dismiss quick start hint" onClick={() => {
         setHintDismissed(true);
         document.getElementById('careeros-content')?.focus();
       }}>Not now</button>
