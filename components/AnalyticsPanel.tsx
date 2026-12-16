@@ -11,7 +11,7 @@ export function AnalyticsPanel({ analytics }: Props) {
       <h2 id="analytics-heading" className="text-base font-semibold text-slate-900">
         Tracker summary
       </h2>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-slate-600">
         Counts are current snapshots of fictional demo records. No conversion rates are inferred.
       </p>
 
