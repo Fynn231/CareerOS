@@ -55,7 +55,7 @@ export function ApplicationForm({ initial, onSubmit, onCancel }: Props) {
           onChange={(e) => setCompany(e.target.value)}
           aria-invalid={Boolean(errors.company)}
           aria-describedby={errors.company ? "application-company-error" : undefined}
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
           required
         />
         {errors.company && (
@@ -75,7 +75,7 @@ export function ApplicationForm({ initial, onSubmit, onCancel }: Props) {
           onChange={(e) => setRole(e.target.value)}
           aria-invalid={Boolean(errors.role)}
           aria-describedby={errors.role ? "application-role-error" : undefined}
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
           required
         />
         {errors.role && (
@@ -96,7 +96,7 @@ export function ApplicationForm({ initial, onSubmit, onCancel }: Props) {
           onChange={(e) => setPostingUrl(e.target.value)}
           aria-invalid={Boolean(errors.postingUrl)}
           aria-describedby={errors.postingUrl ? "application-url-error" : undefined}
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
         />
         {errors.postingUrl && (
           <p id="application-url-error" className="text-sm text-rose-600">
@@ -114,7 +114,7 @@ export function ApplicationForm({ initial, onSubmit, onCancel }: Props) {
             id="application-stage"
             value={stage}
             onChange={(e) => setStage(e.target.value as Stage)}
-            className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
           >
             {STAGES.map((s) => (
               <option key={s} value={s}>
@@ -134,7 +134,7 @@ export function ApplicationForm({ initial, onSubmit, onCancel }: Props) {
             onChange={(e) => setAppliedDate(e.target.value)}
             aria-invalid={Boolean(errors.appliedDate)}
             aria-describedby={errors.appliedDate ? "application-applied-error" : undefined}
-            className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
           />
           {errors.appliedDate && (
             <p id="application-applied-error" className="text-sm text-rose-600">
@@ -155,7 +155,7 @@ export function ApplicationForm({ initial, onSubmit, onCancel }: Props) {
           rows={4}
           aria-invalid={Boolean(errors.notes)}
           aria-describedby={errors.notes ? "application-notes-error" : undefined}
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
         />
         {errors.notes && (
           <p id="application-notes-error" className="text-sm text-rose-600">
@@ -168,13 +168,13 @@ export function ApplicationForm({ initial, onSubmit, onCancel }: Props) {
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="rounded-md border border-transparent bg-teal-700 px-4 py-2 text-sm font-medium text-white focus:outline-hidden focus:ring-2 focus:ring-teal-500"
         >
           {initial ? "Save changes" : "Add application"}
         </button>

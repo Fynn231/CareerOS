@@ -1,13 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useActionState, useEffect, useRef } from 'react';
 import { planSandboxJob } from './sandbox-action';
 import { sandboxJobs } from './sandbox-jobs';
 import s from './DiscoverWorkspace.module.css';
 
 function Listing({ job }: { job: typeof sandboxJobs[number] }) {
   const [state, submit, pending] = useActionState(planSandboxJob, {});
+  const next = useRef<HTMLAnchorElement>(null);
+  // The button is replaced by the result when saving succeeds; keep keyboard focus on the new next step.
+  useEffect(() => { if (state.id) next.current?.focus(); }, [state.id]);
   return <article className={s.job}>
     <h2>{job.role}</h2>
     <p className={s.employer}>{job.company} · {job.location}</p>
@@ -15,7 +18,7 @@ function Listing({ job }: { job: typeof sandboxJobs[number] }) {
     <p className={s.metadata}>{job.requisition} · Posting age unknown</p>
     {state.id ? <div className={s.result}>
       <p role="status">Saved for today. Nothing submitted.</p>
-      <Link href={`/workspace/prepare?application=${state.id}`}>Prepare saved job</Link>
+      <Link ref={next} href={`/workspace/prepare?application=${state.id}`}>Prepare saved job</Link>
     </div> : <form action={submit}>
       <input type="hidden" name="requisition" value={job.requisition} />
       <button disabled={pending}>{pending ? 'Saving…' : 'Add to Today'}</button>

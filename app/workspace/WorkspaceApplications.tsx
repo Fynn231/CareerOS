@@ -100,7 +100,7 @@ export function WorkspaceApplications({ applications, stages, today, followUpsAv
           </label>
           {createState.error && <p role="alert" className="text-sm text-rose-600">{createState.error}</p>}
           {createState.message && <p role="status" className="text-sm text-teal-700">{createState.message}</p>}
-          <button disabled={createPending} type="submit" className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white">
+          <button disabled={createPending} type="submit" className="rounded-md border border-transparent bg-teal-700 px-4 py-2 text-sm font-medium text-white">
             Create
           </button>
         </form>
@@ -209,7 +209,7 @@ function WorkspaceApplicationRow({
         {updateState.error && <p role="alert" className="text-sm text-rose-600">{updateState.error}</p>}
         {updateState.message && <p role="status" className="text-sm text-teal-700">{updateState.message}</p>}
         <div className="flex gap-2">
-          <button disabled={updatePending || deletePending} type="submit" className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white">
+          <button disabled={updatePending || deletePending} type="submit" className="rounded-md border border-transparent bg-teal-700 px-3 py-1.5 text-sm font-medium text-white">
             Save
           </button>
         </div>
