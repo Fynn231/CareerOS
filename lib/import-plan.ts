@@ -6,7 +6,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { importDeadline, previewImport, type Preview, type RawRow } from './application-import';
 import {
-  isConfirmingKind, normalizeEmployer, normalizeRequisition, normalizeTitle,
+  isConfirmingKind, isValidTimeZoneName, normalizeEmployer, normalizeRequisition, normalizeTitle,
   type ApplicationRecord, type EventKind, type RecordEvent,
 } from './application-records';
 
@@ -22,6 +22,12 @@ export type ImportPlan =
   | { ok: true; preview: Preview; applications: AppInsert[]; events: EventRowInsert[] }
   | { ok: false; preview: Preview; error: string };
 
+/** The stable reference for an event that has none of its own. Shared by import and by the already-saved check. */
+export function eventReference(who: { employer: string; title: string; requisitionId?: string | null }, parts: string[]): string {
+  const identity = [normalizeEmployer(who.employer), normalizeRequisition(who.requisitionId) ?? normalizeTitle(who.title)].join('|');
+  return `import:${createHash('sha256').update([identity, ...parts].join('|')).digest('hex')}`;
+}
+
 export function planImport(
   rows: RawRow[], existing: ApplicationRecord[], existingEvents: RecordEvent[], ownerId: string,
   now = new Date(), newId: () => string = randomUUID,
@@ -34,7 +40,16 @@ export function planImport(
   // reference -> which application and event it stands for
   const signature = (kind: string, deadline: string | null) => `${kind}|${deadline ? new Date(deadline).toISOString() : ''}`;
   const known = new Map<string, { app: string; what: string }>();
-  for (const ev of existingEvents) if (ev.dedupeKey) known.set(ev.dedupeKey, { app: ev.applicationId, what: signature(ev.kind, ev.deadlineAt) });
+  const byId = new Map(existing.map(a => [a.id, a]));
+  for (const ev of existingEvents) {
+    if (ev.dedupeKey) { known.set(ev.dedupeKey, { app: ev.applicationId, what: signature(ev.kind, ev.deadlineAt) }); continue; }
+    // A saved event with no reference of its own is recognised by what the importer would derive for it.
+    const owner = byId.get(ev.applicationId);
+    // The export only writes a deadline the importer accepts, so only such a deadline is part of the reference.
+    const importable = !!ev.deadlineAt && (ev.kind === 'assessment_invite' || ev.kind === 'interview_invite') && !!ev.deadlineTz && isValidTimeZoneName(ev.deadlineTz);
+    if (owner) known.set(eventReference(owner, [ev.kind, ev.occurredAt.slice(0, 10), importable ? new Date(ev.deadlineAt!).toISOString() : '']),
+      { app: ev.applicationId, what: signature(ev.kind, importable ? ev.deadlineAt : null) });
+  }
   const applications: AppInsert[] = [];
   const events: EventRowInsert[] = [];
 
@@ -51,8 +66,7 @@ export function planImport(
         requisition_id: normalizeRequisition(raw.requisition_id), canonical_url: raw.canonical_url || null,
       });
     }
-    const identity = [normalizeEmployer(raw.employer!), normalizeRequisition(raw.requisition_id) ?? normalizeTitle(raw.title!)].join('|');
-    const reference = (parts: string[]) => `import:${createHash('sha256').update([identity, ...parts].join('|')).digest('hex')}`;
+    const reference = (parts: string[]) => eventReference({ employer: raw.employer!, title: raw.title!, requisitionId: raw.requisition_id }, parts);
     const add = (kind: EventKind, dedupe: string, extra: Partial<EventRowInsert> = {}): string | null => {
       const what = signature(kind, extra.deadline_at ?? null);
       const seen = known.get(dedupe);
