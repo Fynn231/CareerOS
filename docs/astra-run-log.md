@@ -2,13 +2,46 @@
 
 - None blocking local development. Hosted schema changes, deployment, provider selection, live integrations and visual approval remain with the owner. No runtime authorization requested or assumed.
 
-## 2026-12-16 | Phase 0 | Isolated baseline
+## Current checkpoint · 2026-12-16
+
+**Phase 0.3 and 0.4 remain open for signed-in acceptance.** Resume from `astra/phase-0-checkpoint` (documentation over implementation `d4f8680`). No push, PR, merge or independent review. Working copies and a portable branch bundle were prepared locally. [Acceptance evidence and coverage](evidence/2026-12-16-phase-0/README.md) · [Sandbox commands](sandbox.md).
+
+| Verification | Result |
+| --- | --- |
+| Local | Baseline 756 tests, final implementation 786 tests across 116 files. ESLint and TypeScript passed. Default build and build:pages both failed on baseline and final code because the CSS worker cannot bind a port. Webpack server, verify:build and Webpack Pages passed. No full local pass. |
+| CI | Unknown. GitHub and API DNS unavailable. |
+| Deploy | None. Public demo unchanged. |
+| Production | No live smoke test. No hosted schema or data access. |
+
+### Review stack
+
+Each row is one local branch based on the previous row. No PR numbers exist yet. Keep migration proposals HELD. No hosted migration was added or applied here.
+
+| Branch | Commit | Review focus |
+| --- | --- | --- |
+| main | 6c465e9 | Cached GitHub main, PR 34 |
+| astra/backend | 4e900c5 | Local reset, seed, SQL replay and isolation |
+| astra/guard | 15913e3 | Pin local transport, block live requests |
+| astra/blocker-restore | 5164e5d | Preserve manual blockers on CSV restore |
+| astra/journey | e131be8 | Fictional discovery and server-action acceptance |
+| astra/fictional-profile | 5a63762 | Remove personal default from public player |
+| astra/browser | 5a11464 | Local browser checks and route capture |
+| astra/guest | b76cb05 | Guest continuity on the same account |
+| astra/files | d4f8680 | File routes, byte verification, denial and cleanup |
+| astra/phase-0-checkpoint | Branch tip | Evidence, execution notes and next steps only |
+
+### Resume in order
+
+1. Use an execution host permitting local Docker, HTTP binding and GitHub DNS. Clone GitHub main directly and re-check PR 34 ancestry. If using the checkpoint, fetch the local bundle's `refs/heads/astra/*` into local branches in a clean clone. Compare upstream changes and reconcile on new branches without rewriting the original evidence. Use a clean worktree per proposed PR and install with `npm ci`.
+2. On the integrated worktree run `npm run sandbox:reset`, then `npm run sandbox:dev`. In a separate terminal run `npm run sandbox:browser` with a local Playwright installation and Chromium. Read the runner's findings. Complete remaining manual checks in the acceptance runbook, record screenshots at all four widths, measure contrast and targets, inspect keyboard, zoom, screen reader and reduced motion behavior, and reset only the disposable project. Repair any defect separately. Auth, Storage, Docker configuration and browser selectors require this verification.
+3. Before each branch push run `npx vitest run`, `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm run build:pages`. Only push named topic branches after all five pass. Open the stacked PRs in table order with evidence, exact base and unresolved checks. Await independent review and exact-commit CI. Continue the ordered plan with the Phase 1 Prepare readiness and claim checks once signed-in acceptance is established. The known two-insert import and stale Ready status remain open. Do not touch hosted migrations or grant runtime permissions.
+
+### Execution notes
 
 - Starting point 6c465e9cbabe017184ca6d274679a218ff45ab52 (PR 34). GitHub DNS failed. Imported the GitHub remote-tracking main ref via a full local bundle into a separate repo with the requested GitHub origin. Git fsck passed. Re-fetch and check ancestry before publication. No changes to pre-existing checkouts.
 - Branch astra/phase-0. No PR yet. Read all six documents in request order, architecture, CI notes, recovery notes, migrations and acceptance runbook. The ten actual migrations supersede the runbook's older eight-row inventory.
 - Node 24.22.0. Offline npm ci lacked a cached tarball. Used an isolated copy of installed dependencies from a checkout with a byte-identical lockfile. npm ls --depth=0 passed. Unmodified code passed 756 tests in 110 files, lint and tsc --noEmit.
 - Local build and browser constraints tracked below. CI unknown. No deployment. Production unverified.
-- Next implement the isolated migration replay, fictional seed, sandbox guard, acceptance and guest upgrade. Keep browser, database, and test double evidence separate.
 - Both default builds failed on the unmodified branch with Turbopack's CSS worker bind EPERM. Webpack server build, bundled CSS and DOCX verification, and Webpack static export passed. The three public routes were present. These fallbacks do not clear the requested default gates.
 - 0.1 on astra/backend (base main). Moved build work to local scratch because workspace files were evicted during tests. Created isolated Docker CLI reset and a shared PDF/fixture seed. Local CLI unavailable and Docker socket denied. Loopback bind failed with EPERM. The reset stopped without creating any users. Auth, Storage HTTP, browser acceptance and screenshots remain blocked.
 - Passed the new PGlite integration test and typecheck. Two fresh databases replayed all ten migrations. Both fixture owners read their own rows and private bytes. Cross-owner writes, mislinked selection and anonymous reads failed. SQL uses simulated Auth and Storage contracts. No hosted actions. Next guard the connection and discovery paths before sandbox UI use.
