@@ -84,3 +84,29 @@ describe('messy data survives a round trip', () => {
     expect(p.events).toEqual([]);
   });
 });
+
+describe('restoring a manual blocker into the same workspace', () => {
+  const apps = [app({ stage: 'saved' })];
+  const detail = { issue: 'Review title', nextAction: 'Check original listing', group: 'general' };
+  const blocker = ev({ kind: 'blocker_opened', detail, dedupeKey: null });
+  const rows = parseImport(exportRecordsCsv(apps, [blocker]), 'csv').rows;
+
+  it.each([null, 'manual-ref'])('preserves the original detail without an extra event (reference %s)', dedupeKey => {
+    const result = planImport(rows, apps, [{ ...blocker, dedupeKey }], 'owner');
+    expect(result).toMatchObject({ ok: true, applications: [], events: [] });
+  });
+
+  it('does not lose an unrelated event in the same row', () => {
+    const withInvite = [{ ...rows[0], evidence_kind: 'assessment_invite', evidence_id: 'invite-1' }];
+    const result = planImport(withInvite, apps, [blocker], 'owner');
+    if (!result.ok) throw new Error(result.error);
+    expect(result.events.map(event => event.kind)).toEqual(['assessment_invite']);
+  });
+
+  it('flags conflicting instructions and resolved blockers for review before saving', () => {
+    const changed = [{ ...rows[0], next_action: 'Another action' }];
+    const resolved = ev({ kind: 'blocker_resolved', occurredAt: '2026-12-02T12:00:00Z' });
+    expect(previewImport(changed, apps, [blocker]).summary.needsReview).toBe(1);
+    expect(planImport(rows, apps, [blocker, resolved], 'owner').ok).toBe(false);
+  });
+});

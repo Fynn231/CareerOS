@@ -88,7 +88,7 @@ export function planImport(
         deadline ? { deadline_at: deadline, deadline_tz: raw.deadline_tz! } : {});
     }
     if (!problem && raw.blocker) {
-      problem = add('blocker_opened', reference(['blocker', raw.blocker]),
+      if (!item.blockerAlreadyOpen) problem = add('blocker_opened', reference(['blocker', raw.blocker]),
         { occurred_at: now.toISOString(), detail: { issue: raw.blocker, nextAction: raw.next_action ?? '', group: 'other' } });
     } else if (!problem && kind !== 'prepared' && raw.resume_version && (raw.status || 'saved') === 'saved') {
       problem = add('prepared', reference(['prepared', raw.resume_version]));
