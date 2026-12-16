@@ -14,7 +14,13 @@ export default async function PreparePage({searchParams}:{searchParams:Promise<{
  if(error||!user||!client) redirect('/login');
  const [library,preparation]=await Promise.all([loadLibrary(client,user.id),loadPreparation(client,user.id)]);
  if(application&&!preparation.error&&!preparation.applications.some(row=>row.id===application)) notFound();
- return <PrepareWorkspace applications={preparation.applications} documents={library.documents} selections={preparation.selections} initialApplication={application as string|undefined} available={library.available&&!preparation.error} error={library.error??preparation.error}/>;
+ // Which résumé each job was last marked ready with. Unreadable means "unknown": no ready claim is made.
+ const prepared:Record<string,string|null>={};
+ try {
+  const events=await client.from('application_events').select('application_id,resume_document_id,occurred_at').eq('owner_id',user.id).eq('kind','prepared').order('occurred_at',{ascending:false});
+  if(!events.error&&Array.isArray(events.data)) for(const row of events.data) if(!(row.application_id in prepared)) prepared[row.application_id]=row.resume_document_id??null;
+ } catch {/* leave empty: the button still works and the server decides */}
+ return <PrepareWorkspace prepared={prepared} applications={preparation.applications} documents={library.documents} selections={preparation.selections} initialApplication={application as string|undefined} available={library.available&&!preparation.error} error={library.error??preparation.error}/>;
 }
 
 export const metadata: Metadata = { title: "Application prep" };
