@@ -13,7 +13,7 @@ async function run() {
   assert.equal(env.NEXT_PUBLIC_CAREEROS_SANDBOX, '1');
   assert.equal(env.APP_ORIGIN, appOrigin);
   assert.equal(env.NEXT_PUBLIC_SUPABASE_URL, sandboxOrigin);
-  assert.match(env.SANDBOX_PASSWORD_1, /^[a-f0-9]{48}$/);
+  for (const label of ['1', 'GUEST', 'SIGNUP']) assert.match(env['SANDBOX_PASSWORD_' + label], /^[a-f0-9]{48}$/);
   const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   assert.equal(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }), '');
   step = 'load Playwright and Chromium';
@@ -47,16 +47,23 @@ async function run() {
       assert.equal(new URL(page.url()).pathname, path.split('?')[0]);
       if (path.startsWith('/workspace')) assert.match(response.headers()['cache-control'] ?? '', /no-store/);
     };
-    const signIn = async () => {
+    const signOut = async () => {
+      await go('/workspace');
+      await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+      await page.waitForURL(appOrigin + '/login');
+      await page.goto(appOrigin + '/workspace');
+      await page.waitForURL(appOrigin + '/login');
+    };
+    const signIn = async (email = accounts[0], password = env.SANDBOX_PASSWORD_1) => {
       await go('/login');
       await page.getByText('Local sandbox · Fictional accounts only').waitFor();
       step = 'sign in to seeded account';
       const form = page.getByRole('form', { name: 'Sign in', exact: true });
-      await form.locator('[name=email]').fill(accounts[0]);
-      await form.locator('[name=password]').fill(env.SANDBOX_PASSWORD_1);
+      await form.locator('[name=email]').fill(email);
+      await form.locator('[name=password]').fill(password);
       await form.getByRole('button', { name: 'Sign in', exact: true }).click();
       await page.waitForURL(appOrigin + '/workspace');
-      await page.locator('input[name=company][value="Lantern Vale Labs"]').first().waitFor();
+      if (email === accounts[0]) await page.locator('input[name=company][value="Lantern Vale Labs"]').first().waitFor();
     };
     await signIn();
     await go('/workspace/discover');
@@ -96,11 +103,7 @@ async function run() {
     await go('/workspace/operations');
     await row.getByText('Confirmed', { exact: true }).waitFor();
     await capture('06-confirmed');
-    await go('/workspace');
-    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-    await page.waitForURL(appOrigin + '/login');
-    await page.goto(appOrigin + '/workspace');
-    await page.waitForURL(appOrigin + '/login');
+    await signOut();
     await signIn();
     await go('/workspace/operations');
     await row.getByText('Confirmed', { exact: true }).waitFor();
@@ -120,10 +123,46 @@ async function run() {
         await capture(label);
       }
     }
+    await signOut();
+    step = 'create isolated account';
+    await page.getByText('Local sandbox · Fictional accounts only').waitFor();
+    const signup = page.getByRole('form', { name: 'Create account' });
+    await signup.locator('[name=email]').fill('signup@example.test');
+    await signup.locator('[name=password]').fill(env.SANDBOX_PASSWORD_SIGNUP);
+    await signup.locator('[name=confirmPassword]').fill(env.SANDBOX_PASSWORD_SIGNUP);
+    await signup.getByRole('button', { name: 'Sign up' }).click();
+    await page.waitForURL(appOrigin + '/workspace');
+    await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor();
+    assert.equal(await page.locator('input[name=company][value="Copper Kite Observatory"]').count(), 0);
+    await signOut();
+    step = 'guest creation';
+    await page.getByRole('button', { name: 'Start as guest' }).click();
+    await page.waitForURL(appOrigin + '/workspace');
+    await page.getByLabel('Fictional email').waitFor();
+    await go('/workspace/discover');
+    await page.getByRole('article').filter({ hasText: 'PC-27' }).getByRole('button', { name: 'Add to Today' }).click();
+    await link.waitFor();
+    const guestRole = await link.getAttribute('href');
+    assert.match(guestRole, /^\/workspace\/prepare\?application=[0-9a-f-]{36}$/);
+    await go('/workspace');
+    step = 'attach guest email and save password';
+    await capture('07-guest');
+    await page.getByLabel('Fictional email').fill('guest@example.test');
+    await page.getByRole('button', { name: 'Attach email' }).click();
+    await page.getByLabel('New sandbox password', { exact: true }).fill(env.SANDBOX_PASSWORD_GUEST);
+    await page.getByLabel('Confirm sandbox password', { exact: true }).fill(env.SANDBOX_PASSWORD_GUEST);
+    await page.getByRole('button', { name: 'Save sign-in' }).click();
+    await page.getByText(/Sign-in saved for this local account/).waitFor();
+    await signOut();
+    await signIn('guest@example.test', env.SANDBOX_PASSWORD_GUEST);
+    await go(guestRole);
+    await page.getByRole('heading', { name: 'Paper Comet Transit' }).waitFor();
+    await capture('08-guest-restored');
+    await signOut();
     if (refused) findings.push('Non-local browser requests blocked: ' + refused);
     writeFileSync(folder + '/README.md', [
       '# Local sandbox browser evidence', '', 'Commit ' + head, 'Chromium ' + browser.version(),
-      'Seeded sign-in, saved listing, selection, pending report, receipt, sign-out and persistence checked.',
+      'Seeded sign-in, saved listing, selection, pending report, receipt, sign-out persistence, new signup and guest conversion checked.',
       'Route captures use reduced motion and one Tab press. Review visuals, contrast, zoom, targets and assistive technology separately.',
       '', ...findings,
     ].join('\n') + '\n');

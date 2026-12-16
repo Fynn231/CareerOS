@@ -1,3 +1,4 @@
+import { GuestStart } from "./GuestSetup";
 import { sandboxEnabled } from "@/lib/supabase/sandbox.mjs";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -30,7 +31,7 @@ export default async function LoginPage({
           </div>
         )}
         {configured ? (
-          <LoginForm />
+          <><LoginForm />{sandboxEnabled() && <GuestStart />}</>
         ) : (
           <div className="mt-6 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
             Supabase is not configured. Add the public variables from

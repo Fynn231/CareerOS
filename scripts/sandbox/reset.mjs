@@ -69,6 +69,9 @@ async function reset() {
     await seed(key, email, password);
     lines.push(`SANDBOX_PASSWORD_${i + 1}=${password}`);
   }
+  for (const label of ['GUEST', 'SIGNUP']) {
+    lines.push(`SANDBOX_PASSWORD_${label}=${randomBytes(24).toString('hex')}`);
+  }
   writeFileSync(envFile, lines.join('\n') + '\n', { flag: 'wx', mode: 0o600 });
   console.log('Two fictional owners seeded. Local settings saved privately in .env.sandbox.');
   console.log('Disposable Supabase project directory for stop --workdir:', cwd);
