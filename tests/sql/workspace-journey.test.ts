@@ -111,7 +111,8 @@ it('persists a fictional role across actions, protects the selection and only co
     expect(await event('interview_invite', { deadlineAt: '2027-01-12T16:00', deadlineTz: 'America/Chicago' })).toHaveProperty('message');
     const invite = (await read()).events.find(e => e.kind === 'interview_invite')!;
     expect(invite.deadlineAt).toBe('2027-01-12T22:00:00.000Z');
-    const queue = async () => rankToday({ ...await read(), now: new Date(), leads: [] });
+    // Fixed clock: a live clock would make the 2027-01-12 invite overdue and change the ranking after that date.
+    const queue = async () => rankToday({ ...await read(), now: new Date('2026-12-20T12:00:00Z'), leads: [] });
     expect((await queue()).next?.eventId).toBe(invite.id);
     expect((await queue()).blocked[0].applicationId).toBe(blocked.id);
     for (const done of ['yes', 'no']) {
