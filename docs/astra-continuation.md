@@ -106,18 +106,38 @@ real mail or application data, no outbound action, no spending, no self-authoriz
 
 ## Real-stack findings (2026-12-16, review run on the owner's Mac)
 
-Real local Supabase (CLI 3.6.0, Docker) was brought up with `npm run sandbox:reset` after the `[local_smtp]` fix:
-8 containers started, two fictional owners seeded. With `npm run sandbox:dev` running: `/login` returned 200,
-signed-out `/workspace` returned 307 (redirect), GoTrue `/auth/v1/health` and PostgREST `/rest/v1/` responded 200.
+Real local Supabase (CLI 3.6.0, Docker Desktop), fictional accounts only, hosted Supabase never touched.
 
-**Not yet done:** `npm run sandbox:browser` (18 routes x 4 widths), the signed-in journey against real Auth, Storage and
-RLS, and accessibility checks. Chromium headless shell is installed (Playwright cache, 213 MB). The run stopped because the
-Mac's free disk fell to about 0.68 GB. About 1 GB more free space is needed for the browser run and its screenshots.
+**Passed on the real stack (`npm run sandbox:reset`, `sandbox:dev`, `sandbox:browser`, Chromium 160):**
+- Stack start and seeding of two fictional owners; GoTrue and PostgREST healthy.
+- Seeded sign-in, saved listing, résumé upload and selection, prepare, pending report, receipt confirmation.
+- Sign-out persistence, signed-out denial (`/workspace` redirects), new sign-up, cross-account file request returns 404.
+- Guest start, add a job, attach an email, save a password, sign out, sign back in: the record was still there
+  (1 record before, 1 after).
+- 18 routes at 320, 390, 768 and 1440 px: 72 route screenshots plus 8 journey screenshots, no horizontal overflow
+  after the fix below. Evidence is on the reviewer's Mac in the git-ignored-by-intent `docs/evidence/` folder (22 MB,
+  not committed).
 
-Defect notes for Astra:
-- `reset.mjs` hides the CLI's real error behind a generic message ("Local supabase start failed..."). Print the CLI stderr.
-- Interrupting an image pull can leave corrupt Docker layers (symptoms: "failed to stat parent ... snapshots", "exec format
-  error"). Fix: `docker rmi -f <image>` then `docker pull <image>`. Document this in `docs/sandbox.md`.
-- `next dev` writes an untracked `AGENTS.md` into the clone; it dirties the browser preflight. Ignore or delete it first.
+**Defects found by the real run and fixed on `review/phase-0-fixes`:**
+1. `[inbucket]` rejected by CLI 3.x (use `[local_smtp]`).
+2. Browser runner waited for a success message that unmounts with the guest panel; it now waits for the panel to close,
+   and persistence is proven by the sign-in and restored-record checks.
+3. `/workspace/operations` was 360 px wide at a 320 px viewport (the record-event form grid sized to its longest option);
+   the history page was also reported by the runner. Fixed with `minmax(0, 1fr)` and shrinkable labels and selects.
 
-Phase 0 is still not complete: only the stack start, seeding and basic HTTP checks are verified on real infrastructure.
+**Findings left for Astra (not changed):**
+- The guest conversion success message ("Sign-in saved...") is never visible to the user because the panel unmounts.
+  Show a confirmation somewhere that stays mounted.
+- `reset.mjs` hides the CLI's real error behind a generic message. Print the CLI stderr.
+- `sandbox:reset` fails if a stack is already running (partial seed); stop it first or make reset do that.
+- Interrupted image pulls leave corrupt Docker layers ("failed to stat parent", "exec format error"); fix with
+  `docker rmi -f <image>` then `docker pull <image>`. Document it in `docs/sandbox.md`.
+- `next dev` writes an untracked `AGENTS.md` that dirties the browser preflight.
+- The Next.js dev "N" badge overlaps content in screenshots; disable the dev indicator for sandbox evidence runs.
+- Runner assertions are still shallow. Contrast, zoom, touch targets and screen-reader checks are NOT done and need a
+  human or axe pass. Resumé byte-integrity and import/export restore are covered only by the offline suite, not the
+  browser run.
+
+**Is Phase 0 genuinely complete?** Mostly. Real Auth, PostgREST, Storage and the signed-in journey now pass locally, and
+the layout run is clean. It is not complete until the accessibility pass above is done and PRs 35 to 44 are reviewed
+and merged in order. Nothing was deployed and nothing was verified in production.
