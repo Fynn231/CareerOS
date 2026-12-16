@@ -1,0 +1,139 @@
+// Optional host-side runner. Requires a fresh disposable seed and a local Playwright install.
+// Do not emit raw Playwright errors, traces, request data, cookies or credentials.
+import { parseEnv } from 'node:util';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { strict as assert } from 'node:assert';
+import { appOrigin, sandboxOrigin } from '../../lib/supabase/sandbox.mjs';
+import { accounts } from './fixtures.mjs';
+
+let step = 'check disposable sandbox';
+async function run() {
+  const env = parseEnv(readFileSync('.env.sandbox', 'utf8'));
+  assert.equal(env.NEXT_PUBLIC_CAREEROS_SANDBOX, '1');
+  assert.equal(env.APP_ORIGIN, appOrigin);
+  assert.equal(env.NEXT_PUBLIC_SUPABASE_URL, sandboxOrigin);
+  assert.match(env.SANDBOX_PASSWORD_1, /^[a-f0-9]{48}$/);
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  assert.equal(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }), '');
+  step = 'load Playwright and Chromium';
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
+    let refused = 0;
+    await context.route('**/*', route => {
+      if (new URL(route.request().url()).origin === appOrigin) return route.continue();
+      refused++;
+      return route.abort();
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const folder = 'docs/evidence/' + stamp + '-sandbox';
+    mkdirSync(folder, { recursive: true });
+    const findings = [];
+    const capture = async label => {
+      assert.equal(new URL(page.url()).origin, appOrigin);
+      assert.equal(await page.locator('input[type=password]').evaluateAll(inputs => inputs.some(el => el.value)), false);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) findings.push(label + ' overflow');
+      await page.screenshot({ path: folder + '/' + label + '.png', fullPage: true, animations: 'disabled' });
+    };
+    const go = async path => {
+      step = 'open ' + path.split('?')[0];
+      const response = await page.goto(appOrigin + path);
+      assert(response?.ok());
+      assert.equal(new URL(page.url()).pathname, path.split('?')[0]);
+      if (path.startsWith('/workspace')) assert.match(response.headers()['cache-control'] ?? '', /no-store/);
+    };
+    const signIn = async () => {
+      await go('/login');
+      await page.getByText('Local sandbox · Fictional accounts only').waitFor();
+      step = 'sign in to seeded account';
+      const form = page.getByRole('form', { name: 'Sign in', exact: true });
+      await form.locator('[name=email]').fill(accounts[0]);
+      await form.locator('[name=password]').fill(env.SANDBOX_PASSWORD_1);
+      await form.getByRole('button', { name: 'Sign in', exact: true }).click();
+      await page.waitForURL(appOrigin + '/workspace');
+      await page.locator('input[name=company][value="Lantern Vale Labs"]').first().waitFor();
+    };
+    await signIn();
+    await go('/workspace/discover');
+    await page.getByText('Local sandbox · Fictional listings').waitFor();
+    await capture('01-before-save');
+    await page.getByRole('article').filter({ hasText: 'CK-41' }).getByRole('button', { name: 'Add to Today' }).click();
+    const link = page.getByRole('link', { name: 'Prepare saved job' });
+    await link.waitFor();
+    const application = new URL(await link.getAttribute('href'), appOrigin).searchParams.get('application');
+    assert.match(application, /^[0-9a-f-]{36}$/);
+    await capture('02-after-save');
+    const prepare = '/workspace/prepare?application=' + application;
+    await go('/workspace/today');
+    await page.getByText(/Copper Kite Observatory/).first().waitFor();
+    await go(prepare);
+    await capture('03-before-selection');
+    await page.getByLabel('Preparation resume').selectOption({ index: 1 });
+    await page.getByRole('button', { name: 'Save selection' }).click();
+    await page.getByText(/Current preparation selection: Systems support/).waitFor();
+    await go(prepare);
+    await page.getByRole('button', { name: 'Mark ready to submit' }).click();
+    await page.getByText(/Marked ready to submit/).waitFor();
+    await capture('04-prepared');
+    await page.locator('input[name=appliedDate]').fill('2025-01-02');
+    await page.locator('input[name=confirmed]').check();
+    await page.getByRole('button', { name: /Confirm submission/ }).click();
+    await page.getByText(/Submission recorded from your confirmation|already at “applied”/).waitFor();
+    await go('/workspace/operations');
+    const row = page.getByRole('row').filter({ hasText: 'CK-41' });
+    await row.getByText('Pending confirmation', { exact: true }).waitFor();
+    await capture('05-pending');
+    await page.locator('select[name=applicationId]').selectOption(application);
+    await page.locator('select[name=kind]').selectOption('employer_receipt');
+    await page.locator('input[name=dedupeKey]').fill('fictional-ck-41');
+    await page.getByRole('button', { name: 'Record event' }).click();
+    await page.getByText(/Event recorded\./).waitFor();
+    await go('/workspace/operations');
+    await row.getByText('Confirmed', { exact: true }).waitFor();
+    await capture('06-confirmed');
+    await go('/workspace');
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await page.waitForURL(appOrigin + '/login');
+    await page.goto(appOrigin + '/workspace');
+    await page.waitForURL(appOrigin + '/login');
+    await signIn();
+    await go('/workspace/operations');
+    await row.getByText('Confirmed', { exact: true }).waitFor();
+
+    const routes = ['/', '/quest', '/tracker', '/prepare', '/login', '/workspace', '/workspace/discover',
+      '/workspace/today', prepare, '/workspace/prepare/tutorial', '/workspace/qualification?application=' + application,
+      '/workspace/operations', '/workspace/operations/' + application, '/workspace/import', '/workspace/resume-library',
+      '/workspace/resumes', '/workspace/contacts', '/workspace/help'];
+    for (const [width, height] of [[1440,900], [768,1024], [390,844], [320,568]]) {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const path of routes) {
+        await go(path);
+        const label = width + '-' + (path.split('?')[0].slice(1).replace(application, 'history').replaceAll('/', '-') || 'home');
+        await page.keyboard.press('Tab');
+        if (!await page.evaluate(() => document.activeElement?.matches(':focus-visible'))) findings.push(label + ' focus');
+        await capture(label);
+      }
+    }
+    if (refused) findings.push('Non-local browser requests blocked: ' + refused);
+    writeFileSync(folder + '/README.md', [
+      '# Local sandbox browser evidence', '', 'Commit ' + head, 'Chromium ' + browser.version(),
+      'Seeded sign-in, saved listing, selection, pending report, receipt, sign-out and persistence checked.',
+      'Route captures use reduced motion and one Tab press. Review visuals, contrast, zoom, targets and assistive technology separately.',
+      '', ...findings,
+    ].join('\n') + '\n');
+    step = 'review layout, focus and network findings';
+    assert.equal(findings.length, 0);
+    console.log('Local browser assertions passed. Review screenshots in ' + folder);
+  } finally { await browser.close(); }
+}
+
+run().catch(() => {
+  console.error('Browser acceptance incomplete at step: ' + step);
+  process.exitCode = 1;
+});
