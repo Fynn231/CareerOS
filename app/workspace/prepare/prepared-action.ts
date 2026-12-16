@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { assertSameOrigin } from '@/lib/security/same-origin';
 import { getVerifiedUser } from '@/lib/supabase/server';
@@ -29,11 +30,16 @@ export async function markPrepared(form: FormData): Promise<PreparedResult> {
     if (doc.error || !doc.data) return { error: 'The saved résumé could not be read. Reload and try again.' };
 
     const label = [...`${doc.data.friendly_name} — ${doc.data.version_label}`].slice(0, 120).join('');
+    // The latest "prepared" event is the record. Marking again is a no-op only when it already names this résumé,
+    // so switching résumés and back records the current one instead of claiming nothing changed.
+    const latest = await client.from('application_events').select('resume_document_id').eq('owner_id', user.id).eq('application_id', id)
+      .eq('kind', 'prepared').order('occurred_at', { ascending: false }).limit(1);
+    if (latest.error || !Array.isArray(latest.data)) return { error: 'Not marked ready. Reload and try again.' };
+    if (latest.data[0]?.resume_document_id === doc.data.id) return { message: 'Already marked ready with this résumé. Nothing changed.' };
     const inserted = await client.from('application_events').insert({
       application_id: id, owner_id: user.id, kind: 'prepared', source: 'manual',
-      dedupe_key: `prepared:${id}:${doc.data.id}`, resume_version_label: label, detail: {},
+      dedupe_key: `prepared:${id}:${doc.data.id}:${randomUUID()}`, resume_document_id: doc.data.id, resume_version_label: label, detail: {},
     }).select('id');
-    if (inserted.error?.code === '23505') return { message: 'Already marked ready with this résumé. Nothing changed.' };
     if (inserted.error || inserted.data?.length !== 1) return { error: 'Not marked ready. Reload and try again.' };
   } catch { return { error: 'The result could not be confirmed. Reload before retrying.' }; }
   for (const path of ['/workspace/prepare', '/workspace/operations', '/workspace/today']) revalidatePath(path);
