@@ -12,7 +12,7 @@ major_version = 17
 enabled = false
 [studio]
 enabled = false
-[inbucket]
+[local_smtp]
 enabled = true
 port = 55424
 [storage]
