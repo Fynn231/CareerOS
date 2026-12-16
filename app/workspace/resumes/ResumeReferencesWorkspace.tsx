@@ -392,7 +392,7 @@ export function ResumeReferencesWorkspace({
               <button
                 type="submit"
                 disabled={createPending}
-                className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
               >
                 Save reference
               </button>
