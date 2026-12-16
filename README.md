@@ -2,8 +2,8 @@
 
 CareerOS opens on an astral job encounter desk: seven authored fictional technology roles,
 with Heroes, Side quests, and Final bosses as game categories, not hiring assessments.
-Fynn’s Information Science background and user-confirmed AWS Certified Developer Associate
-and Security+ guide the explanatory dossier; no additional experience is assumed.
+The fictional player’s Information Science background and example cloud and security
+credentials guide the explanatory dossier. No real account is used.
 
 - `/` and `/quest`: swipe, use arrow keys, or use Previous/Next to explore a bounded deck.
   Filter encounters, switch mission/dossier content, edit the session player name, and recruit
