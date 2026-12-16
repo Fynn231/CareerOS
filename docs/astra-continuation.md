@@ -1,0 +1,98 @@
+# Continuation brief for Astra (Phase 0 verified state)
+
+Written 2026-12-16 by the independent reviewer (Claude). Read after `docs/astra-handoff.md` and `docs/astra-run-log.md`.
+Goal of this file: you resume implementing, not rediscovering your own work or the environment.
+
+## 1. Verified repository state
+
+- GitHub `main` is `6c465e9` (PR 34). Your bundle's `main` is identical, so nothing needed reconciling.
+- Your nine branches are a clean linear stack, one commit each, each based on the previous one. They are pushed unchanged
+  as `astra/*` (same commit ids you reported) and opened as stacked PRs 35 to 43. PR 44 holds the reviewer's two fixes.
+
+| PR | Branch (commit) | Base |
+| --- | --- | --- |
+| 35 | astra/backend (4e900c5) | main |
+| 36 | astra/guard (15913e3) | astra/backend |
+| 37 | astra/blocker-restore (5164e5d) | astra/guard |
+| 38 | astra/journey (e131be8) | astra/blocker-restore |
+| 39 | astra/fictional-profile (5a63762) **owner decision** | astra/journey |
+| 40 | astra/browser (5a11464) | astra/fictional-profile |
+| 41 | astra/guest (b76cb05) | astra/browser |
+| 42 | astra/files (d4f8680) | astra/guest |
+| 43 | astra/phase-0-checkpoint (c5ead8a) | astra/files |
+| 44 | review/phase-0-fixes (see git log) | astra/phase-0-checkpoint |
+
+**Resume from `review/phase-0-fixes`** (it contains everything above). Once PRs are merged, rebase future work onto the new
+`main`. Do not rewrite the pushed `astra/*` branches; make fixes on new branches.
+
+## 2. What is independently confirmed (on a Mac with Docker, loopback HTTP and GitHub access)
+
+- All five gates pass on the checkpoint tip: 786 tests in 116 files, lint, `tsc --noEmit`, default `npm run build`
+  (Turbopack) and `npm run build:pages`. Your Webpack fallback was only an environment workaround; the default builds work
+  where ports can be bound.
+- The guard, guest actions and reset script were read in full: fail-closed on unknown sandbox flags, exact-origin matching,
+  redirects refused, live boards disabled in sandbox, reset runs from a private temp directory so a linked hosted project
+  cannot be touched.
+
+## 3. NOT confirmed (Phase 0 is not complete)
+
+Phase 0 is **not** genuinely complete. Still unverified against the real stack: GoTrue (sign-up, anonymous sign-in, identity
+linking and email-change behavior), PostgREST response formats, Supabase Storage (upload limits, errors, signed access), the
+browser runner (never executed; assertions are shallow), screenshots at four widths, contrast, zoom, keyboard and screen
+reader checks. The offline tests use PGlite with simulated Auth and Storage and are not a substitute.
+
+Run, on a host with Docker, the Supabase CLI and about 10 GB free disk: `npm ci`, `npm run sandbox:reset`,
+`npm run sandbox:dev`, then `npm run sandbox:browser` (needs `npm i --no-save playwright` and `npx playwright install
+chromium`). Record failures honestly; missing screenshots stay outstanding.
+
+## 4. Environment
+
+- Reviewer's Mac: Node 24.22, npm 11, Docker Desktop 29 (installed, not running by default), Supabase CLI 3.6.0 (installed),
+  GitHub authenticated, loopback HTTP works. Playwright and Chromium not installed yet.
+- **Disk is the blocker on that Mac:** under 1 GB free. Supabase images (about 3 to 4 GB) and Chromium cannot be pulled until
+  the owner frees about 10 GB.
+- Your own sandbox cannot bind ports, reach Docker or resolve GitHub. Fixing the owner's Mac does not change that. Do the
+  real-stack run on a machine that has the capabilities above, or have the owner/reviewer run it and read the evidence.
+
+## 5. Defects found in review (none are security blockers)
+
+Corrected in PR 44 (reviewer's change, needs its own review):
+1. `scripts/sandbox/browser.mjs`: the clean-tree preflight failed on the untracked `docs/evidence/` folder that a run creates,
+   so every rerun stopped. Now ignores only that path.
+2. `tests/sql/workspace-journey.test.ts`: `rankToday` used the live clock against a fixed 2027-01-12 invite, so the test would
+   fail once that date passed. Fixed clock.
+
+Left for you to evaluate (documented, not changed):
+3. **Public copy changed without approval** (PR 39): `PlayerRail` now shows "River" and labels the owner's credentials as
+   fictional on the public demo. Needs the owner's decision. Do not merge unapproved.
+4. **Test fidelity:** the SQL action client returns dates as JS `Date` serialization, not PostgREST strings
+   (`2027-01-12T22:00:00+00:00`, `"2026-12-24"`); the storage double returns `error: null` on misses, ignores `upsert` and
+   `limit`, and does not enforce bucket limits or mime types; session identity and the DB role claim are set separately
+   (`auth.uid()` reads only the legacy claim setting), so "signed out" assertions come from the mocked user, not the anon role.
+   Align the doubles with the real services or assert on behavior, then confirm on the real stack.
+5. **CSV restore:** a stale, edited or resolved-then-exported blocker row now goes to review and aborts the whole import, so
+   restoring an older backup needs hand-editing. Decide whether that is acceptable. Missing tests: reopened-after-resolve,
+   duplicate open blockers, a leading `=`/`-` in the issue, and restoring into an empty workspace through the database.
+6. **Browser runner:** per-route assertions are shallow (200, pathname, no-store, overflow, focus), so an error page that
+   returns 200 passes; signed-out denial covers one file URL and `/workspace` only; the "second account" is a fresh signup, not
+   the seeded second owner; DOCX identity is untested; step failures print only the step name.
+7. **Evidence location:** screenshots go to `docs/evidence/` and are not gitignored. Review before committing; never commit
+   anything with real data.
+8. **Guard scope:** it applies only when the sandbox flag is set. A plain `npm run dev` with hosted keys in `.env.local` is
+   unprotected, as before.
+9. Claims to tighten: "Whole export now restores unchanged" holds for the same workspace only; the evidence table is offline
+   observation, not browser acceptance.
+10. Weak assertions in `sandbox.test.ts` (`>= 10` migrations; the anonymous storage `42501` reflects the simulator's missing
+    grant) and the forged `stage` is never read back directly.
+
+## 6. Restrictions that still apply
+
+Everything in `docs/astra-handoff.md`, `docs/astra-approvals.md` and `docs/master-spec.md`: no hosted Supabase, no deploy, no
+real mail or application data, no outbound action, no spending, no self-authorization.
+
+## 7. Exact next steps
+
+1. After the real-stack run in section 3 passes (or its failures are fixed on new branches), record the evidence and mark
+   Phase 0.3 and 0.4 complete in the run log with the exact commit.
+2. **Next Phase 1 task: task 1, the readiness gate in Prepare** (`lib/readiness-gate.ts`): per-application readiness, with
+   attestations always the owner and no chosen résumé meaning not ready. Then task 2, the claim checker in Prepare.
