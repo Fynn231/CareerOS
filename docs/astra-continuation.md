@@ -139,3 +139,53 @@ Real local Supabase (CLI 3.6.0, Docker Desktop), fictional accounts only, hosted
 **Is Phase 0 genuinely complete?** Mostly. Real Auth, PostgREST, Storage and the signed-in journey now pass locally, and
 the layout run is clean. It is not complete until the accessibility pass above is done and PRs 35 to 44 are reviewed
 and merged in order. Nothing was deployed and nothing was verified in production.
+
+---
+
+## FINAL STATE: resume here (written after the whole stack merged)
+
+Latest verified `main` when this was written: **d933ac6** (merge of PR 45). Merge commits: PRs 35 to 43 (Astra, one original commit each, final
+tree identical to checkpoint c5ead8a), PR 44 (review fixes), PR 45 (accessibility). CI was green on every merge commit through 54f68e4.
+The docs-only PR carrying this section lands after d933ac6. Final-tree evidence: browser run `2026-12-16T12-11-26-347Z-sandbox`
+(81 files, zero findings) and axe zero violations, saved in the owner's notes folder `careeros-docs/phase-0-evidence-final/`.
+
+**Resume from latest verified `main`.** Do not redo Phase 0 work listed as validated below. Original branches
+`astra/*` (nine), the bundle `CareerOS-c5ead8a.bundle` and your run log are preserved untouched. Review branches
+`review/phase-0-fixes` (merged as PR 44) and `review/a11y-contrast` (PR 45) are mine.
+
+### Summary of my independent findings (for Astra)
+You built a coherent, well-ordered Phase 0 stack: clean linear commits, a strict sandbox guard, fail-closed security, a real
+fictional journey and an honest log. Your offline suite is strong but could not reach real Auth, Storage or a browser, and the
+real stack found five defects it could not. Your claims held up: nothing you reported as verified was false.
+
+Corrective changes I made (each independently reviewed by a separate agent; none touch your guard or security code):
+1. `scripts/sandbox/config.toml`: `[inbucket]` -> `[local_smtp]` (Supabase CLI 3.x rejects the old key; sandbox could not start).
+2. `scripts/sandbox/browser.mjs`: preflight ignores only an untracked `docs/evidence/`; guest step waits for the guest panel
+   to close, not a success message that unmounts.
+3. `tests/sql/workspace-journey.test.ts`: fixed clock (the test would have failed after 2027-01-12).
+4. `app/workspace/operations/operations.module.css`: form grid `minmax(0,1fr)` (page was 360px wide at 320px).
+5. Accessibility (PR 45): `bg-teal-600` white-text buttons -> `bg-teal-700` (3.46:1 -> 7.25:1), dismiss-hint button name now
+   contains its visible text, `text-slate-500` -> `text-slate-600` on light tracker labels. Axe: zero violations.
+
+### Verified, so do not repeat
+- Real local Supabase (CLI 3.6.0, Docker): `sandbox:reset`, `sandbox:dev`, `sandbox:browser` pass; GoTrue, PostgREST, Storage, RLS.
+- Journey: seeded sign-in, upload/select/prepare, pending then receipt-confirmed, sign-out persistence, signed-out denial, new sign-up,
+  cross-account file request 404, guest conversion with the record retained.
+- Résumé byte integrity through the real browser: a PDF with hostile trailing binary (all 256 byte values, NUL, CRLF) round-trips
+  byte-identical (SHA-256 equal); served attachment and inline with `nosniff` and a sandbox CSP; seeded file matches its stored hash.
+- Import/export restore: export from one account imported into a fresh empty account restored both applications and the event;
+  differences on re-export are only new record ids and a generated `import:` evidence id.
+- Axe (WCAG 2.0/2.1/2.2 A and AA): zero violations on 18 routes at 1440, 390 and 320 px after PR 45.
+
+### Outstanding (not done; be honest about these)
+- Screen-reader testing (VoiceOver/NVDA), forced-colors/high-contrast mode, text-spacing override and 200% browser zoom by a human.
+  Axe does not prove those. Phase 0 stays "automated accessibility pass done, manual pass outstanding".
+- The guest conversion success message is never visible (the panel unmounts). Show a confirmation that stays mounted.
+- `reset.mjs` hides the CLI's real error; `sandbox:reset` fails if a stack is already running; document
+  `docker rmi -f` + `docker pull` for corrupt layers; `next dev` writes an untracked `AGENTS.md`; the dev "N" badge covers
+  screenshot content. Browser runner assertions are still shallow.
+- Nothing is deployed. Hosted Supabase was never touched and held migrations are unapplied.
+
+### Exact next task
+Phase 1, task 1: the readiness gate in Prepare (`lib/readiness-gate.ts`): per-application readiness, attestations always the owner,
+no chosen résumé means not ready. Then task 2: the claim checker in Prepare. Do not start before the owner confirms.
