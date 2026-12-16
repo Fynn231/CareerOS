@@ -81,6 +81,19 @@ export function actionClient(db: PGlite) {
   return {
     from: (table: string) => new Query(db, name(table)),
     storage: { from: (bucket: string) => ({
+      async upload(path: string, bytes: Uint8Array) {
+        const result = await db.query('insert into storage.objects values ($1,$2,$3) returning name', [bucket, path, bytes]);
+        return { data: result.rows[0], error: null };
+      },
+      async download(path: string) {
+        const result = await db.query<{bytes: Uint8Array}>('select bytes from storage.objects where bucket_id=$1 and name=$2', [bucket, path]);
+        const bytes = result.rows[0]?.bytes;
+        return { data: bytes ? new Blob([Uint8Array.from(bytes)]) : null, error: null };
+      },
+      async remove(paths: string[]) {
+        const result = await db.query('delete from storage.objects where bucket_id=$1 and name=any($2::text[]) returning name', [bucket, paths]);
+        return { data: result.rows, error: null };
+      },
       async list(owner: string) {
         const result = await db.query('select name from storage.objects where bucket_id=$1 and name like $2', [bucket, owner + '/%']);
         return { data: result.rows, error: null };
