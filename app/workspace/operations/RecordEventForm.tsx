@@ -15,7 +15,7 @@ export function RecordEventForm({ apps, defaultApplicationId, defaultKind }: { a
   const [state, action, pending] = useActionState<RecordEventState, FormData>(recordEventAction, {});
   // After a failed save, refill the fields; key forces the uncontrolled inputs to take the new defaults.
   const v = state.error ? state.values ?? {} : {};
-  const formKey = state.error ? JSON.stringify(state.values ?? {}) : state.message ?? '';
+  const formKey = state.error ? JSON.stringify(state.values ?? {}) : `${state.message ?? ''}${state.at ?? ''}`; // each success remounts the form, so the next entry starts empty
   return <section className={s.paper} aria-labelledby="ops-record">
     <h2 id="ops-record">Record an event</h2>
     <p>Add what actually happened. Nothing here submits an application or contacts anyone.</p>
