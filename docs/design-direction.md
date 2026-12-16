@@ -102,7 +102,9 @@ scenes) are scrapped. Replace them freely.** This is the builder's creative call
   (Show/hide and confirm are already built; password recovery is not.)
 - Recruiting or saving a role never implies an application was submitted. Applying is always an explicit action.
 - Verify at desktop, tablet and 320 to 390 px, keyboard-only and with a screen reader, before calling anything done.
-  Take screenshots with fictional data only.
+  Take screenshots with fictional data only, at desktop, tablet and mobile, for every route, with interaction evidence and a
+  cohesion check (one type scale, colour system, component set and motion language across all routes); see
+  "Visual verification" in `docs/astra-handoff.md`. The result must read as one product, not separate working screens.
 
 ## 8. Needs the owner
 
