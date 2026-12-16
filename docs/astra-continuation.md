@@ -149,7 +149,7 @@ and merged in order. Nothing was deployed and nothing was verified in production
 **Start from the latest `main`.** The last code change is PR 47 (`fab3b41`); this document lands in a docs-only PR after it. Run
 `git fetch && git checkout main && git log -3` and confirm the top commits are the merges of PRs 47 (and this docs PR).
 CI was green on every merge commit: PRs 35 to 43 (Astra), 44, 45, 46 (`1791fa3`) and PR 47's head (`989d51e`). Post-merge CI on
-`fab3b41` and on the docs commit should be read before you push anything. Do not redo the work listed under "Verified".
+`fab3b41` is green. Read CI on the docs commit and on whatever `main` is when you start, before you push anything. Do not redo the work listed under "Verified".
 
 Original branches `astra/*` (nine), the bundle `CareerOS-c5ead8a.bundle` and your run log are preserved untouched. Branches
 `review/*` are mine.
@@ -174,6 +174,11 @@ Corrective changes I made (each independently reviewed by a separate agent; none
    are fictional-data only. Never `git add -A` over `docs/evidence/`: keep run output untracked.
 
 ### Verified, so do not repeat (all on the owner's Mac, fictional data only, hosted Supabase never touched)
+The scripts that ran the axe, résumé-byte, export-restore, keyboard, forced-colors, spacing and zoom checks are **not committed to the
+repo** (only `sandbox:browser` is); they and their output are in the owner's notes folder `careeros-docs/phase-0-evidence-final/`
+(`tools/`). These results are my runs, recorded here; you cannot reproduce them from the repo alone. `@axe-core/playwright` was
+installed with `--no-save` and is not a dependency. If you want these checks repeatable, adding them as a reviewed script is a
+good early task, but it is not required to start Phase 1.
 - Real local Supabase (CLI 3.6.0, Docker): `sandbox:reset`, `sandbox:dev`, `sandbox:browser` pass on the final code: 18 routes at 320,
   390, 768 and 1440 px plus the signed-in journey, zero findings. GoTrue, PostgREST, Storage and RLS exercised.
 - Journey: seeded sign-in, upload/select/prepare, pending then receipt-confirmed, sign-out persistence, signed-out denial, new sign-up,
