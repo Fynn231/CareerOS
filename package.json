@@ -18,7 +18,7 @@
     "build:webpack": "next build --webpack",
     "verify:build": "node scripts/verify-built-runtime.mjs",
     "sandbox:reset": "node scripts/sandbox/reset.mjs",
-    "sandbox:dev": "node --env-file=.env.sandbox node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3102"
+    "sandbox:dev": "node scripts/sandbox/dev.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

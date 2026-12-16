@@ -9,8 +9,7 @@ import { createClient } from '@supabase/supabase-js';
 import { accounts, fixture } from './fixtures.mjs';
 import { validateConfig } from '../backend-check.mjs';
 
-const url = 'http://127.0.0.1:55421';
-const origin = 'http://127.0.0.1:3102';
+import { appOrigin as origin, sandboxOrigin as url, sandboxFetch } from '../../lib/supabase/sandbox.mjs';
 const envFile = '.env.sandbox';
 const cwd = mkdtempSync(join(tmpdir(), 'careeros-local-'));
 
@@ -26,10 +25,7 @@ function run(program, args) {
 async function seed(key, email, password) {
   const client = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { fetch: (input, init) => {
-      if (new URL(input instanceof Request ? input.url : String(input)).origin !== url) throw new Error();
-      return fetch(input, { ...init, redirect: 'error' });
-    } },
+    global: { fetch: sandboxFetch },
   });
   const { data, error } = await client.auth.signUp({ email, password });
   const verified = await client.auth.getUser();
