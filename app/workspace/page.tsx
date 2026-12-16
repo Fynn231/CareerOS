@@ -1,3 +1,4 @@
+import { sandboxEnabled } from "@/lib/supabase/sandbox.mjs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -87,7 +88,7 @@ export default async function WorkspacePage() {
           </div>
           <SignOutForm />
         </div>
-        <p className="text-sm"><Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/workspace/discover">Discover real jobs</Link></p>
+        <p className="text-sm"><Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/workspace/discover">{sandboxEnabled() ? "Discover fictional jobs" : "Discover real jobs"}</Link></p>
         <WorkspaceSnapshot snapshot={snapshot} />
         <WorkspaceApplications
           applications={applications}

@@ -1,3 +1,5 @@
+import { sandboxEnabled } from "@/lib/supabase/sandbox.mjs";
+import { SandboxBoard } from "./SandboxBoard";
 import type { Metadata } from "next";
 import { redirect } from 'next/navigation';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
@@ -20,6 +22,7 @@ export default async function DiscoverPage({searchParams}:{searchParams:Promise<
   try {verified = await getVerifiedUser({readOnly:true});} catch {redirect('/login');}
   const {user,client,error} = verified;
   if (error || !user || !client) redirect('/login');
+  if (sandboxEnabled()) return <SandboxBoard/>;
   if (!getSource(source) || typeof keywords !== 'string' || keywords.length > 120 || typeof location !== 'string' || location.length > 120) return <DiscoverWorkspace {...base} available={false} feed={{...empty,error:'Choose a configured employer and single filters of at most 120 characters.'}}/>;
   const capability = async () => {
     try {
