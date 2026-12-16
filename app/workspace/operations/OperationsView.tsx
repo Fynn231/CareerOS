@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   countApplications, deadlineLabel, deriveStatus, isLiveEvent, rankToday, type ApplicationRecord, type RecordEvent, type RecordStatus,
@@ -77,7 +78,7 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
             <th scope="col">Blocker and next action</th>{header('deadline', 'Deadline')}
           </tr></thead>
           <tbody>{sorted.map(r => <tr key={r.app.id}>
-            <td>{r.app.employer}</td><td>{r.app.title}</td><td>{r.app.requisitionId ?? 'Not stated'}</td>
+            <td>{sample ? r.app.employer : <Link href={`/workspace/operations/${r.app.id}`}>{r.app.employer}</Link>}</td><td>{r.app.title}</td><td>{r.app.requisitionId ?? 'Not stated'}</td>
             <td>{r.app.track === 'side_income' ? 'Side income' : 'Main'}</td>
             <td className={r.status === 'blocked' ? s.blocked : undefined}>{STATUS_LABEL[r.status]}</td>
             <td>{r.evidence}</td><td>{r.resume ?? 'Not recorded'}</td><td>{r.blocker}</td><td>{r.deadline || 'None'}</td>

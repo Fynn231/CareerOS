@@ -50,3 +50,12 @@ it('is read-only: no forms or submit buttons, and no network use', () => {
   expect(document.querySelector('form')).toBeNull();
   expect(screen.queryByRole('button', { name: /submit|apply|send/i })).toBeNull();
 });
+
+it('links employers to their history for real records, but not for sample data', () => {
+  const app = { id: '11111111-1111-4111-8111-111111111111', employer: 'Real Employer', title: 'Analyst', requisitionId: null, canonicalUrl: null, location: null, track: 'main' as const, stage: 'applied', discoverySource: null, discoveryJobId: null };
+  const { unmount } = render(<OperationsView apps={[app]} events={[]} />);
+  expect(screen.getByRole('link', { name: 'Real Employer' })).toHaveAttribute('href', `/workspace/operations/${app.id}`);
+  unmount();
+  render(<OperationsView apps={[app]} events={[]} sample />);
+  expect(screen.queryByRole('link', { name: 'Real Employer' })).not.toBeInTheDocument();
+});
