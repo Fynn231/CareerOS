@@ -63,6 +63,14 @@ Deploying: in the repository settings, set Pages → Source to "GitHub Actions",
 - A persistent notice states: "Demo only. Fictional data. Changes are not saved. No authentication."
 - Validation, deletion confirmation, empty states, stage and search filters are included.
 
+## Receipt-aware records (private workspace)
+
+Operations, Today, Import and Export work from receipt events. Only an employer receipt or portal confirmation counts
+as confirmed; `applied` with no evidence is "pending confirmation". Import previews first, then saves only a clean list
+(existing applications are never edited); Export downloads a CSV that Import can restore (it omits done marks, resolved
+blockers and the time of day). The hosted migrations for these tables were applied by hand and are not in the migration
+history; see `docs/ci-notes.md` before running `supabase db push`.
+
 ## Applied vs. submitted vs. verified
 
 - `applied` stage and applied dates are user-recorded and unverified.

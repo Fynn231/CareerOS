@@ -37,7 +37,7 @@ export default async function WorkspacePage() {
             <code className="mx-1">.env.example</code> before using this workspace.
           </div>
           <p className="mt-6 text-sm">
-            <Link className="text-teal-700 underline" href="/">Return to demo</Link>
+            <Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/">Return to demo</Link>
           </p>
         </div>
       </main>
@@ -87,7 +87,7 @@ export default async function WorkspacePage() {
           </div>
           <SignOutForm />
         </div>
-        <p className="text-sm"><Link className="text-teal-700 underline" href="/workspace/discover">Discover real jobs</Link></p>
+        <p className="text-sm"><Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/workspace/discover">Discover real jobs</Link></p>
         <WorkspaceSnapshot snapshot={snapshot} />
         <WorkspaceApplications
           applications={applications}
@@ -97,13 +97,13 @@ export default async function WorkspacePage() {
           followUpNotice={result.notice}
         />
         <p className="text-sm">
-          <Link className="text-teal-700 underline" href="/workspace/contacts">Recruiter contacts</Link>
+          <Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/workspace/contacts">Recruiter contacts</Link>
         </p>
         <p className="text-sm">
-          <Link className="text-teal-700 underline" href="/workspace/resume-library">Resume Library</Link>
+          <Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/workspace/resume-library">Resume Library</Link>
         </p>
         <p className="text-sm">
-          <Link className="text-teal-700 underline" href="/">Return to credential-free demo</Link>
+          <Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/">Return to credential-free demo</Link>
         </p>
       </div>
     </main>
