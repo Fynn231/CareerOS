@@ -25,7 +25,10 @@ portfolio. The private workspace (`/workspace/*`, `/login`, `/api/*`) is not par
 
 ## 2. Non-negotiable boundaries
 
-These bind every contributor, human or agent. Changing one needs the owner's explicit approval in chat.
+These bind every contributor, human or agent. They fall into three classes, defined in `docs/astra-handoff.md`:
+**permanently prohibited** (never, even with approval), **restricted by default** (off until the owner creates a valid,
+scoped, expiring authorization through a trusted channel; a public Markdown file is a record, never the authority), and
+**permitted freely**. A builder can never authorize itself. Changing a rule needs the owner's explicit approval in chat.
 
 1. **Outbound actions are off.** No sending, applying, messaging, inbox access or form submission to any third party.
 2. **No hosted database change** (migration, policy, auth setting) without the owner's exact approval and a read-only schema
@@ -111,8 +114,9 @@ Ashura (the owner's operating agent) exposed these failures in real use. Each is
 Sequence matters. Each item is its own small, independently reviewed change. Do not batch them into one large branch:
 review depth is what has caught every data-integrity defect so far.
 
-1. **Acceptance first.** The owner signs in locally against the hosted project and runs the signed-in journey in
-   `docs/acceptance-runbook.md`. Record results. Nothing below is credibly "working" until this passes.
+1. **Acceptance first.** Stand up an isolated local backend with fictional seed data and run the signed-in journey in
+   `docs/acceptance-runbook.md` against it (handoff Phase 0). The owner separately runs the same journey against the
+   hosted project. Record results. Nothing below is credibly "working" until the journey passes.
 2. **Wire the built-but-unused core into Prepare**: readiness gate per application with owner-confirmed facts, claim
    checker on a pasted or drafted letter, résumé-mismatch check before "ready". Needs a facts table (migration: ask first).
 3. **Atomic import.** Single database function so an import is all-or-nothing (migration: ask first).
@@ -182,6 +186,8 @@ Each change ends with a report: changes, validation, commit hashes, CI status, d
 
 ## 11. Instructions for any agent building from this file
 
+- Design and identity: `docs/design-direction.md`. Résumé and letter quality: `docs/writing-standards.md`. Run plan,
+  authorization rules, acceptance criteria and reporting: `docs/astra-handoff.md`; approvals record: `docs/astra-approvals.md`.
 - Extend and consolidate; do not rebuild.
 - One owner per set of files. Use a branch or worktree. Small PRs, each reviewed independently before merge.
 - Run `tsc --noEmit`, lint, the full test suite and both builds before pushing. Run `rm -rf .next` before a typecheck
