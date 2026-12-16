@@ -26,7 +26,7 @@ export default async function ResumeReferencesPage() {
             references.
           </div>
           <p className="mt-6 text-sm">
-            <Link className="text-teal-700 underline" href="/workspace">
+            <Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/workspace">
               Return to workspace
             </Link>
           </p>
@@ -64,7 +64,7 @@ export default async function ResumeReferencesPage() {
         />
 
         <p className="text-sm">
-          <Link className="text-teal-700 underline" href="/workspace">
+          <Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/workspace">
             Return to workspace
           </Link>
         </p>
