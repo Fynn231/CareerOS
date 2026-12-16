@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { transportOptions } from "@/lib/supabase/sandbox.mjs";
 import { getSupabasePublicConfig } from "./config";
 
 export const createSupabaseServerClient = async ({ readOnly = false }: { readOnly?: boolean } = {}) => {
@@ -8,6 +9,7 @@ export const createSupabaseServerClient = async ({ readOnly = false }: { readOnl
 
   const cookieStore = await cookies();
   return createServerClient(config.url, config.anonKey, {
+    ...transportOptions(),
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (cookiesToSet) => {
