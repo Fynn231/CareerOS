@@ -182,6 +182,7 @@ Each change ends with a report: changes, validation, commit hashes, CI status, d
 
 ## 11. Instructions for any agent building from this file
 
+- Design and identity: `docs/design-direction.md`. Week-long run plan and reporting: `docs/astra-handoff.md`.
 - Extend and consolidate; do not rebuild.
 - One owner per set of files. Use a branch or worktree. Small PRs, each reviewed independently before merge.
 - Run `tsc --noEmit`, lint, the full test suite and both builds before pushing. Run `rm -rf .next` before a typecheck
