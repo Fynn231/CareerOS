@@ -1,3 +1,5 @@
+import { permitsBackend } from "./sandbox.mjs";
+
 export type SupabasePublicConfig = {
   url: string;
   anonKey: string;
@@ -16,6 +18,7 @@ export const getSupabasePublicConfig = (): SupabasePublicConfig | null => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
+  if (!permitsBackend(process.env.NEXT_PUBLIC_CAREEROS_SANDBOX, url)) return null;
   if (!url || !anonKey || !url.trim() || !anonKey.trim()) {
     return null;
   }

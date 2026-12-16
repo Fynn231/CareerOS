@@ -1,8 +1,11 @@
+import { permitsBackend } from '../lib/supabase/sandbox.mjs';
+
 export const unverified = 'Schema/owner isolation/persistence NOT VERIFIED without authenticated integration tests.';
 export function validateConfig(env) {
   const invalid = [];
   let origin;
   try {
+    if (!permitsBackend(env.NEXT_PUBLIC_CAREEROS_SANDBOX, env.NEXT_PUBLIC_SUPABASE_URL)) throw new Error();
     const url = new URL(env.NEXT_PUBLIC_SUPABASE_URL);
     const hosted = url.protocol === 'https:' && /^[a-z0-9-]+\.supabase\.co$/.test(url.hostname) && !url.port;
     const local = url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
