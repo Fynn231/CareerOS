@@ -61,6 +61,11 @@ Use a unique label such as `QA-20261024-<run>` and synthetic PDF/DOCX documents.
 | Repeat/stale tab | Never reset interview/offer/rejected stages to applied; an unknown result prompts readback, not blind retry |
 | Contacts | Preparation link preselects only an owned application; manually create fictional contact, refresh/read back association |
 | Follow-up | Schedule, refresh, complete/reopen/clear; Today application plan remains a separate concept |
+| Operations | Opens signed in with your own records, not the fictional sample; counts match the tracker; only receipts and portal confirmations count as confirmed |
+| Record event | Record an employer receipt, an invite with its own timezone, and a blocker on a fictional application; refresh and read back; a repeated reference says "already recorded", a reused reference on a different event is refused |
+| Mark done | Mark an invite done on Today; it leaves the list, appears under Recently done, and Reopen brings it back; a rejected application shows no invites |
+| Import | Preview a fictional list (nothing saved); save it; the same list again adds nothing; a row that needs review blocks the whole save |
+| Export | Download my records from Operations; preview that file on the Import page with nothing invalid; restoring it into the same account adds nothing |
 | Account isolation | Second test owner positively accesses own records/files, then cannot read/change first owner's application, contact, document or selection; anonymous denial also verified |
 | Sign out | Private routes require login; no previously cached private data shown |
 | Cleanup | Delete only the exact approved fictional records/files and verify absence; preserve all real records |

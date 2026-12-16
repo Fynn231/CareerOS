@@ -37,7 +37,7 @@ export default async function LoginPage({
           </div>
         )}
         <p className="mt-6 text-sm">
-          <Link className="text-teal-700 underline" href="/">
+          <Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/">
             Return to the credential-free demo
           </Link>
         </p>
