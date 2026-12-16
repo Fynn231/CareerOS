@@ -34,24 +34,22 @@ Goal of this file: you resume implementing, not rediscovering your own work or t
   redirects refused, live boards disabled in sandbox, reset runs from a private temp directory so a linked hosted project
   cannot be touched.
 
-## 3. NOT confirmed (Phase 0 is not complete)
+## 3. Still NOT confirmed (Phase 0 is not complete)
 
-Phase 0 is **not** genuinely complete. Still unverified against the real stack: GoTrue (sign-up, anonymous sign-in, identity
-linking and email-change behavior), PostgREST response formats, Supabase Storage (upload limits, errors, signed access), the
-browser runner (never executed; assertions are shallow), screenshots at four widths, contrast, zoom, keyboard and screen
-reader checks. The offline tests use PGlite with simulated Auth and Storage and are not a substitute.
+*Updated after the real-stack run; see "Real-stack findings" at the end of this document.* The real local stack and
+`sandbox:browser` now pass (no findings, 18 routes x 4 widths, at commit c75a99f; this file's later commits are docs only).
+Still unverified: contrast, zoom, touch targets, keyboard and screen-reader checks (need a human or axe pass); the browser
+run's assertions are shallow; résumé byte-integrity and import/export restore are covered only by the offline suite.
 
-Run, on a host with Docker, the Supabase CLI and about 10 GB free disk: `npm ci`, `npm run sandbox:reset`,
-`npm run sandbox:dev`, then `npm run sandbox:browser` (needs `npm i --no-save playwright` and `npx playwright install
-chromium`). Record failures honestly; missing screenshots stay outstanding.
+To repeat the run on a host with Docker, the Supabase CLI and about 5 GB free: `npm ci`, `npm run sandbox:reset`,
+`npm run sandbox:dev`, `npm i --no-save playwright`, `npx playwright install --only-shell chromium`, then
+`npm run sandbox:browser`. Stop any running stack before resetting.
 
 ## 4. Environment
 
-- Reviewer's Mac: Node 24.22, npm 11, Docker Desktop 29 (installed, not running by default), Supabase CLI 3.6.0 (installed),
-  GitHub authenticated, loopback HTTP works. Playwright and Chromium not installed yet.
-- **Disk is the blocker on that Mac.** A first pull of the Supabase images used about 3 GB and stopped when free space fell
-  below a safety floor; some images are cached, some remain, and Chromium (about 0.3 GB) is not installed. About 5 GB more
-  free space is needed to finish the run safely.
+- Reviewer's Mac: Node 24.22, npm 11, Docker Desktop 29, Supabase CLI 3.6.0 (tested), Playwright and the Chromium headless
+  shell installed for the run, GitHub authenticated, loopback HTTP works. Free disk was the limiting factor and is why the
+  run took several attempts.
 - Your own sandbox cannot bind ports, reach Docker or resolve GitHub. Fixing the owner's Mac does not change that. Do the
   real-stack run on a machine that has the capabilities above, or have the owner/reviewer run it and read the evidence.
 
@@ -98,8 +96,8 @@ real mail or application data, no outbound action, no spending, no self-authoriz
 
 ## 7. Exact next steps
 
-1. After the real-stack run in section 3 passes (or its failures are fixed on new branches), record the evidence and mark
-   Phase 0.3 and 0.4 complete in the run log with the exact commit.
+1. The real-stack run has passed (see the end of this document). Record it in the run log with commit c75a99f, finish the
+   accessibility pass, then mark Phase 0.3 and 0.4 complete once PRs 35 to 44 are merged in order.
 2. **Next Phase 1 task: task 1, the readiness gate in Prepare** (`lib/readiness-gate.ts`): per-application readiness, with
    attestations always the owner and no chosen résumé meaning not ready. Then task 2, the claim checker in Prepare.
 
@@ -115,8 +113,8 @@ Real local Supabase (CLI 3.6.0, Docker Desktop), fictional accounts only, hosted
 - Guest start, add a job, attach an email, save a password, sign out, sign back in: the record was still there
   (1 record before, 1 after).
 - 18 routes at 320, 390, 768 and 1440 px: 72 route screenshots plus 8 journey screenshots, no horizontal overflow
-  after the fix below. Evidence is on the reviewer's Mac in the git-ignored-by-intent `docs/evidence/` folder (22 MB,
-  not committed).
+  after the fix below (run at c75a99f). Evidence is on the reviewer's Mac in the untracked, uncommitted `docs/evidence/` folder (22 MB;
+  see item 8 above).
 
 **Defects found by the real run and fixed on `review/phase-0-fixes`:**
 1. `[inbucket]` rejected by CLI 3.x (use `[local_smtp]`).
