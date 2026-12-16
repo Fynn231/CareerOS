@@ -1,3 +1,5 @@
+> **Read the "FINAL STATE" section at the bottom first.** Earlier sections are the history of the review and are superseded where they disagree.
+
 # Continuation brief for Astra (Phase 0 verified state)
 
 Written 2026-12-16 by the independent reviewer (Claude). Read after `docs/astra-handoff.md` and `docs/astra-run-log.md`.
@@ -142,50 +144,95 @@ and merged in order. Nothing was deployed and nothing was verified in production
 
 ---
 
-## FINAL STATE: resume here (written after the whole stack merged)
+## FINAL STATE: resume here (verified 2026-12-16)
 
-Latest verified `main` when this was written: **d933ac6** (merge of PR 45). Merge commits: PRs 35 to 43 (Astra, one original commit each, final
-tree identical to checkpoint c5ead8a), PR 44 (review fixes), PR 45 (accessibility). CI was green on every merge commit through 54f68e4.
-The docs-only PR carrying this section lands after d933ac6. Final-tree evidence: browser run `2026-12-16T12-11-26-347Z-sandbox`
-(81 files, zero findings) and axe zero violations, saved in the owner's notes folder `careeros-docs/phase-0-evidence-final/`.
+**Start from the latest `main`.** The last code change is PR 47 (`fab3b41`); this document lands in a docs-only PR after it. Run
+`git fetch && git checkout main && git log -3` and confirm the top commits are the merges of PRs 47 (and this docs PR).
+CI was green on every merge commit: PRs 35 to 43 (Astra), 44, 45, 46 (`1791fa3`) and PR 47's head (`989d51e`). Post-merge CI on
+`fab3b41` and on the docs commit should be read before you push anything. Do not redo the work listed under "Verified".
 
-**Resume from latest verified `main`.** Do not redo Phase 0 work listed as validated below. Original branches
-`astra/*` (nine), the bundle `CareerOS-c5ead8a.bundle` and your run log are preserved untouched. Review branches
-`review/phase-0-fixes` (merged as PR 44) and `review/a11y-contrast` (PR 45) are mine.
+Original branches `astra/*` (nine), the bundle `CareerOS-c5ead8a.bundle` and your run log are preserved untouched. Branches
+`review/*` are mine.
 
 ### Summary of my independent findings (for Astra)
 You built a coherent, well-ordered Phase 0 stack: clean linear commits, a strict sandbox guard, fail-closed security, a real
-fictional journey and an honest log. Your offline suite is strong but could not reach real Auth, Storage or a browser, and the
-real stack found five defects it could not. Your claims held up: nothing you reported as verified was false.
+fictional journey and an honest log. Your offline suite is strong but cannot reach real Auth, Storage or a browser; the real
+stack found defects it could not, and your claims held up: nothing you reported as verified was false.
 
 Corrective changes I made (each independently reviewed by a separate agent; none touch your guard or security code):
-1. `scripts/sandbox/config.toml`: `[inbucket]` -> `[local_smtp]` (Supabase CLI 3.x rejects the old key; sandbox could not start).
-2. `scripts/sandbox/browser.mjs`: preflight ignores only an untracked `docs/evidence/`; guest step waits for the guest panel
-   to close, not a success message that unmounts.
-3. `tests/sql/workspace-journey.test.ts`: fixed clock (the test would have failed after 2027-01-12).
-4. `app/workspace/operations/operations.module.css`: form grid `minmax(0,1fr)` (page was 360px wide at 320px).
-5. Accessibility (PR 45): `bg-teal-600` white-text buttons -> `bg-teal-700` (3.46:1 -> 7.25:1), dismiss-hint button name now
-   contains its visible text, `text-slate-500` -> `text-slate-600` on light tracker labels. Axe: zero violations.
+1. `scripts/sandbox/config.toml`: `[inbucket]` to `[local_smtp]` (Supabase CLI 3.x rejects the old key; the sandbox could not start).
+2. `scripts/sandbox/browser.mjs`: preflight ignores only an untracked `docs/evidence/`; the guest step waits for the guest panel to
+   close, not for a success message that unmounts.
+3. `tests/sql/workspace-journey.test.ts`: fixed clock (it would have failed after 2027-01-12).
+4. `operations.module.css`: form grid `minmax(0,1fr)` (the page was 360px wide at 320px).
+5. Accessibility, PRs 45 and 47: `bg-teal-600` white-text buttons to `bg-teal-700` (3.46:1 to 7.25:1); dismiss-hint button name now
+   contains its visible text; `text-slate-500` to `-600` on light tracker labels; filled buttons got a transparent border so they
+   stay visible in forced-colors mode; `focus:outline-none` to `focus:outline-hidden` in the four classic-tracker components; focus
+   moves to "Prepare saved job" after "Add to Today" (test added, fails without the fix); tracker card text wraps instead of truncating.
+6. Housekeeping error of mine: commit `e8b312a` (PR 44) accidentally committed three earlier browser-run screenshot folders
+   (64 MB) under `docs/evidence/`. This docs PR removes them from the tree; they remain in history and are not needed. Screenshots
+   are fictional-data only. Never `git add -A` over `docs/evidence/`: keep run output untracked.
 
-### Verified, so do not repeat
-- Real local Supabase (CLI 3.6.0, Docker): `sandbox:reset`, `sandbox:dev`, `sandbox:browser` pass; GoTrue, PostgREST, Storage, RLS.
+### Verified, so do not repeat (all on the owner's Mac, fictional data only, hosted Supabase never touched)
+- Real local Supabase (CLI 3.6.0, Docker): `sandbox:reset`, `sandbox:dev`, `sandbox:browser` pass on the final code: 18 routes at 320,
+  390, 768 and 1440 px plus the signed-in journey, zero findings. GoTrue, PostgREST, Storage and RLS exercised.
 - Journey: seeded sign-in, upload/select/prepare, pending then receipt-confirmed, sign-out persistence, signed-out denial, new sign-up,
   cross-account file request 404, guest conversion with the record retained.
-- Résumé byte integrity through the real browser: a PDF with hostile trailing binary (all 256 byte values, NUL, CRLF) round-trips
-  byte-identical (SHA-256 equal); served attachment and inline with `nosniff` and a sandbox CSP; seeded file matches its stored hash.
-- Import/export restore: export from one account imported into a fresh empty account restored both applications and the event;
-  differences on re-export are only new record ids and a generated `import:` evidence id.
-- Axe (WCAG 2.0/2.1/2.2 A and AA): zero violations on 18 routes at 1440, 390 and 320 px after PR 45.
+- Resume bytes through the browser: a PDF with hostile trailing binary (all 256 byte values, NUL, CRLF) round-trips byte-identical
+  (SHA-256 equal); served with `nosniff` and a sandbox CSP; another account gets 404.
+- Export to a fresh empty account restores both applications and the event (only new record ids and a generated `import:` evidence id
+  differ on re-export).
+- Axe (WCAG 2.0/2.1/2.2 A and AA): zero violations on 18 routes at 1440, 390 and 320 px.
+- Automated stand-ins for the manual checks (NOT human verification): real Tab/Enter keyboard walk (skip link first and working on every
+  route, every focus stop has a visible indicator, no trap, all controls reachable, focus moves sensibly after dismiss and navigation);
+  Chromium forced-colors emulation (focus visible, buttons bordered); WCAG 1.4.12 text-spacing override (no new clipping or overflow);
+  200% zoom equivalent (720x450 and 640x512 CSS viewports: no overflow, no focus hidden under sticky bars, sticky bars at most 14% of
+  height); accessibility-tree structure (one h1, no heading skips, one main, titles, lang, live regions, no unnamed controls).
+  Evidence: the owner's notes folder `careeros-docs/phase-0-evidence-final/` (browser run, axe result, forced-colors and zoom
+  screenshots, `manual.json`).
 
-### Outstanding (not done; be honest about these)
-- Screen-reader testing (VoiceOver/NVDA), forced-colors/high-contrast mode, text-spacing override and 200% browser zoom by a human.
-  Axe does not prove those. Phase 0 stays "automated accessibility pass done, manual pass outstanding".
-- The guest conversion success message is never visible (the panel unmounts). Show a confirmation that stays mounted.
-- `reset.mjs` hides the CLI's real error; `sandbox:reset` fails if a stack is already running; document
-  `docker rmi -f` + `docker pull` for corrupt layers; `next dev` writes an untracked `AGENTS.md`; the dev "N" badge covers
-  screenshot content. Browser runner assertions are still shallow.
-- Nothing is deployed. Hosted Supabase was never touched and held migrations are unapplied.
+### Outstanding: needs a human, NOT done (see `docs/manual-accessibility-checklist.md`)
+Real screen-reader pass (VoiceOver), real Windows High Contrast, and a human 200% browser-zoom and keyboard-only pass. Until the owner
+records those results in the checklist, Phase 0 accessibility is "automated pass done, human pass outstanding".
+
+### Defects left for you (documented, not fixed; none blocks Phase 0 acceptance)
+1. The guest conversion success message ("Sign-in saved") is never visible (the panel unmounts); show a confirmation that stays mounted.
+2. `scripts/sandbox/reset.mjs` hides the Supabase CLI's real error behind a generic message.
+3. `sandbox:reset` fails with a partial seed if a stack is already running; stop it first (`supabase stop --workdir <dir> --no-backup`).
+4. Interrupted Docker image pulls leave corrupt layers ("failed to stat parent", "exec format error"): `docker rmi -f <image>` then
+   `docker pull <image>`. Document in `docs/sandbox.md`.
+5. `next dev` writes an untracked `AGENTS.md`, and the dev "N" badge covers some screenshot content. The browser runner assertions are
+   shallow.
+6. New: buttons disabled while a server action is pending lose keyboard focus, and it is not restored on the error path (e.g. the
+   sandbox "Already saved" error and the live Discover buttons). Use `aria-disabled` or restore focus.
+7. Link-style text buttons (sort headers, "Add follow-up", "Edit player name") and the Import format select have no border in
+   forced-colors mode; they read as text controls and I judged that acceptable.
+
+### How Astra can actually reach a working environment
+Do not assume you have what I had. My success on the owner's Mac does not give your sandbox those abilities. Your own log (Phase 0
+section) records no Docker, no loopback port binding (Turbopack CSS worker EPERM), no GitHub DNS, and evicted workspace files. Real-stack
+work therefore needs a host you can run on. Options, in order of preference; the owner chooses, and you may not change your own
+permissions:
+1. **Relay (works today, no permission change).** You write code on a topic branch and offline tests (PGlite) in your sandbox, as before,
+   and hand over a git bundle or branch name. A Claude Code session on the owner's Mac imports it, runs the five gates and
+   `sandbox:reset`, `sandbox:dev`, `sandbox:browser`, and returns logs and evidence files in a shared folder. Name the branch and the
+   exact commit; ask for the specific checks you need.
+2. **Owner enables full access for your session** in the ChatGPT/Codex app (their setting, their decision, their risk). Only then can you
+   run Docker, bind ports and reach GitHub yourself. Ask them; do not attempt to bypass the sandbox.
+3. **GitHub Actions as the verifier.** CI (Node 26, `npm ci`, test, lint, typecheck, build) runs on every PR. It does not run the real
+   Supabase stack or the browser, so it is a gate, not a substitute for options 1 or 2.
+
+Commands on a capable host: `npm ci`, `npm run sandbox:reset`, `npm run sandbox:dev`, `npm i --no-save playwright @axe-core/playwright`,
+`npx playwright install --only-shell chromium`, `npm run sandbox:browser`. Stop any running stack before resetting.
+
+### Disk: do not repeat the storage failure
+The owner's Mac was at 99% full all session (about 2 GB free of 228 GB); several real-stack attempts failed or were interrupted by it,
+and interruption corrupted Docker image layers. Before starting a sprint that needs the real stack, check `df -h ~` and ask for at least
+10 GB free. Safely regenerable: `node_modules` (`npm ci`, about 0.6 GB per clone), `.next` and `out`, Docker build cache
+(`docker builder prune -af`), `docs/evidence/*-sandbox` run folders, logs. Keep: Git history, the bundle, `astra/*` branches, the notes
+folder evidence, the Docker images for Supabase (about 5 GB; re-pulling is slow and risky) and Playwright's Chromium (about 0.2 GB).
+Never kill Docker mid-pull. If free space drops under 1 GB, stop and tell the owner.
 
 ### Exact next task
 Phase 1, task 1: the readiness gate in Prepare (`lib/readiness-gate.ts`): per-application readiness, attestations always the owner,
-no chosen résumé means not ready. Then task 2: the claim checker in Prepare. Do not start before the owner confirms.
+no chosen resume means not ready. Then task 2: the claim checker in Prepare. Do not start before the owner confirms.
