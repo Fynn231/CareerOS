@@ -49,8 +49,9 @@ chromium`). Record failures honestly; missing screenshots stay outstanding.
 
 - Reviewer's Mac: Node 24.22, npm 11, Docker Desktop 29 (installed, not running by default), Supabase CLI 3.6.0 (installed),
   GitHub authenticated, loopback HTTP works. Playwright and Chromium not installed yet.
-- **Disk is the blocker on that Mac:** under 1 GB free. Supabase images (about 3 to 4 GB) and Chromium cannot be pulled until
-  the owner frees about 10 GB.
+- **Disk is the blocker on that Mac.** A first pull of the Supabase images used about 3 GB and stopped when free space fell
+  below a safety floor; some images are cached, some remain, and Chromium (about 0.3 GB) is not installed. About 5 GB more
+  free space is needed to finish the run safely.
 - Your own sandbox cannot bind ports, reach Docker or resolve GitHub. Fixing the owner's Mac does not change that. Do the
   real-stack run on a machine that has the capabilities above, or have the owner/reviewer run it and read the evidence.
 
@@ -62,27 +63,32 @@ Corrected in PR 44 (reviewer's change, needs its own review):
 2. `tests/sql/workspace-journey.test.ts`: `rankToday` used the live clock against a fixed 2027-01-12 invite, so the test would
    fail once that date passed. Fixed clock.
 
+3. `scripts/sandbox/config.toml`: **found by the first real-stack run.** Supabase CLI 3.x rejects `[inbucket]` ("no longer
+   supported. Use local_smtp instead"), so `npm run sandbox:reset` could not start. Changed to `[local_smtp]`; the CLI then
+   accepted the config and began pulling images. Nothing in the offline suite exercises this file, which is why it was missed.
+   Pin the CLI version you test against in `docs/sandbox.md` (tested: 3.6.0).
+
 Left for you to evaluate (documented, not changed):
-3. **Public copy changed without approval** (PR 39): `PlayerRail` now shows "River" and labels the owner's credentials as
-   fictional on the public demo. Needs the owner's decision. Do not merge unapproved.
-4. **Test fidelity:** the SQL action client returns dates as JS `Date` serialization, not PostgREST strings
+4. **Public copy change** (PR 39): `PlayerRail` shows "River" and labels the credentials as fictional on the public demo.
+   The owner approved this change in chat on 2026-12-16; it still needs exact-commit CI and merge in stack order.
+5. **Test fidelity:** the SQL action client returns dates as JS `Date` serialization, not PostgREST strings
    (`2027-01-12T22:00:00+00:00`, `"2026-12-24"`); the storage double returns `error: null` on misses, ignores `upsert` and
    `limit`, and does not enforce bucket limits or mime types; session identity and the DB role claim are set separately
    (`auth.uid()` reads only the legacy claim setting), so "signed out" assertions come from the mocked user, not the anon role.
    Align the doubles with the real services or assert on behavior, then confirm on the real stack.
-5. **CSV restore:** a stale, edited or resolved-then-exported blocker row now goes to review and aborts the whole import, so
+6. **CSV restore:** a stale, edited or resolved-then-exported blocker row now goes to review and aborts the whole import, so
    restoring an older backup needs hand-editing. Decide whether that is acceptable. Missing tests: reopened-after-resolve,
    duplicate open blockers, a leading `=`/`-` in the issue, and restoring into an empty workspace through the database.
-6. **Browser runner:** per-route assertions are shallow (200, pathname, no-store, overflow, focus), so an error page that
+7. **Browser runner:** per-route assertions are shallow (200, pathname, no-store, overflow, focus), so an error page that
    returns 200 passes; signed-out denial covers one file URL and `/workspace` only; the "second account" is a fresh signup, not
    the seeded second owner; DOCX identity is untested; step failures print only the step name.
-7. **Evidence location:** screenshots go to `docs/evidence/` and are not gitignored. Review before committing; never commit
+8. **Evidence location:** screenshots go to `docs/evidence/` and are not gitignored. Review before committing; never commit
    anything with real data.
-8. **Guard scope:** it applies only when the sandbox flag is set. A plain `npm run dev` with hosted keys in `.env.local` is
+9. **Guard scope:** it applies only when the sandbox flag is set. A plain `npm run dev` with hosted keys in `.env.local` is
    unprotected, as before.
-9. Claims to tighten: "Whole export now restores unchanged" holds for the same workspace only; the evidence table is offline
+10. Claims to tighten: "Whole export now restores unchanged" holds for the same workspace only; the evidence table is offline
    observation, not browser acceptance.
-10. Weak assertions in `sandbox.test.ts` (`>= 10` migrations; the anonymous storage `42501` reflects the simulator's missing
+11. Weak assertions in `sandbox.test.ts` (`>= 10` migrations; the anonymous storage `42501` reflects the simulator's missing
     grant) and the forged `stage` is never read back directly.
 
 ## 6. Restrictions that still apply
