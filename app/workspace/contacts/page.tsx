@@ -26,7 +26,7 @@ export default async function ContactsPage({ searchParams }: { searchParams?: Pr
             <code className="mx-1">.env.example</code> before using contacts.
           </div>
           <p className="mt-6 text-sm">
-            <Link className="text-teal-700 underline" href="/workspace">
+            <Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/workspace">
               Return to workspace
             </Link>
           </p>
@@ -70,7 +70,7 @@ export default async function ContactsPage({ searchParams }: { searchParams?: Pr
         )}
 
         <p className="text-sm">
-          <Link className="text-teal-700 underline" href="/workspace">
+          <Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/workspace">
             Return to workspace
           </Link>
         </p>
