@@ -5,7 +5,7 @@ import { getVerifiedUser } from '@/lib/supabase/server';
 import { readEventInput } from '@/lib/record-event-input';
 
 /** `values` echoes the submitted text so a failed save does not wipe the form. */
-export type RecordEventState = { error?: string; message?: string; values?: Record<string, string> };
+export type RecordEventState = { error?: string; message?: string; values?: Record<string, string>; at?: number };
 
 const FIELDS = ['applicationId', 'kind', 'deadlineAt', 'deadlineTz', 'resumeVersion', 'dedupeKey', 'issue', 'tried', 'saved', 'nextAction', 'group'];
 const echo = (form: FormData): Record<string, string> => {
@@ -47,6 +47,7 @@ export async function recordEventAction(_prev: RecordEventState, form: FormData)
     if (!Array.isArray(result.data) || result.data.length !== 1) return fail('Unable to record the event.');
   } catch { return fail('Unable to record the event.'); }
   revalidatePath('/workspace/operations');
+  revalidatePath('/workspace/operations/[id]', 'page');
   revalidatePath('/workspace/today');
-  return { message: 'Event recorded. Only receipts and portal confirmations count as confirmed.' };
+  return { message: 'Event recorded. Only receipts and portal confirmations count as confirmed.', at: Date.now() };
 }

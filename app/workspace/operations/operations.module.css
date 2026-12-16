@@ -82,4 +82,4 @@
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .timeline li { border-left: 3px solid var(--cos-sage); padding: 4px 0 4px 14px; display: grid; gap: 4px; }
 .timeline time { color: var(--cos-muted-dark); font-size: .9rem; }
-.root a { color: var(--cos-sage); display: inline-flex; align-items: center; min-height: 44px; }
+.backLink { color: var(--cos-sage); display: inline-flex; align-items: center; min-height: 44px; }

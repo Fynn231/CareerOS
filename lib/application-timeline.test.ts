@@ -23,6 +23,7 @@ describe('buildTimeline', () => {
     expect(t.nextStep).toContain('Assessment invite');
     expect(t.nextStep).toContain('CST');
     expect(buildTimeline(app({ stage: 'screening' }), [ev({ kind: 'assessment_invite', deadlineAt: '2026-12-10T23:00:00Z', deadlineTz: 'America/Chicago', completedAt: '2026-12-09T00:00:00Z' })]).nextStep).not.toContain('Assessment invite:');
+    expect(buildTimeline(app({ stage: 'screening' }), [ev({ kind: 'assessment_invite', deadlineAt: '2026-12-10T23:00:00Z', deadlineTz: 'America/Chicago' })], new Date('2026-12-11T00:00:00Z')).nextStep).toContain('(this has passed)');
   });
   it('shows a blocker with its exact next action, and nothing after it is resolved', () => {
     const blocked = [ev({ kind: 'blocker_opened', detail: { issue: 'Email code needed', nextAction: 'Enter the code', tried: 'Resent' } })];
@@ -35,5 +36,29 @@ describe('buildTimeline', () => {
   it('hides import-derived references but shows a person\'s own', () => {
     const t = buildTimeline(app(), [ev({ dedupeKey: 'import:abc' }), ev({ kind: 'offer', dedupeKey: 'msg-9' })]);
     expect(t.entries.flatMap(e => e.details)).toEqual(['Reference: msg-9']);
+  });
+  it('treats a rejection as closed, even with a receipt, a stale stage, or an open blocker', () => {
+    const receipt = ev({ kind: 'employer_receipt' });
+    const rejection = ev({ kind: 'rejection', occurredAt: '2026-12-03T12:00:00Z' });
+    for (const [stage, events] of [['rejected', [receipt]], ['saved', [rejection]], ['rejected', [ev({ kind: 'blocker_opened' })]], ['applied', [receipt, rejection]]] as const) {
+      const t = buildTimeline(app({ stage }), [...events]);
+      expect(t.status).toBe('closed');
+      expect(t.nextStep).toContain('Nothing more to do');
+    }
+    expect(buildTimeline(app({ stage: 'rejected' }), [receipt]).nextStep).toContain('receipt was confirmed earlier');
+    expect(buildTimeline(app({ stage: 'withdrawn' }), []).nextStep).toContain('withdrawn');
+  });
+  it('asks for a reply to an open recruiter message, and for a decision on an offer', () => {
+    expect(buildTimeline(app(), [ev({ kind: 'employer_receipt' }), ev({ kind: 'recruiter_reply' })]).nextStep).toContain('Reply to the recruiter');
+    expect(buildTimeline(app(), [ev({ kind: 'employer_receipt' }), ev({ kind: 'offer' })]).nextStep).toContain('offer');
+    expect(buildTimeline(app({ stage: 'screening' }), [ev({ kind: 'interview_invite' })]).nextStep).toBe('Interview invite: No deadline stated.');
+  });
+  it('states no status as fact when the load was incomplete', () => {
+    expect(buildTimeline(app(), [], new Date(), false).nextStep).toContain('may be wrong');
+  });
+  it('orders by instant even when timestamp formats differ, and falls back from an empty issue', () => {
+    const t = buildTimeline(app(), [ev({ kind: 'offer', occurredAt: '2026-12-01T12:00:00.5+00:00' }), ev({ kind: 'prepared', occurredAt: '2026-12-01T12:00:00+00:00' })]);
+    expect(t.entries.map(e => e.kind)).toEqual(['offer', 'prepared']);
+    expect(buildTimeline(app(), [ev({ kind: 'blocker_opened', detail: { issue: '', nextAction: 'x' } })]).nextStep).toBe('Blocked: no details recorded. Next: x.');
   });
 });
