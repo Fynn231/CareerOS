@@ -102,3 +102,22 @@ real mail or application data, no outbound action, no spending, no self-authoriz
    Phase 0.3 and 0.4 complete in the run log with the exact commit.
 2. **Next Phase 1 task: task 1, the readiness gate in Prepare** (`lib/readiness-gate.ts`): per-application readiness, with
    attestations always the owner and no chosen résumé meaning not ready. Then task 2, the claim checker in Prepare.
+
+
+## Real-stack findings (2026-12-16, review run on the owner's Mac)
+
+Real local Supabase (CLI 3.6.0, Docker) was brought up with `npm run sandbox:reset` after the `[local_smtp]` fix:
+8 containers started, two fictional owners seeded. With `npm run sandbox:dev` running: `/login` returned 200,
+signed-out `/workspace` returned 307 (redirect), GoTrue `/auth/v1/health` and PostgREST `/rest/v1/` responded 200.
+
+**Not yet done:** `npm run sandbox:browser` (18 routes x 4 widths), the signed-in journey against real Auth, Storage and
+RLS, and accessibility checks. Chromium headless shell is installed (Playwright cache, 213 MB). The run stopped because the
+Mac's free disk fell to about 0.68 GB. About 1 GB more free space is needed for the browser run and its screenshots.
+
+Defect notes for Astra:
+- `reset.mjs` hides the CLI's real error behind a generic message ("Local supabase start failed..."). Print the CLI stderr.
+- Interrupting an image pull can leave corrupt Docker layers (symptoms: "failed to stat parent ... snapshots", "exec format
+  error"). Fix: `docker rmi -f <image>` then `docker pull <image>`. Document this in `docs/sandbox.md`.
+- `next dev` writes an untracked `AGENTS.md` into the clone; it dirties the browser preflight. Ignore or delete it first.
+
+Phase 0 is still not complete: only the stack start, seeding and basic HTTP checks are verified on real infrastructure.
