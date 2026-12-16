@@ -4,9 +4,9 @@ Generic standards for any résumé or letter CareerOS helps prepare. They contai
 only from their own owner-confirmed record. **Claim verification (`lib/cover-letter-check.ts`) is a gate, not a measure of
 quality.** A letter can pass every claim check and still be generic, so quality needs its own checks (section 4).
 
-Source note: these come from the owner's working standards. The Resumes.fyi research the owner refers to was not found in
-the notes available when this was written. Do not cite it or attribute findings to it. If the owner supplies a summary,
-add it here with its source and date.
+Source note: these come from the owner's working standards. The résumé research (Resumes.fyi benchmarks and the CareerOS
+résumé-intelligence requirements built on it) is in `docs/resume-research.md`; read it for résumés. Its figures are
+descriptive benchmarks, never requirements, and its design conclusions are not statistical findings.
 
 ## 1. Résumés
 
@@ -62,7 +62,12 @@ Implementation guidance:
 - Keep a small fixture set of fictional good and bad letters with expected findings, as regression tests.
 - Any generated draft is a draft for the owner to edit. It is never sent by the system.
 
-## 5. Where this plugs in
+## 5. Résumé rubric
+
+Résumés are scored with the separate weighted rubric in `docs/resume-research.md` (section 3, item 7), after the factual-accuracy
+gate. The letter rubric above does not apply to résumés, and the résumé research does not establish anything about letters.
+
+## 6. Where this plugs in
 
 Résumé intelligence, cover-letter drafting and application preparation all go through the provider-neutral generation
 interface described in `docs/astra-handoff.md` (task on AI generation), then through the claim checker and the checks above.
