@@ -162,6 +162,13 @@ describe("auth action guards and redirects (provider mocks)", () => {
     expect(await signUpAction({}, form())).toEqual({ error: "Unable to create account. Try again in a moment." });
   });
 
+  it("falls back to a generic message for an unknown or missing error code", async () => {
+    signUp.mockResolvedValue({ data: {}, error: { code: "user_already_exists", message: "fictional detail" } });
+    expect((await signUpAction({}, form())).error).toBe("Unable to create account. Try again in a moment.");
+    signUp.mockResolvedValue({ data: {}, error: { message: "fictional detail" } });
+    expect((await signUpAction({}, form())).error).toBe("Unable to create account. Try again in a moment.");
+  });
+
   it("gives a specific, safe reason for known sign-up failures", async () => {
     for (const [code, text] of [["weak_password", "too weak"], ["email_address_invalid", "not accepted"], ["over_email_send_rate_limit", "Too many attempts"], ["signup_disabled", "turned off"]] as const) {
       signUp.mockResolvedValue({ data: {}, error: { code, message: "fictional detail" } });
