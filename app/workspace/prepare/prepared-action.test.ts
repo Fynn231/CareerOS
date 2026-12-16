@@ -9,7 +9,7 @@ const id = '11111111-1111-4111-8111-111111111111';
 const doc = '22222222-2222-4222-8222-222222222222';
 const form = (value = id) => { const f = new FormData(); f.set('applicationId', value); return f; };
 let insert: ReturnType<typeof vi.fn>;
-const setup = (over: { stage?: string; selection?: unknown; insertResult?: unknown } = {}) => {
+const setup = (over: { stage?: string; selection?: unknown; insertResult?: unknown; latest?: unknown } = {}) => {
   insert = vi.fn(() => ({ select: async () => over.insertResult ?? { data: [{ id: 'e' }], error: null } }));
   const table = (name: string) => {
     const rows: Record<string, unknown> = {
@@ -17,7 +17,7 @@ const setup = (over: { stage?: string; selection?: unknown; insertResult?: unkno
       application_resume_selections: { data: 'selection' in over ? over.selection : { resume_document_id: doc }, error: null },
       resume_documents: { data: { id: doc, friendly_name: 'Analyst résumé', version_label: 'v3' }, error: null },
     };
-    const q: Record<string, unknown> = { select: () => q, eq: () => q, maybeSingle: async () => rows[name], insert };
+    const q: Record<string, unknown> = { select: () => q, eq: () => q, maybeSingle: async () => rows[name], insert, order: () => q, limit: async () => ({ data: over.latest ?? [], error: null }) };
     return q;
   };
   vi.mocked(getVerifiedUser).mockResolvedValue({ user: { id: 'owner' } as never, client: { from: table } as never, error: null });
@@ -27,11 +27,17 @@ it('records prepared with the résumé read from the account, once per résumé'
   setup();
   expect((await markPrepared(form())).message).toContain('Marked ready');
   expect(insert).toHaveBeenCalledWith({ application_id: id, owner_id: 'owner', kind: 'prepared', source: 'manual',
-    dedupe_key: `prepared:${id}:${doc}`, resume_version_label: 'Analyst résumé — v3', detail: {} });
+    dedupe_key: expect.stringMatching(new RegExp(`^prepared:${id}:${doc}:[0-9a-f-]{36}$`)), resume_document_id: doc, resume_version_label: 'Analyst résumé — v3', detail: {} });
 });
-it('says so when the same résumé was already marked, and reports other failures', async () => {
-  setup({ insertResult: { data: null, error: { code: '23505' } } });
+it('is a no-op only when the latest ready record already names this résumé', async () => {
+  setup({ latest: [{ resume_document_id: doc }] });
   expect((await markPrepared(form())).message).toContain('Already marked ready');
+  expect(insert).not.toHaveBeenCalled();
+  setup({ latest: [{ resume_document_id: '33333333-3333-4333-8333-333333333333' }] });
+  expect((await markPrepared(form())).message).toContain('Marked ready to submit');
+  expect(insert).toHaveBeenCalledTimes(1);
+});
+it('reports a failed insert', async () => {
   setup({ insertResult: { data: null, error: { code: '23514' } } });
   expect((await markPrepared(form())).error).toContain('Not marked ready');
 });
