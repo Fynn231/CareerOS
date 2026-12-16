@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { PasswordField } from './PasswordField';
 import { attachGuestEmail, finishGuest, startGuest, type GuestState } from './guest-actions';
 
-const button = 'min-h-11 rounded-md bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-70';
+const button = 'min-h-11 rounded-md border border-transparent bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-70';
 function Feedback({ state }: { state: GuestState }) {
   return <>{state.error && <p role="alert">{state.error}</p>}{state.message && <p role="status">{state.message}</p>}</>;
 }

@@ -154,7 +154,7 @@ export function TrackerApp() {
             <button
               type="button"
               onClick={openCreate}
-              className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="rounded-md border border-transparent bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm focus:outline-hidden focus:ring-2 focus:ring-teal-500"
             >
               Add application
             </button>
@@ -172,7 +172,7 @@ export function TrackerApp() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Company, role, notes, URL"
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
                 <div>
@@ -183,7 +183,7 @@ export function TrackerApp() {
                     id="stage-filter"
                     value={stageFilter}
                     onChange={(e) => setStageFilter(e.target.value as Stage | "all")}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 sm:w-44"
+                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-hidden focus:ring-2 focus:ring-teal-500 sm:w-44"
                   >
                     <option value="all">All stages</option>
                     {STAGES.map((s) => (
