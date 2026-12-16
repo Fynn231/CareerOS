@@ -13,3 +13,9 @@ Use a clean worktree on a machine with Node 24+, Supabase CLI, local Docker, loo
 Run `npm test -- tests/sql/sandbox.test.ts`. This creates two fresh in-memory PostgreSQL databases with PGlite, supplies minimal Auth and Storage schema contracts, applies the original SQL files and uses the same fictional seed. Owner queries run as authenticated, with separate anonymous denial checks. The test exercises PostgreSQL policies and constraints. It cannot attest to Supabase Auth, HTTP, actual Storage services or browser behavior.
 
 The local-only prerequisite supplies a fail-closed event-trigger function **only when absent** because the existing October hardening migration revokes its grants unconditionally. It never installs a trigger or modifies an existing definition. Keep it outside the hosted migration path.
+
+## Browser evidence
+
+On a loopback-capable host with Playwright and Chromium installed, use a clean committed worktree. Start a fresh sandbox and run `npm run sandbox:browser` from a second terminal in the same directory. Playwright is optional and must be resolvable from the project. The runner does not install software, use a saved browser profile, or connect to third-party boards. It requires the sandbox notice before entering generated credentials. Use only the disposable seed. The flow writes fictional records and needs a fresh reset before repeating.
+
+Review the new directory in `docs/evidence` before sharing or committing. An interrupted capture without its final README is incomplete. A nonzero exit requires investigation. The assertions exercise signed-in persistence and receipt status. Screenshots alone do not establish contrast, zoom, keyboard operability, screen reader quality, or owner approval.

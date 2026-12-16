@@ -18,7 +18,8 @@
     "build:webpack": "next build --webpack",
     "verify:build": "node scripts/verify-built-runtime.mjs",
     "sandbox:reset": "node scripts/sandbox/reset.mjs",
-    "sandbox:dev": "node scripts/sandbox/dev.mjs"
+    "sandbox:dev": "node scripts/sandbox/dev.mjs",
+    "sandbox:browser": "node scripts/sandbox/browser.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

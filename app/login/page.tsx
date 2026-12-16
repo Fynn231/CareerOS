@@ -1,3 +1,4 @@
+import { sandboxEnabled } from "@/lib/supabase/sandbox.mjs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
@@ -19,6 +20,7 @@ export default async function LoginPage({
     <main className="min-h-screen bg-stone-100 px-4 py-10 text-slate-900">
       <div className="mx-auto max-w-md rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         <h1 className="text-2xl font-semibold">Secure workspace</h1>
+        {configured && sandboxEnabled() && <p role="note">Local sandbox · Fictional accounts only</p>}
         <p className="mt-1 text-sm text-slate-600">
           Sign in to a private application tracker backed by Supabase.
         </p>
