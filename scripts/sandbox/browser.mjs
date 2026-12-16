@@ -184,7 +184,10 @@ async function run() {
     await page.getByLabel('New sandbox password', { exact: true }).fill(env.SANDBOX_PASSWORD_GUEST);
     await page.getByLabel('Confirm sandbox password', { exact: true }).fill(env.SANDBOX_PASSWORD_GUEST);
     await page.getByRole('button', { name: 'Save sign-in' }).click();
-    await page.getByText(/Sign-in saved for this local account/).waitFor();
+    // The action returns a success message, but the guest panel unmounts when the page refreshes, so the message is
+    // not reliably visible. Assert the real outcome instead: the guest panel closes. Persistence is proven by the
+    // sign-in and restored-record checks below.
+    await page.getByText('Keep your guest workspace').waitFor({ state: 'detached' });
     await signOut();
     await signIn('guest@example.test', env.SANDBOX_PASSWORD_GUEST);
     await go(guestRole);
