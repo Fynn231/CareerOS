@@ -1,3 +1,4 @@
+import { GuestSetup } from "@/app/login/GuestSetup";
 import { sandboxEnabled } from "@/lib/supabase/sandbox.mjs";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -89,6 +90,9 @@ export default async function WorkspacePage() {
           <SignOutForm />
         </div>
         <p className="text-sm"><Link className="inline-flex min-h-11 items-center text-teal-700 underline" href="/workspace/discover">{sandboxEnabled() ? "Discover fictional jobs" : "Discover real jobs"}</Link></p>
+        {sandboxEnabled() && (user.is_anonymous || user.user_metadata?.sandbox_setup === true) && (
+          <GuestSetup key={user.is_anonymous ? "email" : "password"} id={user.id} needsEmail={user.is_anonymous === true} />
+        )}
         <WorkspaceSnapshot snapshot={snapshot} />
         <WorkspaceApplications
           applications={applications}
