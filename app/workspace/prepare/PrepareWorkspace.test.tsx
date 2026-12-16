@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';import userEvent from '@testing-library/user-event';
 import { PrepareWorkspace } from './PrepareWorkspace';
-const m=vi.hoisted(()=>({save:vi.fn(),refresh:vi.fn(),describe:vi.fn()}));vi.mock('./description-action',()=>({saveJobDescription:m.describe}));vi.mock('../resume-library/actions',()=>({saveResumeSelection:m.save}));vi.mock('next/navigation',()=>({useRouter:()=>({refresh:m.refresh})}));
+const m=vi.hoisted(()=>({save:vi.fn(),refresh:vi.fn(),describe:vi.fn()}));vi.mock('./prepared-action',()=>({markPrepared:vi.fn()}));vi.mock('./description-action',()=>({saveJobDescription:m.describe}));vi.mock('../resume-library/actions',()=>({saveResumeSelection:m.save}));vi.mock('next/navigation',()=>({useRouter:()=>({refresh:m.refresh})}));
 const app={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',company:'Synthetic Co',role:'Engineer',stage:'saved',posting_url:'https://example.test/job',description:null};
 const doc={id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',owner_id:'11111111-1111-4111-8111-111111111111',friendly_name:'Engineering',version_label:'v1',original_filename:'synthetic.pdf',mime_type:'application/pdf',size_bytes:100,sha256:'a'.repeat(64),object_path:'unused',created_at:'2026-10-22',skill_tags:[]};
 beforeEach(()=>{vi.clearAllMocks();m.save.mockResolvedValue({error:'Synthetic save failure'});});
@@ -39,4 +39,17 @@ it('asks for a description before suggesting, and saves it through the action',a
  expect(m.describe).toHaveBeenCalledTimes(1);
  const sent=m.describe.mock.calls[0][0] as FormData;expect(sent.get('applicationId')).toBe(app.id);expect(sent.get('description')).toBe('SQL reporting');
  expect(await screen.findByText('Description saved. Application status unchanged.')).toBeInTheDocument();
+});
+
+it('offers Mark ready only until it is recorded for the saved résumé, and says when it is stale',()=>{
+ const sel=[{application_id:app.id,resume_document_id:doc.id}];
+ const base={applications:[app],documents:[doc],selections:sel,initialApplication:app.id,available:true,error:null};
+ const {rerender}=render(<PrepareWorkspace {...base}/>);
+ expect(screen.getByRole('button',{name:'Mark ready to submit'})).toBeInTheDocument();
+ rerender(<PrepareWorkspace {...base} prepared={{[app.id]:doc.id}}/>);
+ expect(screen.getByRole('status')).toHaveTextContent('Marked ready with this résumé.');
+ expect(screen.queryByRole('button',{name:/Mark ready/})).not.toBeInTheDocument();
+ rerender(<PrepareWorkspace {...base} prepared={{[app.id]:'cccccccc-cccc-4ccc-8ccc-cccccccccccc'}}/>);
+ expect(screen.getByRole('status')).toHaveTextContent('not the one saved now');
+ expect(screen.getByRole('button',{name:'Mark ready with this résumé'})).toBeInTheDocument();
 });
