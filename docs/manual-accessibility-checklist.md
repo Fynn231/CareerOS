@@ -7,21 +7,24 @@ Budget about 45 minutes. Write results in the table at the end and commit nothin
 ## 0. Start the sandbox (about 3 minutes, needs 3 GB free disk and Docker)
 In a terminal, in the repo folder, with Docker Desktop open:
 
+    rm -f .env.sandbox        # only if a previous run left one; reset refuses to start otherwise
     npm run sandbox:reset
     npm run sandbox:dev
 
 Open http://127.0.0.1:3102/login. Sign in with the fictional account `river@example.test` (the first entry of `accounts` in
 `scripts/sandbox/fixtures.mjs`). The password is the random value saved in `.env.sandbox` as
 `SANDBOX_PASSWORD_1`: run `grep SANDBOX_PASSWORD_1 .env.sandbox`, and type it yourself. When finished, stop the dev server with
-Ctrl-C and run the `supabase stop ... --no-backup` command that `sandbox:reset` printed (it names a temporary folder).
+Ctrl-C and then run `supabase stop --workdir <folder> --no-backup`, where `<folder>` is the "Disposable Supabase project directory" that `sandbox:reset` printed. Do not stop or reset while a stack is running without doing this first.
 
 ## 1. Screen reader: VoiceOver on macOS (Safari)
 Turn on with Command+F5. Use Safari. VO is Control+Option. Turn off with Command+F5 when done.
 1. Open `/workspace/discover`. Press VO+Command+H to jump through headings. **Expect:** one level-1 heading ("Choose a role to prepare"),
    job titles as level-2 headings, no skipped levels.
 2. Press VO+U, open the Landmarks list. **Expect:** a banner, navigation, and exactly one main landmark.
-3. Tab to a job's "Add to Today" button and press VO+Space. **Expect:** VoiceOver says the button's name first ("Add to Today, button"),
-   then announces "Saved for today. Nothing submitted." and focus lands on a link named "Prepare saved job".
+3. Tab to a job's "Add to Today" button and press VO+Space. **Expect:** when you Tab to it VoiceOver says "Add to Today, button". After you press it,
+   focus lands on a link and VoiceOver says "Prepare saved job, link"; you should also hear "Saved for today. Nothing submitted."
+   Silence about the saved message is a **fail** (record it): the message is added at the same moment focus moves, which some screen
+   readers skip.
 4. Open `/workspace/import`, press "Preview import" with the box empty. **Expect:** VoiceOver announces "File is empty." without you
    moving to it.
 5. Open `/workspace/operations`. Move through the table with VO+Command+T / arrow keys. **Expect:** a caption ("Applications,
@@ -30,7 +33,7 @@ Turn on with Command+F5. Use Safari. VO is Control+Option. Turn off with Command
    label, file input) and the "Download original" link named clearly.
 7. On any page, press Tab once. **Expect:** "Skip to content, link". Press Return. **Expect:** focus moves to the main content.
 8. Open `/login` signed out. **Expect:** Email, Password, "Show" buttons announced with their purpose; the Sign in / Sign up forms
-   announced as separate named regions.
+   announced as two separate forms named "Sign in" and "Create account".
 Fail if: any control is announced with no name or the wrong name, a result message is silent, or focus is lost to the top of the page.
 
 ## 2. Real forced colors (Windows High Contrast) , or Chrome emulation if you have no Windows PC
