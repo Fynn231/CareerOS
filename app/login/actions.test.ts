@@ -30,6 +30,7 @@ describe("login server actions (provider mocks, not live integration)", () => {
     const formData = new FormData();
     formData.set("email", "a@example.com");
     formData.set("password", "password123");
+    formData.set("confirmPassword", "password123");
     const result = await signUpAction({} as never, formData);
 
     expect(result.message).toContain("Check your email");
@@ -44,6 +45,7 @@ const form = () => {
   const data = new FormData();
   data.set("email", "fictional@example.com");
   data.set("password", "fictional-password");
+  data.set("confirmPassword", "fictional-password");
   return data;
 };
 
@@ -144,7 +146,7 @@ describe("auth action guards and redirects (provider mocks)", () => {
   });
 
   it("rejects short signup passwords", async () => {
-    const data = form(); data.set("password", "short");
+    const data = form(); data.set("password", "short"); data.set("confirmPassword", "short");
     expect(await signUpAction({}, data)).toEqual({ error: "Enter a valid email and a password with at least 8 characters." });
     expect(createSupabaseServerClient).not.toHaveBeenCalled();
   });
@@ -157,6 +159,28 @@ describe("auth action guards and redirects (provider mocks)", () => {
 
   it("returns a generic signup provider error", async () => {
     signUp.mockResolvedValue({ data: {}, error: { message: "fictional detail" } });
-    expect(await signUpAction({}, form())).toEqual({ error: "Unable to create account." });
+    expect(await signUpAction({}, form())).toEqual({ error: "Unable to create account. Try again in a moment." });
+  });
+
+  it("falls back to a generic message for an unknown or missing error code", async () => {
+    signUp.mockResolvedValue({ data: {}, error: { code: "user_already_exists", message: "fictional detail" } });
+    expect((await signUpAction({}, form())).error).toBe("Unable to create account. Try again in a moment.");
+    signUp.mockResolvedValue({ data: {}, error: { message: "fictional detail" } });
+    expect((await signUpAction({}, form())).error).toBe("Unable to create account. Try again in a moment.");
+  });
+
+  it("gives a specific, safe reason for known sign-up failures", async () => {
+    for (const [code, text] of [["weak_password", "too weak"], ["email_address_invalid", "not accepted"], ["over_email_send_rate_limit", "Too many attempts"], ["signup_disabled", "turned off"]] as const) {
+      signUp.mockResolvedValue({ data: {}, error: { code, message: "fictional detail" } });
+      expect((await signUpAction({}, form())).error).toContain(text);
+    }
+  });
+
+  it("refuses a sign-up whose two passwords differ, or whose confirmation is missing, before any account is made", async () => {
+    const differ = form(); differ.set("confirmPassword", "fictional-passwor");
+    expect((await signUpAction({}, differ)).error).toContain("do not match");
+    const missing = form(); missing.delete("confirmPassword");
+    expect((await signUpAction({}, missing)).error).toContain("do not match");
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
   });
 });
