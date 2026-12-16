@@ -11,9 +11,12 @@ import {
 
 export const IMPORT_FIELDS = [
   'employer', 'title', 'requisition_id', 'canonical_url', 'track', 'status', 'evidence_kind', 'evidence_date',
-  'evidence_id', 'resume_version', 'blocker', 'next_action', 'owner', 'deadline', 'deadline_tz',
+  'evidence_id', 'resume_version', 'blocker', 'next_action', 'owner', 'deadline', 'deadline_tz', 'record_ref',
 ] as const;
 export type RawRow = Partial<Record<(typeof IMPORT_FIELDS)[number], string>>;
+
+/** Undoes the export's spreadsheet-formula guard: a leading apostrophe before = + - @ is dropped. */
+export const unguard = (value: string): string => value.replace(/^'(?=[=+\-@\t\r])/, '');
 
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -62,7 +65,7 @@ function parseImportUnbounded(text: string, format: 'csv' | 'json'): { rows: Raw
   const [header, ...body] = parseCsv(text);
   if (!header) return { rows: [], errors: [{ row: 0, message: 'File is empty.' }] };
   const keys = header.map(h => h.trim());
-  return { rows: body.map(cells => Object.fromEntries(keys.map((k, i) => [k, (cells[i] ?? '').trim()])) as RawRow), errors: [] };
+  return { rows: body.map(cells => Object.fromEntries(keys.map((k, i) => [k, unguard((cells[i] ?? '').trim())])) as RawRow), errors: [] };
 }
 
 export type PreviewLabel = 'new' | 'exact' | 'needs_review' | 'duplicate_receipt' | 'invalid';
@@ -101,7 +104,7 @@ const isRealDate = (value: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(value)
 
 // Limits match the database constraints, so a clean preview does not fail when saved.
 const LIMITS: Partial<Record<keyof RawRow, number>> = {
-  employer: 120, title: 120, requisition_id: 120, canonical_url: 2048, evidence_id: 200, resume_version: 120, blocker: 500, next_action: 500,
+  employer: 120, title: 120, requisition_id: 120, canonical_url: 2048, evidence_id: 200, resume_version: 120, blocker: 500, next_action: 500, record_ref: 64,
 };
 
 function validate(raw: RawRow): string | null {
@@ -142,12 +145,17 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
   const synthetic: RecordEvent[] = [...existingEvents];
   let nextId = 1;
   let notApplied = 0;
+  const refs = new Map<string, string>(); // record_ref -> application id, for rows of one new application
 
   rawRows.forEach((raw, index) => {
     const row = index + 1;
     const problem = validate(raw);
     if (problem) { out.push({ row, label: 'invalid', reason: problem, matchId: null, raw }); return; }
-    const match = matchApplication({ employer: raw.employer!, title: raw.title!, requisitionId: raw.requisition_id }, records);
+    // A record reference from this tool's own export identifies the same application, even with no requisition ID.
+    const ref = raw.record_ref || '';
+    const byRef = ref ? (existing.find(r => r.id === ref)?.id ?? refs.get(ref)) : undefined;
+    const match = byRef ? { kind: 'exact' as const, id: byRef, reason: 'Same record reference.' }
+      : matchApplication({ employer: raw.employer!, title: raw.title!, requisitionId: raw.requisition_id }, records);
     if (match.kind === 'review') {
       out.push({ row, label: 'needs_review', reason: match.reason, matchId: match.ids[0], raw });
       return;
@@ -171,6 +179,7 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
         stage: raw.status || 'saved', discoverySource: null, discoveryJobId: null,
       };
       records.push(record); pending.set(id, { id, record, confirming: new Set() });
+      if (ref) refs.set(ref, id);
       label = 'new'; reason = 'No existing record matches.';
     }
     const kind = isEventKind(raw.evidence_kind) ? raw.evidence_kind : null;

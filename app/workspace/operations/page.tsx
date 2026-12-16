@@ -21,6 +21,7 @@ export default async function OperationsPage() {
       <p role={result.error ? 'alert' : 'status'}>{result.error ?? result.notice}</p></main>;
   }
   return <OperationsView apps={result.apps} events={result.events} incomplete={!result.complete}>
+    <p><a href="/api/export/applications" download>Download my records (CSV)</a> · the same columns as <a href="/workspace/import">Import</a>. It backs up what Import can restore: receipts, invites, blockers and résumé versions, not done marks.</p>
     <RecordEventForm apps={result.apps.map(a => ({ id: a.id, employer: a.employer, title: a.title }))} />
   </OperationsView>;
 }
