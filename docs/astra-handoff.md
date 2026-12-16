@@ -89,8 +89,34 @@ Phases run in order. Inside a phase, use your judgment. Each task is a PR with t
 19. Update `docs/acceptance-runbook.md` with the new flows for the owner's signed-in pass.
 20. Final report (below).
 
+### Phase 5: stretch, only if Phases 1 to 4 are done and merged
+
+21. Chrome Manifest V3 click-to-capture: on a job page, read company, title and URL, let the person edit them, open a normal
+    CareerOS review page, save only on an explicit click. No auto-submit, no browsing surveillance, no silent résumé access.
+22. Contacts: provider-neutral adapter interface and a fully local fake provider (no real provider, no credits, no outreach).
+23. Discovery: more employer boards on the same adapter pattern (Ashby and similar), public job-board endpoints only,
+    respecting each site's terms. Open-check and freshness ranking.
+24. Anything from `docs/master-spec.md` section 6 not yet done that does not need the owner.
+
+Not in this run, because each needs the owner or money, not code (see the table below): real portal adapters, inbox
+reconciliation, recruiter discovery with paid providers, billing, deployment.
+
 Out of scope for this run: real portal adapters, inbox reconciliation, recruiter discovery with paid providers, Chrome
 extension, billing, deployment.
+
+## What "finished" still needs from the owner
+
+| Item | Why only the owner can do it |
+| --- | --- |
+| Signed-in acceptance pass against the hosted project | Needs their account and keys |
+| Applying each HELD migration, and reconciling migration history | Hosted database change |
+| Deploying the public demo | Publishes to the web |
+| Real portal automation | Terms of service per site, plus authorization to submit |
+| Inbox and calendar connection | Access to their private email |
+| Paid providers (contact enrichment, billing) | Budget is $0 |
+| Final visual approval, XP number changes | Taste and policy |
+
+Everything else in the spec is open to you. If you finish early, take the next unmet item rather than stopping.
 
 ## Conventions
 
