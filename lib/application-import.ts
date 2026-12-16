@@ -69,7 +69,7 @@ function parseImportUnbounded(text: string, format: 'csv' | 'json'): { rows: Raw
 }
 
 export type PreviewLabel = 'new' | 'exact' | 'needs_review' | 'duplicate_receipt' | 'invalid';
-export type PreviewRow = { row: number; label: PreviewLabel; reason: string; matchId: string | null; raw: RawRow };
+export type PreviewRow = { row: number; label: PreviewLabel; reason: string; matchId: string | null; raw: RawRow; blockerAlreadyOpen?: true };
 export type Preview = {
   rows: PreviewRow[];
   summary: {
@@ -182,6 +182,24 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
       if (ref) refs.set(ref, id);
       label = 'new'; reason = 'No existing record matches.';
     }
+    // CSV projects the current blocker onto an evidence row without its own
+    // reference. Compare the visible fields before adding another history entry.
+    let blockerAlreadyOpen = false;
+    if (raw.blocker) {
+      const history = synthetic.filter(e => e.applicationId === id &&
+        (e.kind === 'blocker_opened' || e.kind === 'blocker_resolved'));
+      const latest = history.sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)).at(-1);
+      if (latest) {
+        blockerAlreadyOpen = latest.kind === 'blocker_opened' &&
+          (latest.detail?.issue ?? 'Blocker recorded without details') === raw.blocker &&
+          (latest.detail?.nextAction ?? '') === (raw.next_action ?? '');
+        if (!blockerAlreadyOpen) {
+          out.push({ row, raw, matchId: id, label: 'needs_review',
+            reason: 'Blocker history differs. Check the current issue and next action before restoring this row.' });
+          return;
+        }
+      }
+    }
     const kind = isEventKind(raw.evidence_kind) ? raw.evidence_kind : null;
     if (kind && isConfirmingKind(kind)) {
       const key = raw.evidence_id || `${normalizeEmployer(raw.employer!)}|${normalizeRequisition(raw.requisition_id) ?? normalizeTitle(raw.title!)}|${kind}|${raw.evidence_date ?? ''}`;
@@ -198,13 +216,15 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
       synthetic.push({ applicationId: id, kind, occurredAt: `${raw.evidence_date || '1970-01-01'}T00:00:00Z`, dedupeKey: raw.evidence_id || null,
         deadlineAt: importDeadline(raw), deadlineTz: raw.deadline ? raw.deadline_tz! : null, completedAt: null, detail: null });
     }
-    if (raw.blocker) {
+    if (blockerAlreadyOpen) {
+      reason += ' The blocker is already open.';
+    } else if (raw.blocker) {
       synthetic.push({ applicationId: id, kind: 'blocker_opened', occurredAt: '9999-01-01T00:00:00Z', dedupeKey: null, deadlineAt: null, deadlineTz: null, completedAt: null,
         detail: { issue: raw.blocker, nextAction: raw.next_action ?? '', tried: '', saved: '', group: 'other' } });
     } else if (raw.resume_version && (raw.status || 'saved') === 'saved') {
       synthetic.push({ applicationId: id, kind: 'prepared', occurredAt: '1970-01-01T00:00:00Z', dedupeKey: null, deadlineAt: null, deadlineTz: null, completedAt: null, detail: null });
     }
-    out.push({ row, label, reason, matchId: id, raw });
+    out.push({ row, label, reason, matchId: id, raw, ...(blockerAlreadyOpen ? { blockerAlreadyOpen: true } : {}) });
   });
 
   const counts = countApplications(records, synthetic);
