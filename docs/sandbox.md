@@ -1,0 +1,15 @@
+# Disposable CareerOS sandbox
+
+Use a clean worktree on a machine with Node 24+, Supabase CLI, local Docker, loopback HTTP and no forwarded ports. Keep the Docker services private to the machine. No hosted project or link is involved. Only use fictional data. The project name `careeros-astra-fictional` and ports 55420–55424 are reserved for this disposable instance.
+
+1. Install dependencies with `npm ci`. Do not copy an existing environment file.
+2. Run `npm run sandbox:reset`. This recreates **all data in the named disposable Docker project**. The script stages a fresh CLI directory, uses a local Docker context, runs the checked-in migrations in order, then signs up two fictional accounts with ordinary public-client privileges. It checks the owner and downloads each private PDF for byte comparison. It never needs a service key. If a run fails, discard the partial sandbox. Keep the printed CLI directory for shutdown.
+3. Run `npm run sandbox:dev`. Visit http://127.0.0.1:3102/login. The two fixture addresses are river@example.test and robin@example.test. Their randomly generated passwords are in the ignored, owner-readable `.env.sandbox` in that order. Do not print this file, log requests, save browser sessions, or take screenshots of credentials. Use a separate browser profile for each account.
+4. Follow [the acceptance runbook](acceptance-runbook.md). Each account starts with two roles, one prepared event, one pending submission, one contact, a PDF and a saved selection. Neither submission is confirmed. Sign out before switching accounts.
+5. Stop the dev server, then run `supabase stop --workdir <printed-directory> --no-backup` to discard the disposable services. Remove only the generated `.env.sandbox` before resetting. Do not use db push, link, or a hosted URL.
+
+## Offline verification
+
+Run `npm test -- tests/sql/sandbox.test.ts`. This creates two fresh in-memory PostgreSQL databases with PGlite, supplies minimal Auth and Storage schema contracts, applies the original SQL files and uses the same fictional seed. Owner queries run as authenticated, with separate anonymous denial checks. The test exercises PostgreSQL policies and constraints. It cannot attest to Supabase Auth, HTTP, actual Storage services or browser behavior.
+
+The local-only prerequisite supplies a fail-closed event-trigger function **only when absent** because the existing October hardening migration revokes its grants unconditionally. It never installs a trigger or modifies an existing definition. Keep it outside the hosted migration path.
