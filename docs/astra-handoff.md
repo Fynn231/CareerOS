@@ -4,7 +4,7 @@ The owner will let you develop CareerOS for about a week and then report how wel
 
 1. `docs/master-spec.md`: product, boundaries, architecture, honest feature status, ownership of decisions.
 2. `docs/design-direction.md`: identity (Persona 5 energy), vocabulary, progression, qualification honesty, quality bar.
-3. `docs/writing-standards.md`: résumé and cover-letter quality standards.
+3. `docs/writing-standards.md` and `docs/resume-research.md`: résumé and cover-letter quality standards, and the résumé research.
 4. `docs/astra-approvals.md`: how authorization works and who can grant it.
 5. This file: the rules, the plan, the acceptance criteria and the report.
 
@@ -154,7 +154,8 @@ Phases run in order, with stacking allowed. Each task is a PR with tests and evi
       checker and the quality checks in `docs/writing-standards.md`. Generation must refuse to invent facts, and takes
       owner-confirmed facts as its only source.
 16. Résumé intelligence: role-specific selection and suggested truthful tailoring, with reasons and gaps, per
-    `docs/writing-standards.md`. Suggestions only; the owner edits.
+    `docs/writing-standards.md` and `docs/resume-research.md` (canonical facts, immutable approved versions, explicit
+    promotion, rendered-PDF verification and the regression tests listed there). Suggestions only; the owner edits.
 17. Cover-letter drafting and a **writing-quality** check beyond claim verification (swap test, résumé-regurgitation overlap,
     placeholder text, tone flags, advisory rubric scores clearly labelled advisory). Fixture letters as regression tests.
 18. Qualification review: requirement-by-requirement assessment with posting-text citations, Prioritize/Stretch/Skip/Unknown,
