@@ -7,6 +7,7 @@ import { safePostingUrl } from '@/lib/today-queue';
 import { saveResumeSelection } from '../resume-library/actions';
 import s from './PrepareWorkspace.module.css';
 import { SubmissionConfirmation } from './SubmissionConfirmation';
+import { MarkPrepared } from './MarkPrepared';
 import { saveJobDescription } from './description-action';
 import { selectResume } from '@/lib/resume-selection';
 function Description({job}:{job:PrepareApplication}) {
@@ -45,6 +46,7 @@ function JobPreparation({job,documents,current}:{job:PrepareApplication;document
   <form onSubmit={submit}><label>Preparation resume<select value={draft} disabled={pending} onChange={e=>setDraft(e.target.value)}><option value="">No selection (clear current)</option>{documents.map(row=><option key={row.id} value={row.id}>{row.friendly_name} — {row.version_label} ({row.mime_type==='application/pdf'?'PDF':'DOCX'})</option>)}</select></label><button disabled={pending||(!current&&!draft)}>Save selection</button></form>
   <p>Saving replaces or explicitly clears only this job’s current preparation selection. It is not proof of the file actually submitted. Opening this page or a posting does not mark Applied or attach anything to an employer.</p>
   <p><Link href={`/workspace/resume-library?application=${job.id}`}>Upload a resume</Link><Link href="/workspace">Explicitly update application status in workspace</Link></p>
+  {selected&&current===draft&&job.stage==='saved'&&<MarkPrepared applicationId={job.id}/>}
   {pending&&<p role="status">Saving selection…</p>}{state.error&&<p role="alert">{state.error}</p>}{state.message&&<p role="status">{state.message}</p>}
  </section><SubmissionConfirmation applicationId={job.id} stage={job.stage}/></>;
 }
