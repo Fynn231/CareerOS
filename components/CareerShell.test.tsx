@@ -192,7 +192,7 @@ it("offers an optional private-route first-use hint and remembers dismissal only
   expect(screen.getByRole("complementary", { name: "New to the workflow?" })).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Underlying action" }));
   expect(screen.getByRole("button", { name: "Underlying action" })).toHaveFocus();
-  await user.click(screen.getByRole("button", { name: "Dismiss quick start hint" }));
+  await user.click(screen.getByRole("button", { name: "Not now, dismiss quick start hint" }));
   expect(screen.queryByRole("complementary", { name: "New to the workflow?" })).not.toBeInTheDocument();
   expect(document.getElementById("careeros-content")).toHaveFocus();
   route.pathname = "/workspace/discover";
