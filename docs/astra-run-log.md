@@ -22,6 +22,12 @@ Base is local origin/main 08091cf55dfc65cef894dc3fd30027f2343b43b4, PR 48. GitHu
 7. astra/sandbox-authorizations on 908ea26. HELD 20261217030000. Sandbox-only owner UI for issuing and revoking simulation permissions. No live authority. One DB entry point checks claims, scope, policy, evidence, version, expiry and limits before reserving each simulated attempt. Denials recorded with version references. SQL with synthetic JWT fixtures and action tests, 15 focused passed and typecheck passed. Confirm actual Supabase JWT fields and concurrent requests on relay host. No adapter invoked or real grant created. Next surface policy explanations in Operations and Today.
 8. astra/policy-reasons on e94b001 (e9dab64 plus page title fix). Current restriction appears in Operations, timeline and Today. Affected preparation leaves Ready while live invitations remain visible. Export omits private instructions. 69 focused tests and typecheck passed. Next verify the integrated head and hand it to independent review. No Phase 1 live acceptance yet.
 
+### Integrated verification · 3c5961f
+
+See [review order, local evidence and exact relay procedure](evidence/2026-12-17-phase1/README.md). Phase 1 code staged across eight local branches. The first integrated run d9d4c76 caught one title defect. Fixed it in e94b001 and replayed task 8. Local 810/810, lint and typecheck passed. Both default builds failed with the worker port restriction. Webpack server, production artifact checks and Webpack Pages passed. CI unknown, deploy none, production unverified. No PR, push, approval or merge.
+
+Next verify Phase 1 on the relay host and review the four HELD migrations. Independent Phase 2 shell work can stack on the integrated code. Runtime authorization for real effects remains absent. Browser coverage, owner visual approval and the outstanding human accessibility checks remain open.
+
 ## Historical checkpoint · 2026-12-16
 
 **Phase 0.3 and 0.4 remain open for signed-in acceptance.** Resume from `astra/phase-0-checkpoint` (documentation over implementation `d4f8680`). No push, PR, merge or independent review. Working copies and a portable branch bundle were prepared locally. [Acceptance evidence and coverage](evidence/2026-12-16-phase-0/README.md) · [Sandbox commands](sandbox.md).
