@@ -107,7 +107,7 @@ export async function loadOperationsRecords(client: Client, ownerId: string): Pr
     const complete = appRes.count === apps.length && eventRes.count === eventRes.data.length;
     // The composite FK guarantees this selection still points to the owner's document.
     // With partial event history the latest preparation may be missing. Never publish Ready then.
-    if (complete && events.some(e => e.kind === 'prepared')) {
+    if (complete && apps.some(a => a.stage === 'saved')) {
       const selections = await (client.from('application_resume_selections') as Builder)
         .select('application_id,resume_document_id', { count: 'exact' }).eq('owner_id', ownerId)
         .order('application_id', { ascending: true }).limit(OPERATIONS_ROW_LIMIT);

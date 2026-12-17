@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from 'next/navigation';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
 import { getVerifiedUser } from '@/lib/supabase/server';
+import { withPolicyReasons } from '@/lib/policy-queue';
 import { loadOperationsRecords } from '@/lib/operations-query';
 import { SAMPLE_APPLICATIONS, SAMPLE_EVENTS } from '@/lib/operations-sample';
 import { RecordEventForm } from './RecordEventForm';
@@ -15,7 +16,7 @@ export default async function OperationsPage() {
   if (!getSupabasePublicConfig()) return <OperationsView apps={SAMPLE_APPLICATIONS} events={SAMPLE_EVENTS} sample />;
   const { user, client, error } = await getVerifiedUser({ readOnly: true });
   if (error || !user || !client) redirect('/login');
-  const result = await loadOperationsRecords(client, user.id);
+  const result = await withPolicyReasons(client, user.id, await loadOperationsRecords(client, user.id));
   if (!result.available || !result.apps) {
     return <main id="careeros-operations" className={s.root}><p className={s.eyebrow}>CareerOS · Operations</p><h1>Operations view</h1>
       <p role={result.error ? 'alert' : 'status'}>{result.error ?? result.notice}</p></main>;

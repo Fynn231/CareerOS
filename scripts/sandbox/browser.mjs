@@ -120,6 +120,15 @@ async function run() {
     await page.getByRole('alert').filter({hasText:'Paused by your instruction.'}).waitFor();
     assert.equal(await page.getByRole('button', { name:/Mark ready/ }).count(), 0);
     await go(prepare);
+    await go('/workspace/operations');
+    const held = page.getByRole('row').filter({hasText:'CK-41'});
+    await held.getByRole('link',{name:'Policy hold'}).waitFor();
+    assert.match(await held.innerText(),/Check the fictional posting/);
+    await go('/workspace/today');
+    await page.getByRole('link',{name:'Review instructions'}).waitFor();
+    await page.getByText(/Check the fictional posting/).first().waitFor();
+    await capture('03-instruction-hold');
+    await go(prepare);
     await page.getByText(/^Standing instructions · 1 active/).click();
     await page.getByText('This job · Check the fictional posting · v1', {exact:true}).click();
     const correction = page.locator('form').filter({hasText:'New version'});
