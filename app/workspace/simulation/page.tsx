@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
@@ -12,7 +13,7 @@ import { GrantForm } from './GrantForm';
 import s from '../prepare/PrepareWorkspace.module.css';
 
 export const dynamic='force-dynamic';
-export const metadata={title:'Simulation permissions'};
+export const metadata: Metadata = { title: "Simulation permissions" };
 
 export default async function Simulation() {
   if (!sandboxEnabled() || !getSupabasePublicConfig()) notFound();
