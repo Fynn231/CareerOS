@@ -7,7 +7,7 @@ vi.mock('@/lib/security/same-origin', () => ({ assertSameOrigin: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 const id = '11111111-1111-4111-8111-111111111111';
 const doc = '22222222-2222-4222-8222-222222222222';
-const form = (value = id) => { const f = new FormData(); f.set('applicationId', value); return f; };
+const form = (value = id) => { const f = new FormData(); f.set('applicationId', value); f.set('documentId', doc); f.set('fields', 'reviewed'); f.set('legal', 'none'); return f; };
 let insert: ReturnType<typeof vi.fn>;
 const setup = (over: { stage?: string; selection?: unknown; insertResult?: unknown; latest?: unknown } = {}) => {
   insert = vi.fn(() => ({ select: async () => over.insertResult ?? { data: [{ id: 'e' }], error: null } }));
@@ -51,3 +51,17 @@ it('refuses without a saved résumé, past the saved stage, or with bad input', 
   expect((await markPrepared(form())).error).toBe('Invalid request origin.');
   expect(insert).not.toHaveBeenCalled();
 });
+
+it.each([['fields', 'waiting'], ['legal', 'waiting'], ['legal', 'true'], ['documentId', 'bad']])(
+  'rejects incomplete or forged %s (%s), including duplicate parameters', async (field, value) => {
+    setup();
+    const request = form();
+    request.set('ready', 'true');
+    request.append(field, value);
+    expect((await markPrepared(request)).error).toBeTruthy();
+    request.set(field, value);
+    expect((await markPrepared(request)).error).toBeTruthy();
+    request.delete(field);
+    expect((await markPrepared(request)).error).toBeTruthy();
+    expect(insert).not.toHaveBeenCalled();
+  });

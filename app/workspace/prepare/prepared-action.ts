@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { assertSameOrigin } from '@/lib/security/same-origin';
 import { getVerifiedUser } from '@/lib/supabase/server';
+import { reviewPreparation, singleValue } from '@/lib/preparation-review';
 import { isUuid } from '@/lib/resume-library';
 
 export type PreparedResult = { error?: string; message?: string };
@@ -28,6 +29,12 @@ export async function markPrepared(form: FormData): Promise<PreparedResult> {
     if (!selection.data?.resume_document_id) return { error: 'Save a résumé choice first, then mark this job ready.' };
     const doc = await client.from('resume_documents').select('id, friendly_name, version_label').eq('id', selection.data.resume_document_id).eq('owner_id', user.id).maybeSingle();
     if (doc.error || !doc.data) return { error: 'The saved résumé could not be read. Reload and try again.' };
+
+    if (singleValue(form, 'documentId') !== doc.data.id) {
+      return { error: 'Your saved résumé has changed. Reload and check the current version.' };
+    }
+    const review = reviewPreparation(singleValue(form, 'fields'), singleValue(form, 'legal'), true);
+    if (!review.ready) return { error: 'Review before marking ready — ' + review.needsOwner.map(f => f.label).join(', ') };
 
     const label = [...`${doc.data.friendly_name} — ${doc.data.version_label}`].slice(0, 120).join('');
     // The latest "prepared" event is the record. Marking again is a no-op only when it already names this résumé,

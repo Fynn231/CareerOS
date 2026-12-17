@@ -47,7 +47,7 @@ function JobPreparation({job,documents,current,preparedDoc}:{job:PrepareApplicat
   <p>Saving replaces or explicitly clears only this job’s current preparation selection. It is not proof of the file actually submitted. Opening this page or a posting does not mark Applied or attach anything to an employer.</p>
   <p><Link href={`/workspace/resume-library?application=${job.id}`}>Upload a resume</Link><Link href="/workspace">Explicitly update application status in workspace</Link></p>
   {job.stage==='saved'&&preparedDoc!==undefined&&<p role="status">{preparedDoc===current?'Marked ready with this résumé.':`Marked ready with ${documents.find(row=>row.id===preparedDoc)?`${documents.find(row=>row.id===preparedDoc)!.friendly_name} — ${documents.find(row=>row.id===preparedDoc)!.version_label}`:'a different or unknown résumé'}, not the one saved now.`}</p>}
-  {selected&&current===draft&&job.stage==='saved'&&preparedDoc!==current&&<MarkPrepared key={current} applicationId={job.id} again={preparedDoc!==undefined}/>}
+  {job.stage==='saved'&&(!selected||preparedDoc!==current)&&<MarkPrepared key={current+':'+draft} documentId={selected&&current===draft?current:''} applicationId={job.id} again={preparedDoc!==undefined}/>}
   {pending&&<p role="status">Saving selection…</p>}{state.error&&<p role="alert">{state.error}</p>}{state.message&&<p role="status">{state.message}</p>}
  </section><SubmissionConfirmation applicationId={job.id} stage={job.stage}/></>;
 }

@@ -6,3 +6,8 @@
 
 .textarea{width:100%;min-width:0;box-sizing:border-box;font:inherit;padding:12px;background:var(--cos-control-dark);border:1px solid #60746d;border-radius:8px;color:#f0e9d9;resize:vertical}
 .page .step{margin:28px 0 8px;padding-top:20px;border-top:1px solid #3a5055;font-size:18px}.suggestion{margin-top:20px;padding:4px 18px 14px;border:1px solid #60746d;border-radius:12px}.suggestion h4{margin:14px 0 0;font-size:15px}
+
+.review { margin-top: 24px; padding: 16px; border: 1px solid #8fbba7; border-left-width: 5px; background: #142c29; }
+.review h3 { margin: 0; }
+.review label { margin-block: 16px; grid-template-columns: minmax(0,1fr); }
+.review button[aria-disabled=true] { background: transparent; color: #c8d6cf; border-style: dashed; cursor: default; }

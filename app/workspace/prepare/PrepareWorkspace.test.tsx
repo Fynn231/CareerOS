@@ -53,3 +53,21 @@ it('offers Mark ready only until it is recorded for the saved résumé, and says
  expect(screen.getByRole('status')).toHaveTextContent('not the one saved now');
  expect(screen.getByRole('button',{name:'Mark ready with this résumé'})).toBeInTheDocument();
 });
+
+it('keeps outstanding attestations blocked and resets review across job changes', async () => {
+ const user=userEvent.setup();
+ const other={...app,id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',company:'Delta'};
+ render(<PrepareWorkspace applications={[app,other]} documents={[doc]} selections={[app,other].map(a=>({application_id:a.id,resume_document_id:doc.id}))} initialApplication={app.id} available error={null}/>);
+ const ready=()=>screen.getByRole('button',{name:'Mark ready to submit'});
+ await user.selectOptions(screen.getByLabelText('Required questions'),'reviewed');
+ await user.selectOptions(screen.getByLabelText('Legal attestations'),'waiting');
+ expect(ready()).toHaveAttribute('aria-disabled','true');
+ await user.click(ready());
+ const {markPrepared}=await import('./prepared-action');
+ expect(markPrepared).not.toHaveBeenCalled();
+ await user.selectOptions(screen.getByLabelText('Legal attestations'),'personally-completed');
+ expect(ready()).toHaveAttribute('aria-disabled','false');
+ await user.selectOptions(screen.getByLabelText('Saved job'),other.id);
+ expect(ready()).toHaveAttribute('aria-disabled','true');
+ expect(screen.getByLabelText('Legal attestations')).toHaveValue('');
+});
