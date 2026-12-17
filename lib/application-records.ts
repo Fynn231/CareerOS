@@ -33,6 +33,7 @@ export type ApplicationRecord = {
   stage: string;
   discoverySource: string | null;
   discoveryJobId: string | null;
+  policyReason?: string;
   selectedResumeId?: string | null;
 };
 
@@ -54,7 +55,7 @@ export type RecordEvent = {
 };
 
 export type RecordStatus =
-  | 'confirmed' | 'blocked' | 'pending_confirmation' | 'authorized' | 'ready' | 'review_resume' | 'not_started' | 'closed';
+  | 'confirmed' | 'blocked' | 'pending_confirmation' | 'authorized' | 'ready' | 'policy_hold' | 'review_resume' | 'not_started' | 'closed';
 
 const LEGAL_SUFFIX = /\b(inc|incorporated|llc|ltd|limited|corp|corporation|co|company|plc|gmbh)\b/g;
 // Letters and digits of any script. A name that normalizes to nothing keeps its own text, so two
@@ -122,6 +123,7 @@ export function deriveStatus(app: ApplicationRecord, allEvents: RecordEvent[]): 
   if (openBlocker(events)) return 'blocked';
   if (SUBMITTED_STAGES.includes(app.stage)) return 'pending_confirmation';
   if (app.stage === 'rejected' || app.stage === 'withdrawn') return 'closed';
+  if (app.policyReason) return 'policy_hold';
   const authorizedAt = events.filter(e => e.kind === 'authorized').at(-1);
   const preparedAt = events.filter(e => e.kind === 'prepared').at(-1);
   if (preparedAt && (!app.selectedResumeId || preparedAt.resumeDocumentId !== app.selectedResumeId)) return 'review_resume';
@@ -140,7 +142,7 @@ export function countApplications(apps: ApplicationRecord[], events: RecordEvent
     if (app.track === 'side_income') { if (status === 'confirmed') c.sideIncomeConfirmed += 1; continue; }
     if (status === 'confirmed') c.confirmed += 1;
     else if (status === 'review_resume') c.reviewResume += 1;
-    else if (status === 'blocked') c.blocked += 1;
+    else if (status === 'blocked' || status === 'policy_hold') c.blocked += 1;
     else if (status === 'pending_confirmation') c.pendingConfirmation += 1;
     else if (status === 'ready' || status === 'authorized') c.ready += 1;
   }
@@ -201,6 +203,10 @@ export function rankToday(input: { apps: ApplicationRecord[]; events: RecordEven
       const kind = e.kind === 'assessment_invite' ? 'assessment' : e.kind === 'interview_invite' ? 'interview' : e.kind === 'recruiter_reply' ? 'recruiter_reply' : null;
       // Reopen is only offered when the item would actually come back to the list.
       if (kind && e.id && status !== 'blocked' && isLiveEvent(app, e, events) && input.now.getTime() - at < DONE_WINDOW_MS) done.push({ ...base, kind, deadlineLabel: null, eventId: e.id, at });
+    }
+    if (status === 'policy_hold' && app.policyReason) {
+      blocked.push({...base,issue:app.policyReason,group:'policy',tried:'',saved:'',nextAction:'Review instructions in Prepare'});
+      // A preparation hold does not cancel recruiter replies or deadlines.
     }
     if (status === 'blocked') {
       const d = openBlocker(events)?.detail ?? {};

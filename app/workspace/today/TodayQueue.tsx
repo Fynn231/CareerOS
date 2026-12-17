@@ -156,6 +156,7 @@ function Attention({ attention }: { attention: TodayAttention }) {
               <h3>{item.employer}</h3>
               <p>{item.title}</p>
               <p className={s.due}>Blocked: {item.issue}. Next: {item.nextAction}.</p>
+              {item.group === 'policy' && <Link href={`/workspace/prepare?application=${item.applicationId}`}>Review instructions</Link>}
             </div>
           </li>
         ))}

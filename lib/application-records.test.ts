@@ -133,3 +133,13 @@ it('requires the latest prepared ID, even with equal labels, historical authoriz
   }
   expect(deriveStatus(app({id:'a',selectedResumeId:'doc2'}),events)).toBe('ready');
 });
+
+it('holds preparation without dropping the job’s live assessment or another job’s Ready card',()=>{
+  const apps = [app({id:'a',policyReason:'Check the schedule (v2)'}),app({id:'b'})];
+  const events = [ev({applicationId:'a',kind:'prepared'}),ev({applicationId:'b',kind:'prepared'}),
+    ev({applicationId:'a',kind:'assessment_invite'})];
+  const result=rankToday({apps,events,leads:[],now:new Date()});
+  expect(result.blocked).toMatchObject([{applicationId:'a',group:'policy',issue:'Check the schedule (v2)'}]);
+  expect(result.queue.map(c=>[c.applicationId,c.kind])).toEqual([['a','assessment'],['b','ready']]);
+  expect(countApplications(apps,events)).toMatchObject({blocked:1,ready:1});
+});

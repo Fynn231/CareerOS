@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
 import { getVerifiedUser } from '@/lib/supabase/server';
+import { withPolicyReasons } from '@/lib/policy-queue';
 import { loadOperationsRecords } from '@/lib/operations-query';
 import { buildTimeline, STATUS_LABEL } from '@/lib/application-timeline';
 import { isStrictUuid } from '@/lib/today-queue';
@@ -16,7 +17,7 @@ export default async function ApplicationTimelinePage({ params }: { params: Prom
   if (!isStrictUuid(id) || !getSupabasePublicConfig()) notFound();
   const { user, client, error } = await getVerifiedUser({ readOnly: true });
   if (error || !user || !client) redirect('/login');
-  const result = await loadOperationsRecords(client, user.id);
+  const result = await withPolicyReasons(client, user.id, await loadOperationsRecords(client, user.id));
   if (!result.available || !result.apps) {
     return <main id="careeros-operations" className={s.root}><p className={s.eyebrow}>CareerOS · Application</p><h1>Application</h1>
       <p role={result.error ? 'alert' : 'status'}>{result.error ?? result.notice}</p><Link className={s.backLink} href="/workspace/operations">Back to Operations</Link></main>;
