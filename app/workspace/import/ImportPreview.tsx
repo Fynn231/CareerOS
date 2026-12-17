@@ -73,6 +73,7 @@ export function ImportPreview({ account, unavailable }: { account?: { apps: Appl
       <ul className={s.counts} aria-label="Counts from this list">
         <li><strong>{preview.summary.confirmedMain}</strong>Confirmed (main)</li>
         <li><strong>{preview.summary.pendingConfirmation}</strong>Pending confirmation</li>
+        <li><strong>{preview.summary.reviewResume}</strong>Review résumé in Prepare</li>
         <li><strong>{preview.summary.ready}</strong>Ready</li>
         <li><strong>{preview.summary.blocked}</strong>Blocked</li>
         <li><strong>{preview.summary.needsReview}</strong>Needs review</li>

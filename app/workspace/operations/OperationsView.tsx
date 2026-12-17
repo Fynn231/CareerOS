@@ -9,7 +9,7 @@ import s from './operations.module.css';
 
 const STATUS_LABEL: Record<RecordStatus, string> = {
   confirmed: 'Confirmed', blocked: 'Blocked', pending_confirmation: 'Pending confirmation',
-  authorized: 'Authorized', ready: 'Ready', not_started: 'Not started', closed: 'Closed',
+  review_resume: 'Review résumé', authorized: 'Authorized', ready: 'Ready', not_started: 'Not started', closed: 'Closed',
 };
 type SortKey = 'employer' | 'status' | 'deadline';
 
@@ -80,7 +80,8 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
           <tbody>{sorted.map(r => <tr key={r.app.id}>
             <td>{sample ? r.app.employer : <Link href={`/workspace/operations/${r.app.id}`}>{r.app.employer}</Link>}</td><td>{r.app.title}</td><td>{r.app.requisitionId ?? 'Not stated'}</td>
             <td>{r.app.track === 'side_income' ? 'Side income' : 'Main'}</td>
-            <td className={r.status === 'blocked' ? s.blocked : undefined}>{STATUS_LABEL[r.status]}</td>
+            <td className={r.status === 'blocked' ? s.blocked : undefined}>{r.status === 'review_resume' && !sample
+              ? <Link href={`/workspace/prepare?application=${r.app.id}`}>Review résumé</Link> : STATUS_LABEL[r.status]}</td>
             <td>{r.evidence}</td><td>{r.resume ?? 'Not recorded'}</td><td>{r.blocker}</td><td>{r.deadline || 'None'}</td>
           </tr>)}</tbody>
         </table>

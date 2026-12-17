@@ -118,7 +118,7 @@ function Attention({ attention }: { attention: TodayAttention }) {
     router.refresh();
   }, [state, router]);
   const done = attention.done ?? [];
-  const cards = attention.queue.filter(card => card.kind !== "ready" && card.kind !== "lead");
+  const cards = attention.queue.filter(card => card.kind !== "lead" && (attention.complete || card.kind !== "ready"));
   if (attention.error) {
     return (
       <section className={s.section} aria-labelledby="today-attention">
@@ -144,6 +144,7 @@ function Attention({ attention }: { attention: TodayAttention }) {
               <h3>{card.employer}</h3>
               <p>{card.title}</p>
               {card.deadlineLabel && <p className={s.due}>{card.deadlineLabel}</p>}
+              {card.kind === "ready" && <Link href={`/workspace/prepare?application=${card.applicationId}`}>Review preparation</Link>}
               <DoneButton card={card} done action={action} pending={pending} />
             </div>
           </li>
