@@ -11,3 +11,7 @@
 .review h3 { margin: 0; }
 .review label { margin-block: 16px; grid-template-columns: minmax(0,1fr); }
 .review button[aria-disabled=true] { background: transparent; color: #c8d6cf; border-style: dashed; cursor: default; }
+.flags { padding-inline-start: 1.5rem; }
+.flags li { padding: .75rem; margin-bottom: .75rem; border-left: 3px solid #f1c87d; background: #302923; }
+.flags strong, .flags li::marker { color: #ffd993; }
+.flags p { margin-bottom: 0; white-space: pre-wrap; }
