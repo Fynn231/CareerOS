@@ -1,14 +1,15 @@
+import type { PolicyDecision } from './operating-policy';
 import { fieldFacts, type FactVersion } from './candidate-facts';
 import { checkReadiness, type RequiredField } from './readiness-gate';
 
 // A manual review of the actual form. No portal is read and no legal answer is collected.
 // A completed attestation is no longer outstanding. A saved fact can never resolve one.
-export function reviewPreparation(fields: string, legal: string, saved: boolean) {
+export function reviewPreparation(fields: string, legal: string, saved: boolean, policy?: PolicyDecision) {
   const required: RequiredField[] = [{ key: 'questions', label: 'Required questions', kind: 'fact' }];
   if (legal !== 'none' && legal !== 'personally-completed') {
     required.push({ key: 'legal', label: 'Legal attestations', kind: 'attestation' });
   }
-  return checkReadiness(required, { questions: fields === 'reviewed' ? fields : undefined }, saved);
+  return checkReadiness(required, { questions: fields === 'reviewed' ? fields : undefined }, saved, policy);
 }
 
 export function singleValue(form: FormData, name: string) {
