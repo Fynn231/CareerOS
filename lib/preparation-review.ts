@@ -1,3 +1,4 @@
+import { fieldFacts, type FactVersion } from './candidate-facts';
 import { checkReadiness, type RequiredField } from './readiness-gate';
 
 // A manual review of the actual form. No portal is read and no legal answer is collected.
@@ -13,4 +14,15 @@ export function reviewPreparation(fields: string, legal: string, saved: boolean)
 export function singleValue(form: FormData, name: string) {
   const entries = form.getAll(name);
   return entries.length === 1 && typeof entries[0] === 'string' ? entries[0] : '';
+}
+
+// Only keys and revisions cross the action boundary. Re-read the owner's values there.
+export function reviewFields(keys: string, active: FactVersion[]) {
+  const requested = [...new Set(keys.toLowerCase().split(/[,\s]+/).filter(Boolean))];
+  const required = requested.map(key => ({ key, label: key, kind: 'fact' as const }));
+  const revisions = new Map(active.map(f => [f.key, f.revision]));
+  return {
+    check: checkReadiness(required, fieldFacts(active), true),
+    versions: requested.map(key => revisions.get(key) ?? 0).join(','),
+  };
 }

@@ -10,7 +10,7 @@ export type Readiness = { ready: boolean; fields: FieldResult[]; needsOwner: Fie
 export function checkReadiness(required: RequiredField[], facts: Record<string, string | undefined>, resumeChosen: boolean): Readiness {
   const fields: FieldResult[] = required.map(f => {
     if (f.kind === 'attestation') return { key: f.key, label: f.label, state: 'needs_owner', reason: 'Legal attestations are always answered by the owner.' };
-    const v = facts[f.key]?.trim();
+    const v = Object.hasOwn(facts, f.key) ? facts[f.key]?.trim() : undefined;
     return v ? { key: f.key, label: f.label, state: 'filled', reason: 'From a known fact.' }
       : { key: f.key, label: f.label, state: 'needs_owner', reason: 'No known fact for this field.' };
   });

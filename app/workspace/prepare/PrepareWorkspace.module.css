@@ -15,3 +15,8 @@
 .flags li { padding: .75rem; margin-bottom: .75rem; border-left: 3px solid #f1c87d; background: #302923; }
 .flags strong, .flags li::marker { color: #ffd993; }
 .flags p { margin-bottom: 0; white-space: pre-wrap; }
+.paper summary { padding-block: 12px; line-height: 1.5; font-weight: bold; color: #b8e4cb; cursor: pointer; }
+.fact { border-top: 1px solid #60746d; padding-block: 1rem; }
+.fact fieldset { min-inline-size: 0; padding: 0; margin: 0; border: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); }
+.fact legend { padding-bottom: 1rem; }
+.fact label { grid-template-columns: minmax(0,1fr); align-content: end; }

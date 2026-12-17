@@ -89,6 +89,13 @@ it('persists a fictional role across actions, protects the selection and only co
     expect((await markPrepared(request)).error).toMatch(/changed/);
     expect((await read()).status).toBe('not_started');
     request.set('documentId', doc);
+    request.set('keys', 'city');
+    request.set('versions', '1');
+    expect((await markPrepared(request)).error).toMatch(/missing/);
+    await db.query("insert into candidate_facts(owner_id,key,revision,category,value,provenance) values($1,'city',1,'field','North Bay','owner_confirmed')",[owner]);
+    request.set('versions', '2');
+    expect((await markPrepared(request)).error).toMatch(/changed/);
+    request.set('versions', '1');
     expect(await markPrepared(request)).toHaveProperty('message');
     expect((await markPrepared(request)).message).toMatch(/already/i);
     expect((await read()).status).toBe('ready');

@@ -4,7 +4,9 @@ import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { assertSameOrigin } from '@/lib/security/same-origin';
 import { getVerifiedUser } from '@/lib/supabase/server';
-import { reviewPreparation, singleValue } from '@/lib/preparation-review';
+import { currentFacts } from '@/lib/candidate-facts';
+import { loadFacts } from '@/lib/candidate-facts-server';
+import { reviewFields, reviewPreparation, singleValue } from '@/lib/preparation-review';
 import { isUuid } from '@/lib/resume-library';
 
 export type PreparedResult = { error?: string; message?: string };
@@ -35,6 +37,19 @@ export async function markPrepared(form: FormData): Promise<PreparedResult> {
     }
     const review = reviewPreparation(singleValue(form, 'fields'), singleValue(form, 'legal'), true);
     if (!review.ready) return { error: 'Review before marking ready — ' + review.needsOwner.map(f => f.label).join(', ') };
+
+    const keys = singleValue(form, 'keys');
+    if (form.getAll('keys').length !== 1 || typeof form.get('keys') !== 'string' || keys.length > 500) {
+      return { error: 'Review the required fields again.' };
+    }
+    if (keys.trim()) {
+      const facts = await loadFacts(client, user.id);
+      if (!facts) return { error: 'Could not verify your facts. Reload before retrying.' };
+      const { check, versions } = reviewFields(keys, currentFacts(facts));
+      if (!check.ready || versions !== singleValue(form, 'versions')) {
+        return { error: 'A required field is missing, unconfirmed or changed. Review My facts.' };
+      }
+    }
 
     const label = [...`${doc.data.friendly_name} — ${doc.data.version_label}`].slice(0, 120).join('');
     // The latest "prepared" event is the record. Marking again is a no-op only when it already names this résumé,
