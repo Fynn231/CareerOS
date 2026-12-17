@@ -26,12 +26,13 @@ export function QuestDeck({ jobs = encounters }: { jobs?: Encounter[] }) {
       e.preventDefault(); move(e.key === 'ArrowRight' ? 1 : -1);
     }
   }}>
-    <header className={s.header}>
-      <div className={s.brand}><svg viewBox="0 0 40 48" aria-hidden="true"><path d="m20 2 17 10v23L20 46 3 35V12Z" fill="none" stroke="#acd9be" /><path d="m20 9 5 12 10 3-10 4-5 12-5-12-10-4 10-3Z" fill="#acd9be" /></svg>Career<span>OS</span></div>
-      <span className={s.session}>Session demo</span>
-      <nav aria-label="CareerOS navigation">{!STATIC_DEMO && <Link href="/prepare" prefetch={false}>Application prep ↗</Link>}<Link href="/tracker" prefetch={false}>Classic tracker ↗</Link>{STATIC_DEMO ? <span className={s.navNote} title="The private workspace needs a Supabase backend and is not part of this static demo.">Private workspace · runs locally</span> : <Link href="/workspace" prefetch={false}>Private workspace ↗</Link>}</nav>
+    <header className={s.intro}>
+      <div><p className={s.eyebrow}>Quest Board / Discover roles</p>
+        <h1>Find your next role.</h1>
+        <p>Compare fictional jobs, shortlist the ones you like and see which skills to work on.</p>
+      </div>
+      <button className={s.partyButton} aria-expanded={roster} onClick={() => {setRoster(!roster); setFeedback('');}}>Build your party ({state.saved.length})</button>
     </header>
-    <div className={s.intro}><div><p className={s.eyebrow}>The encounter desk / Chapter 01</p><h1>Explore your next chapter.</h1><p>Seven fictional possibilities. Find your territory, meet a stretch challenge, build your party.</p></div><button className={s.partyButton} aria-expanded={roster} onClick={() => {setRoster(!roster); setFeedback('');}}>Build your party ({state.saved.length})</button></div>
     <div className={s.layout}>
       <PlayerRail />
       <div className={s.center} ref={deckFocus} tabIndex={-1}>
@@ -56,6 +57,7 @@ export function QuestDeck({ jobs = encounters }: { jobs?: Encounter[] }) {
       </div>
       {job && !roster ? <FitDossier job={job} /> : <aside className={s.dossier}><p className={s.eyebrow}>A deliberate next step</p><h2>Keep your options open.</h2><p>Your party is a reading list of fictional roles. Open an encounter to revisit its mission, profile connections, and concrete preparation ideas.</p><p className={s.legend}>No applications, XP, hiring outcomes, or recruitment probabilities are recorded.</p></aside>}
     </div>
-    <footer className={s.footer}><span>SESSION DEMO · Fictional jobs · Not saved after refresh.</span><span>Authored classes, not automatic hiring assessments. No application is submitted.</span></footer>
+    <footer className={s.footer}>
+      {!STATIC_DEMO && <Link href="/prepare" prefetch={false}>Local application prep</Link>}<span>SESSION DEMO · Fictional jobs · Not saved after refresh.</span><span>Authored classes, not automatic hiring assessments. No application is submitted.</span></footer>
   </main>;
 }

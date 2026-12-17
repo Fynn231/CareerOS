@@ -27,6 +27,7 @@ Base is local origin/main 08091cf55dfc65cef894dc3fd30027f2343b43b4, PR 48. GitHu
 See [review order, local evidence and exact relay procedure](evidence/2026-12-17-phase1/README.md). Phase 1 code staged across eight local branches. The first integrated run d9d4c76 caught one title defect. Fixed it in e94b001 and replayed task 8. Local 810/810, lint and typecheck passed. Both default builds failed with the worker port restriction. Webpack server, production artifact checks and Webpack Pages passed. CI unknown, deploy none, production unverified. No PR, push, approval or merge.
 
 Next verify Phase 1 on the relay host and review the four HELD migrations. Independent Phase 2 shell work can stack on the integrated code. Runtime authorization for real effects remains absent. Browser coverage, owner visual approval and the outstanding human accessibility checks remain open.
+9. astra/command-shell on f89fc3c. Phase 2 design proposal. One header, data badges, active history route, in-memory professional setting and five original inline SVG track guides in place of the staircase. No external fonts or art. Replaced obsolete scene descriptions in accessibility tests with the new guide names and added instance uniqueness. 58 focused passed, typecheck and lint passed. Rendered artwork inspected separately. Browser mode assertions syntax checked only. Owner review and four-width verification pending. Next quick start and Today.
 
 ## Historical checkpoint · 2026-12-16
 
