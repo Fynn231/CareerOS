@@ -205,12 +205,17 @@ async function run() {
     const routes = ['/', '/quest', '/tracker', '/prepare', '/login', '/workspace', '/workspace/discover',
       '/workspace/today', prepare, '/workspace/prepare/tutorial', '/workspace/qualification?application=' + application,
       '/workspace/operations', '/workspace/operations/' + application, '/workspace/import', '/workspace/resume-library',
-      '/workspace/resumes', '/workspace/contacts', '/workspace/help'];
+      '/workspace/resumes', '/workspace/contacts', '/workspace/simulation', '/workspace/help'];
     for (const [width, height] of [[1440,900], [768,1024], [390,844], [320,568]]) {
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const path of routes) {
         await go(path);
+        if (path === '/workspace/simulation') {
+          await page.getByRole('heading',{ name:'Simulation permissions', level:1 }).waitFor();
+          await page.getByText('No permissions recorded.', {exact:true}).waitFor();
+          assert.equal(await page.getByRole('checkbox', {name:/I allow only/}).isChecked(),false);
+        }
         const label = width + '-' + (path.split('?')[0].slice(1).replace(application, 'history').replaceAll('/', '-') || 'home');
         await page.keyboard.press('Tab');
         if (!await page.evaluate(() => document.activeElement?.matches(':focus-visible'))) findings.push(label + ' focus');
