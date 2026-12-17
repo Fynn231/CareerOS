@@ -99,6 +99,12 @@ it('persists a fictional role across actions, protects the selection and only co
     expect(await markPrepared(request)).toHaveProperty('message');
     expect((await markPrepared(request)).message).toMatch(/already/i);
     expect((await read()).status).toBe('ready');
+    expect(await select('')).toHaveProperty('message');
+    const stale = await read();
+    expect(stale.status).toBe('review_resume');
+    expect(rankToday({...stale, leads:[], now:new Date()}).queue.some(c=>c.applicationId===id)).toBe(false);
+    expect(await select(doc)).toHaveProperty('message');
+    expect((await read()).status).toBe('ready');
 
     expect(await createContactAction({}, form({ name: 'Reef Vale', applicationId: id }))).toHaveProperty('message');
     for (const [date, done] of [['2026-12-24','false'], ['2026-12-24','true'], ['2026-12-24','false'], ['','false']]) {

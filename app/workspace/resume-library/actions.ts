@@ -24,6 +24,8 @@ export async function saveResumeSelection(form:FormData):Promise<{error?:string;
   if(check.error||(documentId?check.data?.resume_document_id!==documentId:check.data!==null)) return {error:'Selection readback was not confirmed. Reload before retrying.'};
  }catch{return {error:'Selection change was not confirmed. Reload before retrying.'};}
  revalidatePath('/workspace/prepare');
+ revalidatePath('/workspace/operations');
+ revalidatePath('/workspace/today');
  return {message:'Preparation resume selection saved. Application status unchanged.'};
 }
 

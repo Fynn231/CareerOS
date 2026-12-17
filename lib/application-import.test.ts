@@ -96,8 +96,10 @@ describe('import limits and commit gating', () => {
     expect(p.summary.needsReview).toBe(1);
     expect(p.summary.canCommit).toBe(false);
   });
-  it('counts a saved row with a résumé and no explicit status as ready', () => {
+  it('keeps saved résumé labels for review without treating them as selected documents', () => {
     const p = previewBounded([{ employer: 'Beta', title: 'Tech', resume_version: 'v1' }], [], []);
-    expect(p.summary.ready).toBe(1);
+    expect(p.summary.reviewResume).toBe(1);
+    expect(p.summary.ready).toBe(0);
+    expect(p.rows[0].raw.resume_version).toBe("v1");
   });
 });

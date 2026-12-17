@@ -51,3 +51,11 @@ describe('loadOperationsRecords', () => {
     expect(r.error).toBeTruthy();
   });
 });
+
+it('does not attach a current résumé to a partial event history', async () => {
+  const c = client({data:[app({stage:'saved'})],count:1},
+    {data:[ev({kind:'prepared',resume_document_id:'doc'})],count:2});
+  const result = await loadOperationsRecords(c,'owner');
+  expect(result.complete).toBe(false);
+  expect(result.apps?.[0].selectedResumeId).toBeUndefined();
+});

@@ -25,7 +25,7 @@ type Client = { from: (table: string) => unknown };
 
 export const OPERATIONS_ROW_LIMIT = 5000;
 const APP_COLUMNS = 'id, company, role, stage, posting_url, requisition_id, canonical_url, track, discovery_source, discovery_job_id';
-const EVENT_COLUMNS = 'id, application_id, kind, occurred_at, dedupe_key, deadline_at, deadline_tz, completed_at, resume_version_label, detail';
+const EVENT_COLUMNS = 'id, application_id, kind, occurred_at, dedupe_key, deadline_at, deadline_tz, completed_at, resume_document_id, resume_version_label, detail';
 const STAGES = ['saved', 'applied', 'screening', 'interview', 'offer', 'rejected', 'withdrawn'];
 
 const failure = (): OperationsQueryResult => ({ apps: null, events: [], available: false, complete: false, error: 'Unable to load operations records. Reload to retry.' });
@@ -74,6 +74,7 @@ function toEvent(value: unknown, known: Set<string>): RecordEvent | null | 'skip
   return {
     id: str(r.id) ? r.id : undefined, applicationId: r.application_id, kind: r.kind, occurredAt: r.occurred_at, dedupeKey: r.dedupe_key,
     deadlineAt: r.deadline_at, deadlineTz: r.deadline_tz, completedAt: r.completed_at,
+    resumeDocumentId: str(r.resume_document_id) ? r.resume_document_id : null,
     detail: detailOf(r.detail), resumeVersion: r.resume_version_label,
   };
 }
@@ -104,6 +105,20 @@ export async function loadOperationsRecords(client: Client, ownerId: string): Pr
       if (ev !== 'skip') events.push(ev);
     }
     const complete = appRes.count === apps.length && eventRes.count === eventRes.data.length;
+    // The composite FK guarantees this selection still points to the owner's document.
+    // With partial event history the latest preparation may be missing. Never publish Ready then.
+    if (complete && events.some(e => e.kind === 'prepared')) {
+      const selections = await (client.from('application_resume_selections') as Builder)
+        .select('application_id,resume_document_id', { count: 'exact' }).eq('owner_id', ownerId)
+        .order('application_id', { ascending: true }).limit(OPERATIONS_ROW_LIMIT);
+      if (selections.error || !Array.isArray(selections.data) || selections.count !== selections.data.length) return failure();
+      const byApp = new Map<string, string>();
+      for (const row of selections.data) {
+        if (!row || !str(row.application_id) || !str(row.resume_document_id) || byApp.has(row.application_id)) return failure();
+        byApp.set(row.application_id, row.resume_document_id);
+      }
+      for (const app of apps) app.selectedResumeId = byApp.get(app.id) ?? null;
+    }
     return { apps, events, available: true, complete };
   } catch {
     return failure();
