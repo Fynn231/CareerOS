@@ -12,6 +12,10 @@ let insert: ReturnType<typeof vi.fn>;
 const setup = (over: { stage?: string; selection?: unknown; insertResult?: unknown; latest?: unknown } = {}) => {
   insert = vi.fn(() => ({ select: async () => over.insertResult ?? { data: [{ id: 'e' }], error: null } }));
   const table = (name: string) => {
+    if (name === 'operating_policy' || name === 'candidate_facts') {
+      const result = {select:()=>result, eq:()=>result, order:async()=>({data:[],count:0,error:null})};
+      return result;
+    }
     const rows: Record<string, unknown> = {
       applications: { data: { id, stage: over.stage ?? 'saved' }, error: null },
       application_resume_selections: { data: 'selection' in over ? over.selection : { resume_document_id: doc }, error: null },
@@ -27,7 +31,7 @@ it('records prepared with the résumé read from the account, once per résumé'
   setup();
   expect((await markPrepared(form())).message).toContain('Marked ready');
   expect(insert).toHaveBeenCalledWith({ application_id: id, owner_id: 'owner', kind: 'prepared', source: 'manual',
-    dedupe_key: expect.stringMatching(new RegExp(`^prepared:${id}:${doc}:[0-9a-f-]{36}$`)), resume_document_id: doc, resume_version_label: 'Analyst résumé — v3', detail: {} });
+    dedupe_key: expect.stringMatching(new RegExp(`^prepared:${id}:${doc}:[0-9a-f-]{36}$`)), resume_document_id: doc, resume_version_label: 'Analyst résumé — v3', detail: { policy: [] } });
 });
 it('is a no-op only when the latest ready record already names this résumé', async () => {
   setup({ latest: [{ resume_document_id: doc }] });

@@ -8,6 +8,8 @@ import { saveResumeSelection } from '../resume-library/actions';
 import s from './PrepareWorkspace.module.css';
 import { SubmissionConfirmation } from './SubmissionConfirmation';
 import { currentFacts, type FactVersion } from '@/lib/candidate-facts';
+import { Instructions } from './Instructions';
+import { evaluatePolicy, type Rule } from '@/lib/operating-policy';
 import { FactEditor } from './FactEditor';
 import { LetterReview } from './LetterReview';
 import { MarkPrepared } from './MarkPrepared';
@@ -29,10 +31,11 @@ function Suggestion({job,documents,onUse}:{job:PrepareApplication;documents:Resu
   {d.outcome==='selected'&&d.chosen&&<button type="button" onClick={()=>onUse(d.chosen!.id)}>Use {d.chosen.label} — {d.chosen.version}</button>}
   <p>This is a suggestion from your own tags. Nothing is saved until you press Save selection.</p></div>;
 }
-function JobPreparation({job,documents,current,preparedDoc,employers,facts}:{facts:FactVersion[];employers:string[];job:PrepareApplication;documents:ResumeDocument[];current:string;preparedDoc?:string|null}) {
+function JobPreparation({job,documents,current,preparedDoc,employers,facts,rules,at,complete}:{rules:Rule[];at:string;complete:boolean;facts:FactVersion[];employers:string[];job:PrepareApplication;documents:ResumeDocument[];current:string;preparedDoc?:string|null}) {
  const router=useRouter();const [draft,setDraft]=useState(current),[synced,setSynced]=useState(current),[pending,setPending]=useState(false),[state,setState]=useState<{error?:string;message?:string}>({});
  if(synced!==current){setSynced(current);setDraft(current);}
  useEffect(()=>{if(state.message&&!state.error)router.refresh();},[state,router]);
+ const policy=evaluatePolicy(complete?{rules,facts}:null,job.id,current,new Date(at));
  const posting=safePostingUrl(job.posting_url);const selected=documents.find(row=>row.id===current);
  async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();if(pending)return;setPending(true);setState({});const form=new FormData();form.set('applicationId',job.id);form.set('documentId',draft);try{setState(await saveResumeSelection(form));}catch{setState({error:'Selection was not confirmed. Reload before retrying.'});}finally{setPending(false);}}
  return <><section className={s.paper}><p className={s.eyebrow}>02 / Prepare with confidence</p><h2>{job.company}</h2><p>{job.role} · Current status: {job.stage}</p>
@@ -50,18 +53,20 @@ function JobPreparation({job,documents,current,preparedDoc,employers,facts}:{fac
   <p>Saving replaces or explicitly clears only this job’s current preparation selection. It is not proof of the file actually submitted. Opening this page or a posting does not mark Applied or attach anything to an employer.</p>
   <p><Link href={`/workspace/resume-library?application=${job.id}`}>Upload a resume</Link><Link href="/workspace">Explicitly update application status in workspace</Link></p>
   <LetterReview facts={facts} employer={job.company} employers={employers}/>
-  {job.stage==='saved'&&preparedDoc!==undefined&&<p role="status">{preparedDoc===current?'Marked ready with this résumé.':`Marked ready with ${documents.find(row=>row.id===preparedDoc)?`${documents.find(row=>row.id===preparedDoc)!.friendly_name} — ${documents.find(row=>row.id===preparedDoc)!.version_label}`:'a different or unknown résumé'}, not the one saved now.`}</p>}
-  {job.stage==='saved'&&(!selected||preparedDoc!==current)&&<MarkPrepared facts={facts} key={current+':'+draft+':'+facts.map(f=>f.key+':'+f.revision).join(',')} documentId={selected&&current===draft?current:''} applicationId={job.id} again={preparedDoc!==undefined}/>}
+  {complete&&<Instructions app={job.id} documentId={current} rules={rules} at={at}/>}
+  {job.stage==='saved'&&!policy.allowed&&<p role="alert">{policy.reason}</p>}
+  {policy.allowed&&job.stage==='saved'&&preparedDoc!==undefined&&<p role="status">{preparedDoc===current?'Marked ready with this résumé.':`Marked ready with ${documents.find(row=>row.id===preparedDoc)?`${documents.find(row=>row.id===preparedDoc)!.friendly_name} — ${documents.find(row=>row.id===preparedDoc)!.version_label}`:'a different or unknown résumé'}, not the one saved now.`}</p>}
+  {policy.allowed&&job.stage==='saved'&&(!selected||preparedDoc!==current)&&<MarkPrepared facts={facts} key={current+':'+draft+':'+facts.map(f=>f.key+':'+f.revision).join(',')} documentId={selected&&current===draft?current:''} applicationId={job.id} again={preparedDoc!==undefined}/>}
   {pending&&<p role="status">Saving selection…</p>}{state.error&&<p role="alert">{state.error}</p>}{state.message&&<p role="status">{state.message}</p>}
  </section><SubmissionConfirmation applicationId={job.id} stage={job.stage}/></>;
 }
-export function PrepareWorkspace({history=[],applications,documents,selections,initialApplication='',prepared={},available,error}:{history?:FactVersion[]|null;prepared?:Record<string,string|null>;applications:PrepareApplication[];documents:ResumeDocument[]|null;selections:ResumeSelection[];initialApplication?:string;available:boolean;error:string|null}) {
+export function PrepareWorkspace({rules=[],at='1970-01-01T00:00:00Z',history=[],applications,documents,selections,initialApplication='',prepared={},available,error}:{rules?:Rule[];at?:string;history?:FactVersion[]|null;prepared?:Record<string,string|null>;applications:PrepareApplication[];documents:ResumeDocument[]|null;selections:ResumeSelection[];initialApplication?:string;available:boolean;error:string|null}) {
  const [application,setApplication]=useState(initialApplication);const job=applications.find(row=>row.id===application);const usable=available&&documents!==null&&!error;
  return <main className={s.page}><div className={s.content}><header><p className={s.eyebrow}>Private account / application preparation</p><h1>Your next opportunity,<br/>ready to pursue.</h1><p>Choose a saved job, review its qualification and relevance, and select a private uploaded resume version. No rewrites, autofill, or submission automation.</p></header>
  {!usable?<p role="alert">{error??'Preparation is unavailable. Reload to retry.'}</p>:<>
   {applications.length?<section className={s.paper}><p className={s.eyebrow}>01 / Choose your opportunity</p><label>Saved job<select value={application} onChange={e=>setApplication(e.target.value)}><option value="">Choose an existing job</option>{applications.map(row=><option key={row.id} value={row.id}>{row.company} — {row.role}</option>)}</select></label></section>:<section className={s.paper}><h2>No jobs saved yet</h2><Link href="/workspace/discover">Discover jobs to prepare</Link></section>}
-  {history ? <FactEditor history={history}/> : <p role="alert">Saved facts are unavailable. Fact checks require a complete fact history.</p>}
-  {job&&<JobPreparation facts={currentFacts(history??[])} employers={applications.map(a=>a.company)} key={job.id} job={job} documents={documents} current={selections.find(row=>row.application_id===job.id)?.resume_document_id??''} preparedDoc={prepared[job.id]}/>}
+  {history ? <FactEditor history={history}/> : <p role="alert">Saved facts or instructions are unavailable. Reload before checking readiness.</p>}
+  {job&&<JobPreparation at={at} rules={rules} complete={history!==null} facts={currentFacts(history??[])} employers={applications.map(a=>a.company)} key={job.id} job={job} documents={documents} current={selections.find(row=>row.application_id===job.id)?.resume_document_id??''} preparedDoc={prepared[job.id]}/>}
  </>}
  <div className={s.links}><Link href="/workspace/resume-library">Resume Library</Link><Link href="/workspace/today">Today</Link><Link href="/prepare">Advanced local import</Link></div></div></main>;
 }

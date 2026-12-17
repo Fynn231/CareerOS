@@ -5,7 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { assertSameOrigin } from '@/lib/security/same-origin';
 import { getVerifiedUser } from '@/lib/supabase/server';
 import { currentFacts } from '@/lib/candidate-facts';
-import { loadFacts } from '@/lib/candidate-facts-server';
+import { loadPolicies } from '@/lib/operating-policy-server';
+import { evaluatePolicy } from '@/lib/operating-policy';
 import { reviewFields, reviewPreparation, singleValue } from '@/lib/preparation-review';
 import { isUuid } from '@/lib/resume-library';
 
@@ -35,7 +36,10 @@ export async function markPrepared(form: FormData): Promise<PreparedResult> {
     if (singleValue(form, 'documentId') !== doc.data.id) {
       return { error: 'Your saved résumé has changed. Reload and check the current version.' };
     }
-    const review = reviewPreparation(singleValue(form, 'fields'), singleValue(form, 'legal'), true);
+    const snapshot = await loadPolicies(client, user.id);
+    const policy = evaluatePolicy(snapshot, id, doc.data.id, new Date());
+    const review = reviewPreparation(singleValue(form, 'fields'), singleValue(form, 'legal'), true, policy);
+    if (!policy.allowed || !snapshot) return {error: policy.reason};
     if (!review.ready) return { error: 'Review before marking ready — ' + review.needsOwner.map(f => f.label).join(', ') };
 
     const keys = singleValue(form, 'keys');
@@ -43,8 +47,7 @@ export async function markPrepared(form: FormData): Promise<PreparedResult> {
       return { error: 'Review the required fields again.' };
     }
     if (keys.trim()) {
-      const facts = await loadFacts(client, user.id);
-      if (!facts) return { error: 'Could not verify your facts. Reload before retrying.' };
+      const facts = snapshot.facts;
       const { check, versions } = reviewFields(keys, currentFacts(facts));
       if (!check.ready || versions !== singleValue(form, 'versions')) {
         return { error: 'A required field is missing, unconfirmed or changed. Review My facts.' };
@@ -60,7 +63,7 @@ export async function markPrepared(form: FormData): Promise<PreparedResult> {
     if (latest.data[0]?.resume_document_id === doc.data.id) return { message: 'Already marked ready with this résumé. Nothing changed.' };
     const inserted = await client.from('application_events').insert({
       application_id: id, owner_id: user.id, kind: 'prepared', source: 'manual',
-      dedupe_key: `prepared:${id}:${doc.data.id}:${randomUUID()}`, resume_document_id: doc.data.id, resume_version_label: label, detail: {},
+      dedupe_key: `prepared:${id}:${doc.data.id}:${randomUUID()}`, resume_document_id: doc.data.id, resume_version_label: label, detail: { policy: policy.checked },
     }).select('id');
     if (inserted.error || inserted.data?.length !== 1) return { error: 'Not marked ready. Reload and try again.' };
   } catch { return { error: 'The result could not be confirmed. Reload before retrying.' }; }
