@@ -2,7 +2,20 @@
 
 - None blocking local development. Hosted schema changes, deployment, provider selection, live integrations and visual approval remain with the owner. No runtime authorization requested or assumed.
 
-## Current checkpoint · 2026-12-16
+## 2026-12-17 · Phase 1 relay
+
+Base is local origin/main 08091cf55dfc65cef894dc3fd30027f2343b43b4, PR 48. GitHub DNS prevented a fresh fetch. See astra-continuation for reviewer acceptance through PR 47 (last code fab3b41). PRs 44–48 include sandbox, accessibility, focus, evidence and continuation fixes. Automated Phase 0 local acceptance is independently recorded. Real VoiceOver, high contrast, zoom and keyboard passes remain open.
+
+| State | New branches |
+| --- | --- |
+| Local | Offline checks only. Docker unavailable, HTTP and worker binds EPERM, Chromium launch denied. Initial free disk 7 GB, below 10 GB stack recommendation. |
+| CI | Unknown. No push, PR or merge. |
+| Deploy | None. |
+| Production | Unverified. No hosted access or runtime grants. |
+
+1. astra/prepare-readiness on main. Server compares the reviewed document with the owned selection. The owner reviews required questions and resolves any legal items personally. No portal inspection, answers stored or authorization granted. Prepare and SQL journey 35/35. Playwright assertions added for blocked, enabled and persisted states, unrun. Next add local claim review, then owner facts.
+
+## Historical checkpoint · 2026-12-16
 
 **Phase 0.3 and 0.4 remain open for signed-in acceptance.** Resume from `astra/phase-0-checkpoint` (documentation over implementation `d4f8680`). No push, PR, merge or independent review. Working copies and a portable branch bundle were prepared locally. [Acceptance evidence and coverage](evidence/2026-12-16-phase-0/README.md) · [Sandbox commands](sandbox.md).
 

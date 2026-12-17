@@ -80,6 +80,15 @@ it('persists a fictional role across actions, protects the selection and only co
     const choice = await select(doc); expect(choice, choice.error).toHaveProperty('message');
     const prep = await loadPreparation(client, owner);
     expect(prep.selections).toContainEqual({ application_id: id, resume_document_id: doc });
+    request.set('fields', 'reviewed');
+    request.set('legal', 'waiting');
+    request.set('documentId', doc);
+    expect((await markPrepared(request)).error).toMatch(/attestations/);
+    request.set('legal', 'none');
+    request.set('documentId', other.rows.resume_documents[0].id);
+    expect((await markPrepared(request)).error).toMatch(/changed/);
+    expect((await read()).status).toBe('not_started');
+    request.set('documentId', doc);
     expect(await markPrepared(request)).toHaveProperty('message');
     expect((await markPrepared(request)).message).toMatch(/already/i);
     expect((await read()).status).toBe('ready');
