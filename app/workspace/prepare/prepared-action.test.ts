@@ -7,7 +7,7 @@ vi.mock('@/lib/security/same-origin', () => ({ assertSameOrigin: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 const id = '11111111-1111-4111-8111-111111111111';
 const doc = '22222222-2222-4222-8222-222222222222';
-const form = (value = id) => { const f = new FormData(); f.set('applicationId', value); f.set('documentId', doc); f.set('fields', 'reviewed'); f.set('legal', 'none'); return f; };
+const form = (value = id) => { const f = new FormData(); f.set('applicationId', value); f.set('documentId', doc); f.set('fields', 'reviewed'); f.set('legal', 'none'); f.set('keys', ''); return f; };
 let insert: ReturnType<typeof vi.fn>;
 const setup = (over: { stage?: string; selection?: unknown; insertResult?: unknown; latest?: unknown } = {}) => {
   insert = vi.fn(() => ({ select: async () => over.insertResult ?? { data: [{ id: 'e' }], error: null } }));
