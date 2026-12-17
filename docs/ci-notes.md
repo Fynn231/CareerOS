@@ -18,3 +18,7 @@
   but the browser console shows `WebSocket ... /_next/hmr failed`.
 - **Restricted local build host (2026-12-16).** Both default Next builds on baseline and Phase 0 failed while the Turbopack CSS worker attempted to bind a local port (EPERM). The same host denied a standalone loopback listen. `npm run build:webpack`, then `npm run verify:build`, then `npm run build:pages -- --webpack` provide separate diagnostic evidence. They do not replace either default gate. Restore the regular route tree before typechecking and never run server and static builds concurrently in one worktree.
 - **Evicted working files (2026-12-16).** File-synced storage evicted tracked files under low free space, causing read timeouts and TS6053. Replaying the same tests in a clean local worktree succeeded with the original timeouts. Keep dependencies and build caches out of synced storage when possible. Preserve refs in a verified Git bundle before moving worktrees.
+
+### Phase 1 relay · 17 December 2026
+
+The restricted worker still denies Turbopack CSS port binding on both default builds. The Webpack alternatives and built artifact verification are diagnostic evidence only. See docs/evidence/2026-12-17-phase1/README.md. Keep the normal gates and verify them on a capable host before pushing.
