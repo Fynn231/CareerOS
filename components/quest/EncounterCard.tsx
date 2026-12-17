@@ -32,7 +32,7 @@ export function EncounterCard({ job, saved, onToggle, onMove }: {
     }}>
     <div key={job.id} className={s.cardInner}>
       <div className={s.cardTop}><span>{job.category === 'Heroes' ? '◇ Hero encounter' : job.category === 'Side quests' ? '⌖ Side quest' : '✦ Final boss'}</span><span>Fictional role</span></div>
-      <div className={s.art}><EncounterArt category={job.category} /></div>
+      <div className={s.art}><EncounterArt category={job.category} track={job.track} /></div>
       <div className={s.cardCopy}>
         <p className={s.eyebrow}>{job.track}</p>
         <h2 data-testid="quest-role">{job.title}</h2>
