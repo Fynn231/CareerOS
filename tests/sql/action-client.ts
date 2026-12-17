@@ -79,6 +79,14 @@ class Query {
 
 export function actionClient(db: PGlite) {
   return {
+    async rpc(fn: string, args: {app_rows: Row[]; event_rows: Row[]}) {
+      if (fn !== 'import_application_records') throw Error('Unexpected RPC');
+      try {
+        const r = await db.query<{result: unknown}>('select public.import_application_records($1::jsonb, $2::jsonb) as result',
+          [JSON.stringify(args.app_rows), JSON.stringify(args.event_rows)]);
+        return { data: r.rows[0].result, error: null };
+      } catch (error) { return { data: null, error }; }
+    },
     from: (table: string) => new Query(db, name(table)),
     storage: { from: (bucket: string) => ({
       async upload(path: string, bytes: Uint8Array) {
