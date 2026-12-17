@@ -14,6 +14,7 @@ Base is local origin/main 08091cf55dfc65cef894dc3fd30027f2343b43b4, PR 48. GitHu
 | Production | Unverified. No hosted access or runtime grants. |
 
 1. astra/prepare-readiness on main. Server compares the reviewed document with the owned selection. The owner reviews required questions and resolves any legal items personally. No portal inspection, answers stored or authorization granted. Prepare and SQL journey 35/35. Playwright assertions added for blocked, enabled and persisted states, unrun. Next add local claim review, then owner facts.
+2. astra/prepare-claims on 9e03f4c. Local review only, with a per-job draft and exact sentence checks to avoid a short confirmed phrase masking invented figures. Prepare and checker 39/39. Browser assertions added, unrun. Next connect confirmed facts.
 
 ## Historical checkpoint · 2026-12-16
 

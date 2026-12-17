@@ -71,3 +71,23 @@ it('keeps outstanding attestations blocked and resets review across job changes'
  expect(ready()).toHaveAttribute('aria-disabled','true');
  expect(screen.getByLabelText('Legal attestations')).toHaveValue('');
 });
+
+it('flags specific pasted sentences without rewriting or saving and clears drafts when switching jobs', async () => {
+ const user=userEvent.setup();
+ const other={...app,id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',company:'Delta'};
+ render(<PrepareWorkspace applications={[app,other]} documents={[doc]} selections={[]} initialApplication={app.id} available error={null}/>);
+ const draft='I love Delta. I have 10 years of experience.';
+ const letter=()=>screen.getByLabelText('Cover letter draft');
+ await user.click(letter());
+ await user.paste(draft);
+ await user.click(screen.getByRole('button',{name:'Check claims'}));
+ expect(screen.getByText('Names Delta, not Synthetic Co.')).toBeInTheDocument();
+ expect(screen.getByText('I have 10 years of experience.')).toBeInTheDocument();
+ expect(letter()).toHaveValue(draft);
+ await user.type(letter(),'!');
+ expect(screen.queryByText('I love Delta.')).toBeNull();
+ expect(m.save).not.toHaveBeenCalled();
+ expect(m.describe).not.toHaveBeenCalled();
+ await user.selectOptions(screen.getByLabelText('Saved job'),other.id);
+ expect(letter()).toHaveValue('');
+});

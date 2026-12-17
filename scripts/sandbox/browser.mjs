@@ -104,6 +104,15 @@ async function run() {
     await page.getByText(/Current preparation selection: Orbit review/).waitFor();
     await go(prepare);
     assert.equal(await page.getByRole('link', { name: 'Download selected original' }).getAttribute('href'), filePath);
+    const letter = page.getByLabel('Cover letter draft');
+    const draft = 'Dear [team],\nI have 17 years of experience.';
+    await letter.fill(draft);
+    await page.getByRole('button', { name: 'Check claims' }).click();
+    await page.getByText('Contains an unfilled placeholder.', { exact: true }).waitFor();
+    await page.getByText('17 years is not in your known facts.', { exact: true }).waitFor();
+    assert.equal(await letter.inputValue(), draft);
+    await capture('03-letter-review');
+    await letter.fill('');
     const ready = page.getByRole('button', { name: 'Mark ready to submit' });
     assert(await ready.isDisabled());
     await page.getByLabel('Required questions', { exact: true }).selectOption('reviewed');
