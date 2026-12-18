@@ -60,5 +60,42 @@ it('supports the complete owner-reviewed path, preferred Stretch and fresh-mount
 },60000);
 it('renders even supplied source markup as inert text, and permits no form transmission fields',()=>{
  const {container}=render(<QualificationReview application={application} source={{...source,text:'<img src="https://evil.test"> <script>bad()</script>'}}/>);
- expect(container.querySelector('img,script,iframe')).toBeNull();expect(screen.getByText('<img src="https://evil.test"> <script>bad()</script>')).toBeInTheDocument();expect(container.querySelector('form [name]')).toBeNull();expect(container.querySelector('form')).not.toHaveAttribute('action');
+ expect(container.querySelector('img,script,iframe')).toBeNull();expect(screen.getAllByText('<img src="https://evil.test"> <script>bad()</script>').map(node=>node.tagName)).toEqual(['P','BLOCKQUOTE']);expect(container.querySelector('form [name]')).toBeNull();expect(container.querySelector('form')).not.toHaveAttribute('action');
+});
+
+it('cites saved text without granting approval or treating it as fresh employer evidence',async()=>{
+ const user=userEvent.setup();
+ render(<QualificationReview application={{...application,posting_url:null,description:'Required: SQL. Explain reports to shift leads.'}}
+   source={{status:'unsupported',reason:'Manual'}}/>);
+ expect(screen.getByText('Posting age unknown')).toBeVisible();
+ await user.type(screen.getByLabelText('Filter passages'),'SQL');
+ expect(screen.queryByText('Use passage 2')).toBeNull();
+ await user.click(screen.getByText('Use passage 1'));
+ const skills=within(screen.getByRole('group',{name:'Skills'}));
+ expect(skills.getByLabelText('Exact job quote')).toHaveValue('Required: SQL.');
+ expect(skills.getByRole('checkbox')).not.toBeChecked();
+ expect(screen.getByText('Use passage 1')).toBeDisabled();
+ await user.type(skills.getByLabelText('Your supporting claim'),'I use SQL.');
+ await user.selectOptions(skills.getByLabelText('Your comparison'),'met');
+ await user.click(skills.getByRole('checkbox'));
+ await user.click(screen.getByText('Evaluate review'));
+ expect(screen.getByText('Overall: Unknown')).toBeVisible();
+ expect(screen.getByText('Saved description · unverified · Passage 1')).toBeVisible();
+ expect(screen.getByText('Skills: Unknown')).toBeVisible();
+});
+
+it('links a matching source passage to the reviewed skill and clears approval when edited',async()=>{
+ const user=userEvent.setup();
+ render(<QualificationReview application={application} source={source}/>);
+ await user.click(screen.getByText('Use passage 2'));
+ const skill=within(screen.getByRole('group',{name:'Skills'}));
+ await user.type(skill.getByLabelText('Your supporting claim'),'I write TypeScript.');
+ await user.selectOptions(skill.getByLabelText('Your comparison'),'met');
+ await user.click(skill.getByRole('checkbox'));
+ await user.click(screen.getByText('Evaluate review'));
+ expect(screen.getByText('Skills: Met')).toBeVisible();
+ expect(screen.getByText('Employer text · Passage 2')).toBeVisible();
+ await user.clear(skill.getByLabelText('Exact job quote'));
+ expect(skill.getByRole('checkbox')).not.toBeChecked();
+ expect(screen.queryByText('Skills: Met')).toBeNull();
 });
