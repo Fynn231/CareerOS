@@ -1,7 +1,15 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { it,expect } from 'vitest';
+import { afterEach,it,expect,vi } from 'vitest';
+import { submitFictional,captureFictional } from '@/app/workspace/simulation/portal-actions';
+import { sandboxOrigin,appOrigin } from '@/lib/supabase/sandbox.mjs';
+
+const boundary=vi.hoisted(()=>({identity:vi.fn(),origin:vi.fn()}));
+vi.mock('@/lib/supabase/server',()=>({getVerifiedUser:boundary.identity}));
+vi.mock('@/lib/security/same-origin',()=>({assertSameOrigin:boundary.origin}));
+vi.mock('next/cache',()=>({revalidatePath:vi.fn()}));
+afterEach(()=>vi.unstubAllEnvs());
 import { asOwner,seedOwner,migratedDatabase } from './sandbox';
 import { actionClient } from './action-client';
 import { loadOperationsRecords } from '@/lib/operations-query';
@@ -61,8 +69,40 @@ it('runs a disposable fictional portal from prepared job through independent rec
     await policy(2,'disabled');
     expect(await status()).toBe('ready');
     expect((await db.query('select * from sandbox_receipts')).rows).toHaveLength(0);
-    const pending=await submit(grant);
-    expect(pending.decision).toBe('pending');
+    // Exercise both real actions through the same in-process SQL functions.
+    const rpc=vi.fn(async (fn:string,p:Record<string,unknown>)=>{
+      if (fn==='sandbox_submit') {
+        const r=await db.query<{d:unknown}>('select public.sandbox_submit($1,$2,$3,$4,$5) d',
+          [p.p_job,p.p_grant,p.p_document,p.p_digest,p.p_city_revision]);
+        return {data:r.rows[0].d,error:null};
+      }
+      if (fn==='sandbox_capture') {
+        const r=await db.query<{id:string}>('select public.sandbox_capture($1) id',[p.p_receipt]);
+        return {data:r.rows[0].id,error:null};
+      }
+      throw Error('Unexpected operation');
+    });
+    boundary.identity.mockResolvedValue({client:{...client,rpc},user:{id:owner,is_anonymous:false}});
+    const form=new FormData();
+    form.set('item',[job,doc.id,doc.sha256,1].join('/'));
+    form.set('review','checked');
+    form.set('grant',grant);
+    vi.stubEnv('NEXT_PUBLIC_CAREEROS_SANDBOX','1');
+    vi.stubEnv('APP_ORIGIN',appOrigin);
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','fixture');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL','https://other.test');
+    expect((await submitFictional({},form)).error).toBeTruthy();
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL',sandboxOrigin);
+    boundary.origin.mockRejectedValueOnce(Error());
+    expect((await submitFictional({},form)).error).toBeTruthy();
+    boundary.identity.mockResolvedValueOnce({client,user:{id:owner,is_anonymous:true}});
+    expect((await submitFictional({},form)).error).toBeTruthy();
+    expect(rpc).not.toHaveBeenCalled();
+    const action=await submitFictional({},form);
+    expect(action.outcomes?.[0].outcome).toBe('receipt_ready');
+    const pending=(await db.query<{receipt:string}>(
+      "select id receipt from sandbox_receipts where application_id=$1",[job])).rows[0];
+    expect(action.outcomes?.[0]).toMatchObject({receipt:pending.receipt});
     expect(await status()).toBe('pending_confirmation');
     expect((await loadProgress(client,owner))?.total).toBe(0);
     expect((await submit(grant)).decision).toBe('limit_reached');
@@ -73,6 +113,9 @@ it('runs a disposable fictional portal from prepared job through independent rec
     expect((await db.query('select * from sandbox_receipts')).rows).toEqual([]);
     await identity(owner);
     await expect(db.query('delete from sandbox_receipts')).rejects.toMatchObject({code:'42501'});
+    const formCapture=new FormData();
+    formCapture.set('receipt',pending.receipt);
+    expect((await captureFictional({},formCapture)).message).toContain('captured');
     expect((await capture(pending.receipt)).rows).toEqual([{id:pending.receipt}]);
     await capture(pending.receipt);
     expect(await status()).toBe('confirmed');
