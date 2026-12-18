@@ -1,5 +1,6 @@
 "use client";
 
+import { nextAction } from './next-action';
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -199,6 +200,7 @@ export function TodayQueue({ applications, available, complete, error, notice, t
 
   const queue = selectTodayQueue(applications ?? [], today);
   const usable = available && applications !== null && !error;
+  const first = usable && complete ? nextAction(applications,today,attention) : null;
   const groups = [
     ["Today", queue.today],
     ["Past planned dates", queue.overdue],
@@ -209,8 +211,13 @@ export function TodayQueue({ applications, available, complete, error, notice, t
     <main className={s.page}>
       <div className={s.content}>
         <header className={s.intro}>
+          <p className={s.kicker}>Command Center</p>
           <h1>Today</h1>
           <p className={s.meta}><time dateTime={today}>{longDate(today)}</time> · America/New_York</p>
+          {first && <section className={s.priority} aria-label="Next action">
+            <div><h2>Up next</h2><p>{first.line}</p></div>
+            <Link href={first.href} prefetch={false}>{first.label}<span aria-hidden="true"> ↗</span></Link>
+          </section>}
           {usable && complete && (
             <p className={s.summary}>
               {queue.today.length} planned today · {queue.overdue.length} past planned date · {queue.other.length} other saved
@@ -245,7 +252,7 @@ export function TodayQueue({ applications, available, complete, error, notice, t
             )}
             {groups.map(([heading, rows], index) => (
               <section className={s.section} key={heading} aria-labelledby={`today-group-${index}`}>
-                <h2 id={`today-group-${index}`}>{heading}</h2>
+                <h2 id={`today-group-${index}`} tabIndex={-1}>{heading}</h2>
                 {rows.length ? rows.map(row => (
                   <Job key={row.id} row={row} today={today} action={action} pending={pending} />
                 )) : (
