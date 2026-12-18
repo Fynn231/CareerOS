@@ -4,6 +4,7 @@
 // Static export cannot include the backend routes (proxy, server actions, auth callback),
 // so they are moved out of the route tree for the duration of the build and always
 // restored afterwards. App Router ignores folders that start with "_".
+import { verifyPages } from './verify-pages.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync, renameSync, writeFileSync } from 'node:fs';
 
@@ -48,6 +49,7 @@ try {
 if (status === 0) {
   // Not strictly needed with the Actions-based Pages deploy, but keeps `_next/` served
   // if the folder is ever published from a branch (Jekyll skips underscore folders).
+  verifyPages('out', process.env.PAGES_BASE_PATH);
   writeFileSync('out/.nojekyll', '');
   console.log('\nStatic demo written to ./out (base path: %s)', process.env.PAGES_BASE_PATH ?? '/CareerOS');
 }
