@@ -34,6 +34,7 @@ GitHub DNS still unavailable. Local main remains 08091cf. Docker socket unavaila
 
 10. astra/first-step on 42b1148. Skippable track and role selection uses the existing fictional plan action. Outside the sandbox an explicit link opens filtered Discover. Today prioritizes live deadlines before preparation and avoids blocked items. Extended the deadline assertion to check both the agenda and the next action. 34 focused tests, lint and typecheck passed. New signup browser checks written, unrun. Next complete the visual pass over the role deck, Prepare and Operations.
 11. astra/quest-workflows on 261e84e. Track-specific details, card drag feedback and cancellation, clearer cross-route vocabulary, focus recovery on failed saves and larger sorting controls. 154 focused checks and typecheck passed. Re-ran all six live discovery UI tests with an explicit failed-save focus assertion, all passed. Pointer and visual browser checks pending. Next address local password recovery.
+12. astra/local-recovery on c32f544. Fictional sandbox-only reset form, callback and two same-origin actions. PKCE recovery uses a transient client separate from ordinary sessions. Refuses unverified identities and duplicate inputs. No SMTP or provider changes. 79/79 focused tests, typecheck and focused lint passed. Actual installed SDK used against a simulated HTTP service. Verify link delivery, expiry, replay and subsequent sign-in against local Auth before acceptance. Next responsive and accessibility pass.
 
 ## Historical checkpoint · 2026-12-16
 
