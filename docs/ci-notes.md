@@ -22,3 +22,7 @@
 ### Phase 1 relay · 17 December 2026
 
 The restricted worker still denies Turbopack CSS port binding on both default builds. The Webpack alternatives and built artifact verification are diagnostic evidence only. See docs/evidence/2026-12-17-phase1/README.md. Keep the normal gates and verify them on a capable host before pushing.
+
+### Local beta review · 18 December 2026
+
+The public export now checks the emitted HTML after source restoration. A missing demo mode on trailing-slash routes surfaced on b382748 and was fixed on 9602b32. Worker port binding remains blocked on both default builds here. Use the exact-head evidence in docs/evidence/2026-12-18-relay and rerun all gates on a port-capable host. Do not treat a successful alternative build as permission to push.
