@@ -33,3 +33,9 @@ Use a fresh disposable account under example.test. After signing out, request a 
 With the optional Playwright axe integration installed use `CAREEROS_AXE=1 npm run sandbox:browser` for per-route WCAG A and AA checks. The report records rule IDs, counts and incomplete checks only. Verify the marked items manually. Keep a private copy of the evidence outside the disposable checkout. Complete the separate keyboard, screen reader, forced colors and 200% zoom checklist.
 
 Before reset, verify at least 10 GB free and stop any earlier **disposable** project with its own printed workdir. A reused stack can leave a partial seed. Never proceed from a failed reset. For interrupted image pulls with a missing parent or executable format error, identify the affected image and have the host operator replace only that image after confirming no other project needs it. Keep image pulls running to completion.
+
+## PDF review
+
+On macOS with Command Line Tools, run `node scripts/sandbox/pdf-check.mjs`. This renders four fixed fictional PDFs with Core Graphics and compares extracted PDFKit text. It checks a known page, ink at the margin, a silent text substitution and an off-page blank render. It does not inspect personal files or approve a document.
+
+In Prepare, select and save a fictional PDF. Open the rendered version and compare its text, page breaks, links, claims and dates before approving. Reload and verify that the reviewed fingerprint matches. Save a different PDF and verify that no approval transfers. Choose the prior review, save the selection and check it again. The server rehashes the stored file when approving. Deleting a document leaves a review fingerprint, never a recoverable copy. The optional self-review weights apply only after owner review.
