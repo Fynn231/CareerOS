@@ -51,7 +51,7 @@ it("provides the real workflow routes with one most-specific active destination"
 });
 
 it.each([
-  ["/", "Fictional demo"], ["/quest", "Fictional demo"], ["/tracker", "Fictional demo"],
+  ["/", "Fictional demo"], ["/quest", "Fictional demo"], ["/quest/", "Fictional demo"], ["/tracker/", "Fictional demo"], ["/tracker", "Fictional demo"],
   ["/prepare", "Local preparation"], ["/login", "Account access"],
   ["/workspace", "Private account"], ["/workspace/contacts", "Private account"],
   ["/workspace/resume-library", "Private account"], ["/workspace/prepare", "Private account"],

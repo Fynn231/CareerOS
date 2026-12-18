@@ -28,7 +28,8 @@ export function CareerShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hintDismissed, setHintDismissed] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const pathname = usePathname() ?? '';
+  const path = usePathname() ?? '';
+  const pathname = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
   const [menuPathname, setMenuPathname] = useState(pathname);
   // Reset only disclosure state; preserve the server-rendered page subtree and its focus.
   if (menuPathname !== pathname) {
