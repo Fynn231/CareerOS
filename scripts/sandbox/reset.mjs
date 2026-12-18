@@ -1,5 +1,6 @@
 // A private workdir keeps linked projects, default CLI ports and hosted
 // configuration out of scope. Never forward arbitrary flags or print CLI output.
+import { sandboxFailure } from './diagnostics.mjs';
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
@@ -14,12 +15,12 @@ const envFile = '.env.sandbox';
 const cwd = mkdtempSync(join(tmpdir(), 'careeros-local-'));
 
 function run(program, args) {
-  const { status, stdout } = spawnSync(program, args, {
+  const result = spawnSync(program, args, {
     cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
     env: { PATH: process.env.PATH, HOME: process.env.HOME, SUPABASE_TELEMETRY_DISABLED: 'true' },
   });
-  if (status !== 0) throw new Error(`Local ${program} ${args[0]} failed. Check CLI installation and local Docker access.`);
-  return stdout.trim();
+  if (result.status !== 0) throw new Error(sandboxFailure(program, args[0], result));
+  return result.stdout.trim();
 }
 
 async function seed(key, email, password) {
@@ -47,6 +48,8 @@ async function reset() {
   if (existsSync(envFile)) throw new Error('Move the previous .env.sandbox aside before resetting this disposable project.');
   const endpoint = run('docker', ['context', 'inspect', '--format', '{{.Endpoints.docker.Host}}']);
   if (!endpoint.startsWith('unix:///')) throw new Error('A local Docker socket is required.');
+  const running = run('docker', ['ps', '-a', '--filter', 'label=com.supabase.cli.project=careeros-astra-fictional', '--format', '{{.ID}}']);
+  if (running) throw new Error('Local sandbox containers already exist. Stop the earlier disposable project using its own workdir before resetting.');
   const destination = join(cwd, 'supabase', 'migrations');
   mkdirSync(destination, { recursive: true });
   copyFileSync('scripts/sandbox/config.toml', join(cwd, 'supabase/config.toml'));
