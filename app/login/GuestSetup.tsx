@@ -20,8 +20,11 @@ export function GuestStart() {
   </form>;
 }
 
-export function GuestSetup({ id, needsEmail }: { id: string; needsEmail: boolean }) {
+export function GuestSetup({ id, needsEmail, complete = false }: { id: string; needsEmail: boolean; complete?: boolean }) {
   const [state, action, pending] = useActionState(needsEmail ? attachGuestEmail : finishGuest, {});
+  // Keep the action state mounted through the server refresh. A normal sign-in
+  // has no success state and must never see the setup form.
+  if (complete) return state.message ? <Feedback state={state} /> : null;
   return <section className="grid gap-3 rounded-xl border border-slate-300 bg-white p-5">
     <h2 className="text-xl font-bold">Keep your guest workspace</h2>
     {!needsEmail && state.message ? <Feedback state={state} /> : <form action={action} className="grid max-w-md gap-3">

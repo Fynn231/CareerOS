@@ -7,6 +7,7 @@ import { strict as assert } from 'node:assert';
 import { appOrigin, sandboxOrigin } from '../../lib/supabase/sandbox.mjs';
 import { accounts, resumePdf } from './fixtures.mjs';
 
+const roleOnCard = page => page.getByTestId('quest-role').innerText();
 let step = 'check disposable sandbox';
 async function run() {
   const env = parseEnv(readFileSync('.env.sandbox', 'utf8'));
@@ -36,6 +37,8 @@ async function run() {
     const folder = 'docs/evidence/' + stamp + '-sandbox';
     mkdirSync(folder, { recursive: true });
     const findings = [];
+    const AxeBuilder = process.env.CAREEROS_AXE === '1' ? (await import('@axe-core/playwright')).default : null;
+    const audits = [];
     const capture = async label => {
       assert.equal(new URL(page.url()).origin, appOrigin);
       assert.equal(await page.locator('input[type=password]').evaluateAll(inputs => inputs.some(el => el.value)), false);
@@ -90,7 +93,17 @@ async function run() {
     await link.waitFor();
     const application = new URL(await link.getAttribute('href'), appOrigin).searchParams.get('application');
     assert.match(application, /^[0-9a-f-]{36}$/);
+    await page.waitForFunction(() => document.activeElement?.textContent === 'Prepare saved job');
     await capture('02-after-save');
+    await go('/workspace/discover');
+    const card = page.getByRole('article').filter({ hasText: 'CK-41' });
+    const duplicate = card.getByRole('button', {name:'Add to Today'});
+    await duplicate.focus();
+    await page.keyboard.press('Enter');
+    await card.getByRole('alert').filter({hasText:'Already saved.'}).waitFor();
+    await page.waitForFunction(() => document.activeElement?.textContent === 'Add to Today');
+    assert(await duplicate.evaluate(el => el === document.activeElement));
+    await capture('02-duplicate-focus');
     const prepare = '/workspace/prepare?application=' + application;
     await go('/workspace/today');
     await page.getByText(/Copper Kite Observatory/).first().waitFor();
@@ -172,7 +185,7 @@ async function run() {
     await page.getByLabel('Legal attestations', { exact: true }).selectOption('none');
     assert(await ready.isEnabled());
     await ready.click();
-    await page.getByText(/Marked ready to submit/).waitFor();
+    await page.getByText(/Marked ready (?:to submit|with this résumé)/).first().waitFor();
     await go(prepare);
     await page.getByText('Marked ready with this résumé.', { exact: true }).waitFor();
     assert.equal(await page.getByRole('button', { name: /Mark ready/ }).count(), 0);
@@ -242,6 +255,40 @@ async function run() {
         await page.keyboard.press('Tab');
         if (!await page.evaluate(() => document.activeElement?.matches(':focus-visible'))) findings.push(label + ' focus');
         await capture(label);
+        if (AxeBuilder) {
+          step = 'accessibility on ' + label;
+          const scan = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+          // Only rule identifiers and counts, never page HTML or account fields.
+          const issues = scan.violations.map(v => ({ rule:v.id, impact:v.impact, count:v.nodes.length }));
+          audits.push({label, issues, incomplete:scan.incomplete.map(v=>v.id)});
+          if (issues.length) findings.push(label + ' accessibility ' + issues.map(v=>v.rule).join(', '));
+          writeFileSync(folder + '/axe.json', JSON.stringify({head, audits}, null, 2));
+        }
+        if (path === '/quest') {
+          step = 'keyboard and reduced motion ' + label;
+          assert(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
+          const skip = page.getByRole('link',{name:'Skip to content'});
+          assert(await skip.evaluate(el => el === document.activeElement));
+          await page.keyboard.press('Enter');
+          assert.equal(await page.evaluate(() => document.activeElement?.id), 'careeros-content');
+          if (width < 1280) {
+            const menu = page.getByRole('button',{name:'Menu', exact:true});
+            await menu.focus();
+            await page.keyboard.press('Enter');
+            await page.keyboard.press('Tab');
+            assert(await page.evaluate(() => !!document.activeElement?.closest('#careeros-navigation')));
+            await page.keyboard.press('Escape');
+            assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+            assert(await menu.evaluate(el => el === document.activeElement));
+          }
+          const encounter = page.getByTestId('quest-card');
+          const before = await roleOnCard(page);
+          await encounter.focus();
+          await page.keyboard.press('ArrowRight');
+          assert.notEqual(await roleOnCard(page), before);
+          await page.keyboard.press('ArrowLeft');
+          assert.equal(await roleOnCard(page), before);
+        }
       }
     }
     await signOut();
@@ -286,10 +333,9 @@ async function run() {
     await page.getByLabel('New sandbox password', { exact: true }).fill(env.SANDBOX_PASSWORD_GUEST);
     await page.getByLabel('Confirm sandbox password', { exact: true }).fill(env.SANDBOX_PASSWORD_GUEST);
     await page.getByRole('button', { name: 'Save sign-in' }).click();
-    // The action returns a success message, but the guest panel unmounts when the page refreshes, so the message is
-    // not reliably visible. Assert the real outcome instead: the guest panel closes. Persistence is proven by the
-    // sign-in and restored-record checks below.
+    await page.getByRole('status').filter({hasText:'Sign-in saved for this local account.'}).waitFor();
     await page.getByText('Keep your guest workspace').waitFor({ state: 'detached' });
+    await capture('07-guest-confirmed');
     await signOut();
     await signIn('guest@example.test', env.SANDBOX_PASSWORD_GUEST);
     await go(guestRole);
@@ -300,7 +346,8 @@ async function run() {
     writeFileSync(folder + '/README.md', [
       '# Local sandbox browser evidence', '', 'Commit ' + head, 'Chromium ' + browser.version(),
       'Seeded sign-in, saved listing, selection, pending report, receipt, sign-out persistence, new signup and guest conversion checked.',
-      'Route captures use reduced motion and one Tab press. Review visuals, contrast, zoom, targets and assistive technology separately.',
+      'Route captures use reduced motion and keyboard focus. Review visuals, contrast, zoom, targets and assistive technology separately.',
+      AxeBuilder ? 'Automated axe scans recorded in axe.json. Review incomplete checks manually.' : 'No axe scan requested.',
       '', ...findings,
     ].join('\n') + '\n');
     step = 'review layout, focus and network findings';

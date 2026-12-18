@@ -69,7 +69,7 @@ export function CareerShell({ children }: { children: ReactNode }) {
         onClick={() => setProfessional(p => !p)}>
         <span aria-hidden="true" />Professional mode
       </button>
-      <span className={s.mode} aria-label="Current data mode"><small>Data mode</small>{mode}</span>
+      <span className={s.mode} role="group" aria-label="Current data mode"><small>Data mode</small>{mode}</span>
       <button className={s.menu} ref={menuButton} type="button" aria-controls="careeros-navigation" aria-expanded={menuOpen}
         onClick={() => setMenuOpen(open => !open)}>Menu</button>
       <nav className={s.navigation} id="careeros-navigation" aria-label="Primary CareerOS navigation" data-open={menuOpen}>
