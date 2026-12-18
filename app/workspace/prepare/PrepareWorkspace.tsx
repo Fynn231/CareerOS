@@ -59,7 +59,7 @@ function JobPreparation({reviews,job,documents,current,preparedDoc,employers,fac
   <p><Link href={`/workspace/resume-library?application=${job.id}`}>Upload a resume</Link><Link href="/workspace">Explicitly update application status in workspace</Link></p>
   {current===draft&&<PdfReview key={current+':'+(reviews?.[0]?.revision??0)} application={job.id}
     selected={selected} documents={documents} history={reviews} choose={setDraft}/>}
-  <LetterReview facts={facts} employer={job.company} employers={employers}/>
+  <LetterReview role={job.role} posting={job.description??""} facts={facts} employer={job.company} employers={employers}/>
   {complete&&<Instructions app={job.id} documentId={current} rules={rules} at={at}/>}
   {job.stage==='saved'&&!policy.allowed&&<p role="alert">{policy.reason}</p>}
   {policy.allowed&&job.stage==='saved'&&preparedDoc!==undefined&&<p role="status">{preparedDoc===current?'Marked ready with this résumé.':`Marked ready with ${documents.find(row=>row.id===preparedDoc)?`${documents.find(row=>row.id===preparedDoc)!.friendly_name} — ${documents.find(row=>row.id===preparedDoc)!.version_label}`:'a different or unknown résumé'}, not the one saved now.`}</p>}

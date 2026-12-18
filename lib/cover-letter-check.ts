@@ -19,7 +19,7 @@ export function checkCoverLetter(text: string, employer: string, facts: KnownFac
   const creds = facts.credentials.map(norm);
   for (const sentence of sentences(text)) {
     const n = norm(sentence);
-    if (/\[[^\]]*\]|\bTODO\b|\bXXX\b|lorem ipsum/i.test(sentence)) {
+    if (/\[[^\]]*\]|\b(?:TODO|TBD|INSERT HERE)\b|\{\{[^}]*\}\}|\bXXX\b|lorem ipsum/i.test(sentence)) {
       out.push({ sentence, problem: 'placeholder', detail: 'Contains an unfilled placeholder.' });
       continue;
     }
@@ -31,6 +31,10 @@ export function checkCoverLetter(text: string, employer: string, facts: KnownFac
     const backed = known.has(n);
     if ((years || percent) && !backed) {
       out.push({ sentence, problem: 'unsupported_claim', detail: `${years ? years[0] : percent![0]} is not in your known facts.` });
+    }
+    const number = withoutTarget.match(/(?:^|\s)(\d+(?:[.,]\d+)?\+?)(?=\s|$)/);
+    if (!years && !percent && number && !backed) {
+      out.push({ sentence, problem: 'unsupported_claim', detail: number[1] + ' needs an exact confirmed statement.' });
     }
     const certLike = n.match(/\b(certified|certification|certificate|degree|licensed)\b/);
     if (certLike && !creds.some(c => c && (' ' + n + ' ').includes(' ' + c + ' ')) && !backed) {
