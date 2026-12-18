@@ -149,7 +149,35 @@ async function run() {
     await facts.getByRole('button', { name: 'Save fact' }).click();
     await page.getByText('city · Form field · v1', { exact: true }).waitFor();
     await go(prepare);
-    await page.getByText(/^My facts · 1$/).waitFor();
+    await page.getByText(/^My facts · 1$/).click();
+    const story = [
+      ['reason','Copper Kite Observatory drew me to the operations analyst role because the team investigates gaps in nightly telescope reports.'],
+      ['story','When our night crew missed an alert, I helped restore the feed and wrote a short checklist for the next handoff.'],
+      ['value','I’d love to help shift leads explain what changed during the night and make the next report easier to trust.'],
+    ];
+    for (const [key,value] of story) {
+      const summary = page.locator('summary').filter({hasText:/^My facts ·/});
+      if (!await summary.evaluate(el=>el.parentElement.open)) await summary.click();
+      const editor = page.locator('form').filter({has:page.getByText('New fact',{exact:true})});
+      await editor.getByLabel(/Short name/).fill(key);
+      await editor.getByLabel('Type',{exact:true}).selectOption('statement');
+      await editor.getByLabel('Value',{exact:true}).fill(value);
+      await editor.getByLabel('Source',{exact:true}).selectOption('owner_confirmed');
+      await editor.getByRole('button',{name:'Save fact'}).click();
+      await page.getByText(key+' · Statement · v1',{exact:true}).waitFor();
+    }
+    await go(prepare);
+    await page.getByText('Build a draft from My facts',{exact:true}).click();
+    for (let i=0;i<story.length;i++) await page.locator('select[name=line'+i+']').selectOption(story[i][0]+':1');
+    await page.getByRole('button',{name:'Build draft',exact:true}).click();
+    await page.getByText(/Advisory writing score/).waitFor();
+    const body=page.getByLabel('Cover letter draft');
+    assert.equal(await body.inputValue(),['Dear Copper Kite Observatory team,',...story.map(pair=>pair[1])].join('\n\n'));
+    assert(await page.getByRole('button',{name:'Build draft',exact:true}).isDisabled());
+    await capture('03-owner-draft');
+    await go(prepare);
+    assert.equal(await body.inputValue(),'');
+    await page.getByText(/^My facts · 4$/).waitFor();
     await page.getByText(/^Standing instructions · 0 active/).click();
     await page.getByLabel('Rule', { exact:true }).selectOption('hold');
     await page.getByLabel('Reason shown if blocked').fill('Check the fictional posting');
