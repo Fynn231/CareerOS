@@ -201,6 +201,14 @@ async function run() {
     await page.getByText('Marked ready with this résumé.', { exact: true }).waitFor();
     assert.equal(await page.getByRole('button', { name: /Mark ready/ }).count(), 0);
     await capture('04-prepared');
+    await go('/workspace/simulation');
+    const assisted=page.getByRole('region',{name:'Fictional application portal'});
+    await assisted.getByRole('button',{name:'Preview filled form'}).click();
+    assert.equal(await assisted.getByLabel('City from My facts').inputValue(),'North Bay');
+    assert(await assisted.getByRole('button',{name:'Submit to fictional portal'}).isDisabled());
+    assert.equal(await assisted.getByText(/Fictional receipt/).count(),0);
+    await capture('04-assisted-stop');
+    await go(prepare);
     await page.getByLabel('Preparation resume').selectOption({ label: 'Systems support — Sandbox v1 (PDF)' });
     await page.getByRole('button', { name: 'Save selection' }).click();
     await page.getByText(/Current preparation selection: Systems support/).waitFor();
