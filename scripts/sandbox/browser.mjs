@@ -223,6 +223,8 @@ async function run() {
     await go('/workspace/operations');
     const row = page.getByRole('row').filter({ hasText: 'CK-41' });
     await row.getByText('Pending confirmation', { exact: true }).waitFor();
+    const progress = page.getByRole('region',{name:'Career progress'});
+    await progress.getByText('Level 1 · 20 XP',{exact:true}).waitFor();
     await capture('05-pending');
     await page.locator('select[name=applicationId]').selectOption(application);
     await page.locator('select[name=kind]').selectOption('employer_receipt');
@@ -231,6 +233,7 @@ async function run() {
     await page.getByText(/Event recorded\./).waitFor();
     await go('/workspace/operations');
     await row.getByText('Confirmed', { exact: true }).waitFor();
+    await progress.getByText('Level 1 · 20 XP',{exact:true}).waitFor();
     await capture('06-confirmed');
     const backup = await context.request.get(appOrigin + '/api/export/applications', { maxRedirects: 0 });
     assert.equal(backup.status(), 200);
@@ -248,6 +251,7 @@ async function run() {
     await go('/workspace/operations');
     await row.getByText('Confirmed', { exact: true }).waitFor();
 
+    await progress.getByText('Level 1 · 20 XP',{exact:true}).waitFor();
     const routes = ['/', '/quest', '/tracker', '/prepare', '/login', '/workspace', '/workspace/discover',
       '/workspace/today', prepare, '/workspace/prepare/tutorial', '/workspace/qualification?application=' + application,
       '/workspace/operations', '/workspace/operations/' + application, '/workspace/import', '/workspace/resume-library',

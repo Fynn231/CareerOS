@@ -6,6 +6,8 @@ import { withPolicyReasons } from '@/lib/policy-queue';
 import { loadOperationsRecords } from '@/lib/operations-query';
 import { SAMPLE_APPLICATIONS, SAMPLE_EVENTS } from '@/lib/operations-sample';
 import { RecordEventForm } from './RecordEventForm';
+import { loadProgress } from '@/lib/submission-progress';
+import { Progress } from './Progress';
 import { OperationsView } from './OperationsView';
 import s from './operations.module.css';
 
@@ -21,7 +23,7 @@ export default async function OperationsPage() {
     return <main id="careeros-operations" className={s.root}><p className={s.eyebrow}>CareerOS · Operations</p><h1>Operations view</h1>
       <p role={result.error ? 'alert' : 'status'}>{result.error ?? result.notice}</p></main>;
   }
-  return <OperationsView apps={result.apps} events={result.events} incomplete={!result.complete}>
+  return <OperationsView apps={result.apps} events={result.events} progress={<Progress value={await loadProgress(client,user.id)}/>} incomplete={!result.complete}>
     <p><a href="/api/export/applications" download>Download my records (CSV)</a> · the same columns as <a href="/workspace/import">Import</a>. It backs up what Import can restore: receipts, invites, blockers and résumé versions, not done marks.</p>
     <RecordEventForm apps={result.apps.map(a => ({ id: a.id, employer: a.employer, title: a.title }))} />
   </OperationsView>;

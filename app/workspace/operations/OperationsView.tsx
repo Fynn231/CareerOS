@@ -13,7 +13,7 @@ const STATUS_LABEL: Record<RecordStatus, string> = {
 };
 type SortKey = 'employer' | 'status' | 'deadline';
 
-export function OperationsView({ apps, events, sample = false, incomplete = false, children }: { apps: ApplicationRecord[]; events: RecordEvent[]; sample?: boolean; incomplete?: boolean; children?: ReactNode }) {
+export function OperationsView({ apps, events, sample = false, incomplete = false, progress, children }: { progress?:ReactNode; apps: ApplicationRecord[]; events: RecordEvent[]; sample?: boolean; incomplete?: boolean; children?: ReactNode }) {
   const [goal, setGoal] = useState(70);
   const [sort, setSort] = useState<SortKey>('deadline');
   const counts = useMemo(() => countApplications(apps, events), [apps, events]);
@@ -67,6 +67,7 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
         <span role="status">{counts.confirmed} of {goal} confirmed</span>
       </div>
     </section>
+    {progress}
     <section className={s.paper} aria-labelledby="ops-queue">
       <h2 id="ops-queue">Queue</h2>
       <div className={s.tableWrap} role="region" aria-label="Applications table, scrolls sideways" tabIndex={0}>
