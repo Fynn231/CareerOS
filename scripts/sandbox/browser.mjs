@@ -125,6 +125,17 @@ async function run() {
     assert(bytes.equals(await file.body()));
     await go(prepare);
     await capture('03-before-selection');
+    await page.getByRole('link',{name:'Review qualification and relevance'}).click();
+    await page.getByText('Posting age unknown',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Use passage 1', exact:true}).click();
+    const skill = page.getByRole('group',{name:'Skills',exact:true});
+    assert.equal(await skill.getByLabel('Exact job quote').inputValue(),'Required: SQL.');
+    assert.equal(await skill.getByRole('checkbox').isChecked(),false);
+    await page.getByRole('button',{name:'Evaluate review'}).click();
+    await page.getByRole('heading',{name:'Overall: Unknown'}).waitFor();
+    await page.getByText('Saved description · unverified · Passage 1',{exact:true}).waitFor();
+    await capture('03-qualification-source');
+    await go(prepare);
     await page.getByLabel('Preparation resume').selectOption({ label: 'Orbit review — Release 2 (PDF)' });
     await page.getByRole('button', { name: 'Save selection' }).click();
     await page.getByText(/Current preparation selection: Orbit review/).waitFor();

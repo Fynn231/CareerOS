@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { canonicalPostingUrl, SOURCES, type SourceKey } from './job-discovery';
 import { isStrictUuid, safePostingUrl } from './today-queue';
 import type { QualificationJob } from './job-relevance';
-export type QualificationApplication = {id:string;company:string;role:string;stage:string;posting_url:string|null};
+export type QualificationApplication = {id:string;company:string;role:string;stage:string;posting_url:string|null;description?:string|null};
 export function identifyQualificationSource(url:unknown):{source:SourceKey;jobId:string;url:string}|null {
  if(typeof url!=='string')return null;
  // An official URL is only an identity hint; its contents are freshly fetched
@@ -25,10 +25,10 @@ export function qualificationJob(application:QualificationApplication):Qualifica
 export async function loadQualificationJob(client:SupabaseClient,owner:string,id:unknown):Promise<{status:'invalid'|'missing'|'unavailable'}|{status:'available';application:QualificationApplication}> {
  if(!isStrictUuid(id)||!isStrictUuid(owner))return {status:'invalid'};
  try {
-  const {data,error}=await client.from('applications').select('id,owner_id,company,role,posting_url,stage').eq('owner_id',owner).eq('id',id).maybeSingle();
+  const {data,error}=await client.from('applications').select('id,owner_id,company,role,posting_url,stage,description').eq('owner_id',owner).eq('id',id).maybeSingle();
   if(error) return {status:'unavailable'};
   if(data===null)return {status:'missing'};
   if(!data||data.id!==id||data.owner_id!==owner||typeof data.company!=='string'||data.company.length>300||typeof data.role!=='string'||data.role.length>300||typeof data.stage!=='string'||!(data.posting_url===null||typeof data.posting_url==='string'))return {status:'unavailable'};
-  return {status:'available',application:{id:data.id,company:data.company,role:data.role,stage:data.stage,posting_url:safePostingUrl(data.posting_url)}};
+  return {status:'available',application:{id:data.id,company:data.company,role:data.role,stage:data.stage,description:typeof data.description==='string' && data.description.length<=20000 ? data.description : null,posting_url:safePostingUrl(data.posting_url)}};
  } catch {return {status:'unavailable'};}
 }
