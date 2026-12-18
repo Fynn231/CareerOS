@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Outcomes } from './Outcomes';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   countApplications, deadlineLabel, deriveStatus, isLiveEvent, rankToday, type ApplicationRecord, type RecordEvent, type RecordStatus,
@@ -96,6 +97,7 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
       </div>)}
       <p>Other applications stay available while these wait.</p>
     </section>
+    <Outcomes apps={apps} events={events} incomplete={incomplete}/>
     {children}
   </main>;
 }
