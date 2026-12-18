@@ -55,6 +55,7 @@ async function reset() {
     if (!/^\d{14}_\w+\.sql$/.test(file)) throw new Error('Unexpected migration filename.');
     copyFileSync(join('supabase/migrations', file), join(destination, file));
   }
+  copyFileSync('scripts/sandbox/portal.sql', join(destination, '20990101000000_local_portal.sql'));
   run('supabase', ['start']);
   run('supabase', ['db', 'reset', '--local', '--no-seed']);
   const status = JSON.parse(run('supabase', ['status', '-o', 'json']));
