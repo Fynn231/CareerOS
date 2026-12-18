@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { TutorialPanel } from "./tutorial-panel";
+import { StartHere } from './StartHere';
+import { sandboxEnabled } from '@/lib/supabase/sandbox.mjs';
 
 export default function TutorialPage() {
-  return <TutorialPanel />;
+  return <StartHere sandbox={sandboxEnabled()}/>;
 }
 
 export const metadata: Metadata = { title: "Quick start" };

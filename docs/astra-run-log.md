@@ -28,6 +28,11 @@ See [review order, local evidence and exact relay procedure](evidence/2026-12-17
 
 Next verify Phase 1 on the relay host and review the four HELD migrations. Independent Phase 2 shell work can stack on the integrated code. Runtime authorization for real effects remains absent. Browser coverage, owner visual approval and the outstanding human accessibility checks remain open.
 9. astra/command-shell on f89fc3c. Phase 2 design proposal. One header, data badges, active history route, in-memory professional setting and five original inline SVG track guides in place of the staircase. No external fonts or art. Replaced obsolete scene descriptions in accessibility tests with the new guide names and added instance uniqueness. 58 focused passed, typecheck and lint passed. Rendered artwork inspected separately. Browser mode assertions syntax checked only. Owner review and four-width verification pending. Next quick start and Today.
+## 2026-12-18 · Phase 2
+
+GitHub DNS still unavailable. Local main remains 08091cf. Docker socket unavailable, loopback EPERM, Chromium failed to launch, free disk 6.4 GB. CI unknown, deploy none, production unverified. Keep all four migrations HELD. Last preserved Phase 1 code 3c5961f, review notes f89fc3c and shell 42b1148.
+
+10. astra/first-step on 42b1148. Skippable track and role selection uses the existing fictional plan action. Outside the sandbox an explicit link opens filtered Discover. Today prioritizes live deadlines before preparation and avoids blocked items. Extended the deadline assertion to check both the agenda and the next action. 34 focused tests, lint and typecheck passed. New signup browser checks written, unrun. Next complete the visual pass over the role deck, Prepare and Operations.
 
 ## Historical checkpoint · 2026-12-16
 

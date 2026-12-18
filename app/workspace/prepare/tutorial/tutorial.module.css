@@ -26,3 +26,21 @@
 .actions button { border: 1px solid var(--cos-line-dark); border-radius: 8px; background: var(--cos-card-dark); color: var(--cos-sage); font: inherit; cursor: pointer; }
 .actions button:disabled { opacity: .55; cursor: not-allowed; }
 .actions button:not(:disabled):hover { background: var(--cos-raised-dark); }
+.start {
+  padding:clamp(16px,4vw,32px); background:var(--cos-card-dark); border-top:4px solid var(--signal);
+  display:grid; grid-template-columns:minmax(0,1fr); gap:18px; max-width:720px;
+}
+.start fieldset { margin:0; padding:0; min-width:0; border:none; }
+.start legend, .start h2 { padding:0; margin:0 0 12px; font:800 20px/1.35 var(--cos-font-editorial); }
+.paths { display:flex; flex-wrap:wrap; gap:10px; }
+.start label { display:flex; min-height:48px; gap:10px; padding:10px; align-items:center; cursor:pointer; border:1px solid #94a0af; flex:1 1 12rem; }
+.start input { width:20px; height:20px; flex-shrink:0; accent-color:var(--cos-sage); }
+.start label:has(:checked) { background:#203f38; border-color:var(--cos-sage); }
+.start label:has(:focus-visible) { outline:3px solid var(--cos-focus-dark); outline-offset:3px; }
+.start p { line-height:1.55; margin:10px 0 0; }
+.start button[type=submit] { cursor:pointer; justify-content:center; background:var(--cos-sage); color:var(--cos-environment); font-weight:800; }
+.start button[aria-disabled=true] { cursor:default; background:transparent; color:var(--cos-muted-dark); border:1px dashed; }
+.pathArt svg { display:block; width:100%; max-height:130px; }
+:global([data-style=professional]) .pathArt { display:none; }
+.foot { display:flex; flex-wrap:wrap; gap:8px; }
+@media (max-width:540px) { .pathArt svg { max-height:78px; } }

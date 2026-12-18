@@ -256,6 +256,18 @@ async function run() {
     await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor();
     assert.equal(await page.locator('input[name=company][value="Copper Kite Observatory"]').count(), 0);
     assert.equal((await context.request.get(appOrigin + filePath, { maxRedirects: 0 })).status(), 404);
+    step = 'quick start for a new fictional account';
+    await go('/workspace/today');
+    await page.getByRole('link',{name:'Start with one job'}).click();
+    await page.getByRole('radio',{name:'Infrastructure', exact:true}).check();
+    await page.getByRole('radio',{name:/Infrastructure associate/}).check();
+    await capture('05-onboarding-before');
+    await page.getByRole('button',{name:'Add to Today'}).click();
+    await page.getByText(/Paper Comet Transit is on your list/).waitFor();
+    await page.getByRole('link',{name:'Open my plan'}).click();
+    await page.getByRole('region',{name:'Next action'}).getByText(/Paper Comet Transit/).waitFor();
+    await page.getByRole('region',{name:'Today',exact:true}).getByText('Paper Comet Transit',{exact:true}).waitFor();
+    await capture('06-onboarding-after');
     await signOut();
     step = 'guest creation';
     await page.getByRole('button', { name: 'Start as guest' }).click();
