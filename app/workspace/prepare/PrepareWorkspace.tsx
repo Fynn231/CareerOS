@@ -11,6 +11,7 @@ import { currentFacts, type FactVersion } from '@/lib/candidate-facts';
 import { Instructions } from './Instructions';
 import { evaluatePolicy, type Rule } from '@/lib/operating-policy';
 import { FactEditor } from './FactEditor';
+import { ResumeEvidence } from "./ResumeEvidence";
 import { LetterReview } from './LetterReview';
 import { MarkPrepared } from './MarkPrepared';
 import { saveJobDescription } from './description-action';
@@ -28,6 +29,7 @@ function Suggestion({job,documents,onUse}:{job:PrepareApplication;documents:Resu
  if(!job.description) return <p>Save the job description to get a résumé suggestion based on your skill tags.</p>;
  const d=selectResume({title:job.role,description:job.description},documents.map(row=>({id:row.id,label:row.friendly_name,version:row.version_label,tags:row.skill_tags})));
  return <div className={s.suggestion} aria-label="Résumé suggestion"><h4>Suggested résumé</h4><p>{d.reason}</p>
+  {d.missing.length>0&&<p>Posting terms missing from the suggested tags · {d.missing.join(', ')}. Check the file before drawing conclusions.</p>}
   {d.outcome==='selected'&&d.chosen&&<button type="button" onClick={()=>onUse(d.chosen!.id)}>Use {d.chosen.label} — {d.chosen.version}</button>}
   <p>This is a suggestion from your own tags. Nothing is saved until you press Save selection.</p></div>;
 }
@@ -45,6 +47,7 @@ function JobPreparation({job,documents,current,preparedDoc,employers,facts,rules
   <p>Check requirements, career direction, experience, geography, authorization and guaranteed pay. The review is local and unsaved; it does not approve a resume or change this application.</p>
   <h3 className={s.step}>2. Match a résumé</h3>
   <Description job={job}/>
+  <ResumeEvidence job={job} employers={employers} facts={facts}/>
   <Suggestion job={job} documents={documents} onUse={setDraft}/>
   <h3 className={s.step}>3. Save your choice</h3>
   <p>Current preparation selection: {selected?`${selected.friendly_name} — ${selected.version_label}`:'None'}</p>
