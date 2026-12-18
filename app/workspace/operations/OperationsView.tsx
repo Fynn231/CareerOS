@@ -48,7 +48,7 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
     <button type="button" className={s.sort} onClick={() => setSort(key)}>{label}</button></th>;
 
   return <main id="careeros-operations" className={s.root}>
-    <p className={s.eyebrow}>CareerOS · Operations</p>
+    <p className={s.eyebrow}>Quest Log / Application tracking</p>
     <h1>Operations view {sample && <span className={s.badge}>Fictional sample data</span>}</h1>
     <p>The same application records as Today, in one table. Only receipts and portal confirmations count as confirmed.
       Side-income roles are kept out of these counts. The table is read-only.</p>

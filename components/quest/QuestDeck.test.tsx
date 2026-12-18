@@ -108,3 +108,19 @@ it('keeps keyboard focus on the encounter across repeated card navigation', asyn
   expect(screen.getByTestId('quest-role')).toHaveTextContent('Junior Security Analyst');
   expect(screen.getByTestId('quest-card')).toHaveFocus();
 });
+
+it('limits drag travel, snaps back on a short release and reverses the entry direction',async()=>{
+  const user=userEvent.setup();
+  render(<QuestDeck jobs={encounters}/>);
+  const card=screen.getByTestId('quest-card');
+  pointer(card,'pointerdown',100,100);
+  pointer(card,'pointermove',200,103);
+  expect(card.style.getPropertyValue('--drag')).toBe('14px');
+  pointer(card,'pointerup',118,103);
+  expect(card.style.getPropertyValue('--drag')).toBe('');
+  expect(screen.getByTestId('quest-role')).toHaveTextContent('Junior Cloud Developer');
+  await user.click(screen.getByRole('button',{name:'Next job'}));
+  expect(card.querySelector('[data-entry=right]')).not.toBeNull();
+  await user.click(screen.getByRole('button',{name:'Previous job'}));
+  expect(card.querySelector('[data-entry=left]')).not.toBeNull();
+});

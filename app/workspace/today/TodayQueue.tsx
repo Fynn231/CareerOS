@@ -252,6 +252,7 @@ export function TodayQueue({ applications, available, complete, error, notice, t
             )}
             {groups.map(([heading, rows], index) => (
               <section className={s.section} key={heading} aria-labelledby={`today-group-${index}`}>
+                {index === 2 && <p className={s.kicker}>Active Party / Shortlisted roles</p>}
                 <h2 id={`today-group-${index}`} tabIndex={-1}>{heading}</h2>
                 {rows.length ? rows.map(row => (
                   <Job key={row.id} row={row} today={today} action={action} pending={pending} />

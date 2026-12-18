@@ -38,6 +38,7 @@ it('preserves a retry action and shows an exact error when save fails',async()=>
  vi.mocked(saveDiscoveryAction).mockResolvedValueOnce({error:'This job is no longer listed or cannot be verified.'});
  render(<DiscoverWorkspace {...props}/>);await userEvent.setup().click(screen.getByRole('button',{name:'Save for later'}));
  expect(await screen.findByRole('alert')).toHaveTextContent('This job is no longer listed or cannot be verified.');
+ expect(screen.getByRole("button",{name:"Save for later"})).toHaveFocus();
  expect(screen.getByRole('button',{name:'Save for later'})).toBeEnabled();
 });
 it('distinguishes empty, partial, error and missing migration without fake listings',()=>{

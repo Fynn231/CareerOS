@@ -1,6 +1,6 @@
 "use client";
 import Link from 'next/link';
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { DiscoveryJob } from '@/lib/job-discovery';
 import type { DiscoveryFeed } from '@/lib/job-discovery-server';
@@ -11,6 +11,10 @@ export type DiscoverProps = {source:string; sources:readonly SourceOption[]; key
 function JobCard({job, available, onSaved}:{job:DiscoveryJob;available:boolean;onSaved:(state:DiscoverySaveState)=>void}) {
   const [state,action,pending] = useActionState<DiscoverySaveState,FormData>(saveDiscoveryAction,{});
   const router = useRouter();
+  const retry = useRef<HTMLButtonElement|null>(null);
+  useEffect(()=>{
+    if(!pending && state.error && document.activeElement===document.body) retry.current?.focus();
+  },[pending,state]);
   useEffect(()=>{if(state.id && !state.error) {onSaved(state); router.refresh();}},[state,router,onSaved]);
   return <article className={s.job}>
     <p className={s.employer}>{job.company}</p>
@@ -23,8 +27,8 @@ function JobCard({job, available, onSaved}:{job:DiscoveryJob;available:boolean;o
     <form action={action} className={s.actions}>
       <input type="hidden" name="source" value={job.source} readOnly/>
       <input type="hidden" name="jobId" value={job.id} readOnly/>
-      <button name="intent" value="save" disabled={pending || !available}>Save for later</button>
-      <button name="intent" value="today" disabled={pending || !available}>Add to Today</button>
+      <button onClick={e=>{retry.current=e.currentTarget;}} name="intent" value="save" disabled={pending || !available}>Save for later</button>
+      <button onClick={e=>{retry.current=e.currentTarget;}} name="intent" value="today" disabled={pending || !available}>Add to Today</button>
     </form>
     {pending ? <p role="status">Verifying and saving…</p> : state.error ? <p role="alert">{state.error}</p> : null}
   </article>;
@@ -33,11 +37,16 @@ export function DiscoverWorkspace({source,sources,keywords,location,available,no
   // Keep acknowledged links outside the collection: a fresh provider response
   // can remove a listing after it has already been saved.
   const [saved,setSaved] = useState<DiscoverySaveState>({});
+  const receipt=useRef<HTMLAnchorElement>(null);
+  useEffect(()=>{
+    if(saved.id && document.activeElement===document.body) receipt.current?.focus();
+  },[saved]);
   const [searching,setSearching] = useState(false);
   return <main className={s.page}><div className={s.content}>
     <header className={s.intro}>
       <p className={s.eyebrow}>Private workspace · Live public job boards</p>
       <h1>Discover real jobs</h1>
+      <p className={s.board}>Quest Board / Discover roles</p>
       <p>Discover → Save or Add to Today → Prepare → explicitly Apply → Track.</p>
       <p>Saving, planning, preparing, or opening a posting never submits an application. Add to Today uses the current America/New_York date.</p>
       <div className={s.links}><Link href="/workspace/today">Today’s queue</Link><Link href="/workspace">Application tracker</Link></div>
@@ -55,7 +64,7 @@ export function DiscoverWorkspace({source,sources,keywords,location,available,no
     {searching && <p className={s.notice} role="status">Loading public job listings…</p>}
     {saved.id && <div className={`${s.notice} ${s.result}`}>
       <p role="status">{saved.message}</p>
-      {saved.prepareHref && <Link href={saved.prepareHref}>Prepare saved job</Link>}
+      {saved.prepareHref && <Link ref={receipt} href={saved.prepareHref}>Prepare saved job</Link>}
       {saved.todayHref && <Link href={saved.todayHref}>View Today</Link>}
       {saved.workspaceHref && <Link href={saved.workspaceHref}>View tracker</Link>}
     </div>}
