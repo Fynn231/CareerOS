@@ -12,13 +12,14 @@ import s from './QuestDeck.module.css';
 
 export function QuestDeck({ jobs = encounters }: { jobs?: Encounter[] }) {
   const [state, setState] = useState(initialDeck);
+  const [direction,setDirection] = useState(1);
   const [roster, setRoster] = useState(false);
   const [feedback, setFeedback] = useState('');
   const deckFocus = useRef<HTMLDivElement>(null);
   const visible = visibleEncounters(jobs, state.filter);
   const job = visible[state.index];
   const dispatch = (action: DeckAction) => setState(current => reduceDeck(current, action, jobs));
-  const move = (delta: number) => {dispatch({type: 'move', delta}); setFeedback('');};
+  const move = (delta: number) => {setDirection(delta); dispatch({type: 'move', delta}); setFeedback('');};
   const browse = () => { setRoster(false); setFeedback(''); requestAnimationFrame(() => deckFocus.current?.focus()); };
   return <main className={s.desk} onKeyDown={e => {
     if (roster || isInteractive(e.target) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -37,13 +38,13 @@ export function QuestDeck({ jobs = encounters }: { jobs?: Encounter[] }) {
       <PlayerRail />
       <div className={s.center} ref={deckFocus} tabIndex={-1}>
         {roster ? <section className={s.roster} aria-label="Party roster">
-          <p className={s.eyebrow}>Possibilities, collected</p><h2>Your party</h2>
+          <p className={s.eyebrow}>Active Party / Shortlisted roles</p><h2>Your party</h2>
           <p>Saved for this session. Recruiting a role never submits an application.</p>
-          {state.saved.length === 0 ? <p>Your party is waiting for its first encounter.</p> : <ul>{jobs.filter(j => state.saved.includes(j.id)).map(j => <li key={j.id}><small>{j.category}</small><button aria-label={`View ${j.title}`} onClick={() => {dispatch({type: 'visit', id: j.id}); browse();}}>{j.title} <span aria-hidden="true">↗</span></button><small>{j.employer}</small></li>)}</ul>}
+          {state.saved.length === 0 ? <p>Your party is waiting for its first encounter.</p> : <ul>{jobs.filter(j => state.saved.includes(j.id)).map(j => <li key={j.id}><small>{j.category}</small><button aria-label={`View ${j.title}`} onClick={() => {dispatch({type: 'visit', id: j.id}); browse();}}>{j.title} <span aria-hidden="true">↗</span></button><small>{j.employer} · {j.location}</small></li>)}</ul>}
           <button className={s.quietButton} onClick={browse}>Browse encounters</button>
         </section> : <>
           <div className={s.filters} role="group" aria-label="Encounter category">{filters.map(filter => <button key={filter} aria-pressed={state.filter === filter} onClick={() => {dispatch({type: 'filter', filter}); setFeedback('');}}>{filter}</button>)}</div>
-          {job ? <EncounterCard job={job} saved={state.saved.includes(job.id)} onToggle={() => {
+          {job ? <EncounterCard direction={direction} job={job} saved={state.saved.includes(job.id)} onToggle={() => {
             dispatch({type: 'toggle', id: job.id});
             setFeedback(state.saved.includes(job.id) ? `${job.title} removed from your party.` : `${job.title} recruited to your session party. No application sent.`);
           }} onMove={move} /> : <div className={s.empty}><h2>No encounters in this category.</h2><p>Try another category to continue exploring.</p><button className={s.quietButton} onClick={() => dispatch({type: 'filter', filter: 'All encounters'})}>Reset to all encounters</button></div>}

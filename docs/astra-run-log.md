@@ -33,6 +33,7 @@ Next verify Phase 1 on the relay host and review the four HELD migrations. Indep
 GitHub DNS still unavailable. Local main remains 08091cf. Docker socket unavailable, loopback EPERM, Chromium failed to launch, free disk 6.4 GB. CI unknown, deploy none, production unverified. Keep all four migrations HELD. Last preserved Phase 1 code 3c5961f, review notes f89fc3c and shell 42b1148.
 
 10. astra/first-step on 42b1148. Skippable track and role selection uses the existing fictional plan action. Outside the sandbox an explicit link opens filtered Discover. Today prioritizes live deadlines before preparation and avoids blocked items. Extended the deadline assertion to check both the agenda and the next action. 34 focused tests, lint and typecheck passed. New signup browser checks written, unrun. Next complete the visual pass over the role deck, Prepare and Operations.
+11. astra/quest-workflows on 261e84e. Track-specific details, card drag feedback and cancellation, clearer cross-route vocabulary, focus recovery on failed saves and larger sorting controls. 154 focused checks and typecheck passed. Re-ran all six live discovery UI tests with an explicit failed-save focus assertion, all passed. Pointer and visual browser checks pending. Next address local password recovery.
 
 ## Historical checkpoint · 2026-12-16
 

@@ -174,3 +174,13 @@
   .desk button { border:1px solid ButtonText; }
   .filters button[aria-pressed=true] { border-bottom:4px solid Highlight; }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  :global([data-style=expressive]) .card { transform:translateX(var(--drag,0)); transition:transform 185ms cubic-bezier(.23,1,.32,1); }
+  :global([data-style=expressive]) .card[data-dragging=true] { transition:none; cursor:grabbing; }
+  .cardInner[data-entry=left] { animation-name:arriveLeft; }
+}
+@keyframes arriveLeft { from {opacity:.45;transform:translateX(-12px) rotate(-.5deg);} to {opacity:1;transform:none;} }
+.roster li { border-inline-start:3px solid var(--cut); padding-inline:14px; margin-block:10px; background:var(--cos-control-dark); }
+.roster li button { font:800 21px/1.3 var(--cos-font-editorial); }
+.roster li small { font-size:13px; line-height:1.5; }

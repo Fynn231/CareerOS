@@ -5,14 +5,19 @@ import { isInteractive, swipeDirection } from './interaction';
 import { EncounterArt } from './EncounterArt';
 import s from './QuestDeck.module.css';
 
-export function EncounterCard({ job, saved, onToggle, onMove }: {
-  job: Encounter; saved: boolean; onToggle: () => void; onMove: (delta: number) => void;
+export function EncounterCard({ job, saved, onToggle, onMove, direction }: {
+  direction: number; job: Encounter; saved: boolean; onToggle: () => void; onMove: (delta: number) => void;
 }) {
   const gesture = useRef<{ id: number; x: number; y: number; vertical: boolean } | null>(null);
+  function reset(element:HTMLElement) {
+    gesture.current = null;
+    element.style.removeProperty('--drag');
+    delete element.dataset.dragging;
+  }
   return <div className={s.cardStage}><article className={s.card} data-testid="quest-card" data-category={job.category} tabIndex={0} aria-label={`${job.title} encounter card. Use left and right arrows or swipe to browse.`}
     onPointerDown={e => {
       if (isInteractive(e.target) || e.button !== 0 || e.isPrimary === false) return;
-      if (gesture.current) { gesture.current = null; return; }
+      if (gesture.current) { reset(e.currentTarget); return; }
       gesture.current = {id: e.pointerId, x: e.clientX, y: e.clientY, vertical: false};
       e.currentTarget.setPointerCapture?.(e.pointerId);
     }}
@@ -20,17 +25,21 @@ export function EncounterCard({ job, saved, onToggle, onMove }: {
       const g = gesture.current;
       if (!g || g.id !== e.pointerId) return;
       if (Math.abs(e.clientY - g.y) > 12 && Math.abs(e.clientY - g.y) >= Math.abs(e.clientX - g.x)) g.vertical = true;
+      if (g.vertical) { reset(e.currentTarget); return; }
+      const x=Math.max(-14,Math.min(14,(e.clientX-g.x)*.2));
+      e.currentTarget.dataset.dragging='true';
+      e.currentTarget.style.setProperty('--drag',x+'px');
     }}
-    onPointerCancel={() => {gesture.current = null;}}
-    onLostPointerCapture={() => {gesture.current = null;}}
+    onPointerCancel={e=>reset(e.currentTarget)}
+    onLostPointerCapture={e=>reset(e.currentTarget)}
     onPointerUp={e => {
       const g = gesture.current;
-      gesture.current = null;
+      reset(e.currentTarget);
       if (!g || g.id !== e.pointerId || g.vertical || isInteractive(e.target)) return;
-      const direction = swipeDirection(e.clientX - g.x, e.clientY - g.y);
-      if (direction) onMove(direction);
+      const swipe = swipeDirection(e.clientX - g.x, e.clientY - g.y);
+      if (swipe) onMove(swipe);
     }}>
-    <div key={job.id} className={s.cardInner}>
+    <div key={job.id} data-entry={direction<0?"left":"right"} className={s.cardInner}>
       <div className={s.cardTop}><span>{job.category === 'Heroes' ? '◇ Hero encounter' : job.category === 'Side quests' ? '⌖ Side quest' : '✦ Final boss'}</span><span>Fictional role</span></div>
       <div className={s.art}><EncounterArt category={job.category} track={job.track} /></div>
       <div className={s.cardCopy}>
