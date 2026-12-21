@@ -63,20 +63,20 @@ version has breaking changes.
 
 ## 4. Feature status
 
-### Local review stack · 2026-12-18
+### Local review stack · 2026-12-20
 
-This table describes unpublished changes over local base 08091cf. The original merged baseline follows. A local candidate still needs the exact-head gates, an independent review, a real sandbox run and owner approval for any hosted changes. See [verification and review order](evidence/2026-12-18-relay/README.md).
+This table describes unpublished changes over local base 08091cf. The original merged baseline follows. A local candidate still needs the exact-head gates, an independent review, a real sandbox run and owner approval for any hosted changes. See [current verification](evidence/2026-12-20-readiness/README.md) and [earlier review order](evidence/2026-12-18-relay/README.md).
 
 | Area | State on this stack | Remaining verification |
 | --- | --- | --- |
-| Prepare and policy | Owner checklist, versioned facts and rules, claim review and résumé ID checks in Operations and Today | Real owner sessions, race tests and stale tabs |
+| Prepare and policy | Atomic readiness check, versioned facts and rules, claim review and stale field or résumé checks in Prepare, Operations, Today and fictional submission | PostgREST, parallel connections and real stale tabs |
 | Import | One PostgreSQL transaction, including receipt records | PostgREST and real export round trip |
 | Front door | Two display modes, original guides, quick start, ranked next step, keyboard recovery, isolated password reset | Desktop, tablet, phone, real local Auth and human accessibility |
 | Drafts | Two offline mock planners, exact confirmed evidence, résumé comparison, separate advisory rubrics | Owner writing and PDF review. No real model or delivery |
 | Qualification | Searchable source passages. Saved-only requirements stay unknown | Verify against a fictional job on the running stack |
 | Progress and outcomes | Explicit report or receipt, 20 XP once per main-track application. Confirmed counts need evidence. Grouped milestones with a ten-record rate threshold | Review the held ledger and permission boundaries |
 | Local simulation | Scoped grants, assisted stop, isolated SQL transaction, separate receipt capture and retry | Owner-operated fictional journey, concurrency, expiry and recovery. No real portal adapter |
-| Release | Six HELD migrations and a separate disposable fixture | No push, CI, deployment or production verification |
+| Release | Seven HELD migrations and a separate disposable fixture | No push, CI, deployment or production verification |
 
 ### Historical merged baseline at specification time
 
