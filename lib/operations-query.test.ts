@@ -46,6 +46,12 @@ describe('loadOperationsRecords', () => {
     const r = await loadOperationsRecords(client({ data: [app()], count: 9 }, { data: [ev({ application_id: 'zzz' })], count: 1 }), 'o');
     expect(r.complete).toBe(false); expect(r.events).toEqual([]);
   });
+  it.each([null, [], {city:0}, {city:'Bay'}, {city:1.1}, {'not a key':1}])('rejects malformed revision references %j', async fields => {
+    const result = await loadOperationsRecords(client({data:[app()],count:1},
+      {data:[ev({kind:'prepared',detail:{fields}})],count:1}), 'owner-1');
+    expect(result.available).toBe(false);
+    expect(result.apps).toBeNull();
+  });
   it('never throws', async () => {
     const r = await loadOperationsRecords({ from: () => { throw new Error('boom'); } }, 'o');
     expect(r.error).toBeTruthy();

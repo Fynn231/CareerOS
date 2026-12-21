@@ -11,6 +11,8 @@ Phase 4, defect review. astra/atomic-readiness on 6c3cfc2. Found a check-then-wr
 
 GitHub DNS unavailable. Local origin/main still 08091cf. No PR, push, CI result, deployment, hosted change or production verification. Docker, loopback HTTP, worker binding and Chromium unavailable. About 4 GB free. Do not start the stack here.
 
+astra/field-review on c641689. Prepare, Operations, Today and simulation now check required field revisions on load. A correction reopens a fresh checklist, preserves only fact names and leaves unrelated jobs alone. Pending invitations keep priority. The fictional portal rechecks under the same lock, audits a denial and rolls back the reservation. The existing one-attempt test then succeeds after re-review. 53/53 focused checks passed, plus typecheck and browser script syntax. Added malformed record cases for full verification. Browser correction path unrun. Next verify the integrated commit and preserve evidence.
+
 ## Previous checkpoint · 2026-12-18
 
 Phase 4, tasks 22–25. Real acceptance paused at host capabilities. Instructions for independent review, self-review notes, the new runbook and per-commit resume instructions are in [the relay report](evidence/2026-12-18-relay/README.md). Latest code is astra/acceptance-review at 88b501a67644a12bdcc903e841bc18a27603e3c6, followed by documentation only on astra/relay-checkpoint. Initial base is the last locally verified origin/main 08091cf. No new remote verification, push, PR or merge. CI unknown, deploy none, production unverified. Six HELD migrations. The portal fixture stays outside the hosted chain.

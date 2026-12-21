@@ -19,7 +19,7 @@ export function nextAction(apps:TodayApplication[],today:string,attention:TodayA
   if (planned) return {label:'Prepare this job',line:planned.role+' · '+planned.company,href:'/workspace/prepare?application='+planned.id};
   const hold=attention?.blocked[0];
   if (hold) return {label:'Review a blocker',line:hold.title+' · '+hold.employer,
-    href:hold.group==='policy'?'/workspace/prepare?application='+hold.applicationId:'/workspace/operations/'+hold.applicationId};
+    href:hold.group==='policy'||hold.group==='facts'?'/workspace/prepare?application='+hold.applicationId:'/workspace/operations/'+hold.applicationId};
   if (queue.other.length) return {label:'Review saved jobs',line:'Choose a role to work on today.',href:'#today-group-2'};
   return {label:'Start with one job',line:'Choose a track and make your first plan.',href:'/workspace/prepare/tutorial'};
 }

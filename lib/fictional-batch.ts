@@ -33,6 +33,7 @@ export async function runFictionalBatch(items:LocalItem[], attempt:(item:LocalIt
         continue;
       }
       const reason:Record<string,string>={
+        review_fields:'A required fact changed. Review the form again in Prepare.',
         review_city:'Confirm your current city in My facts.', review_pdf:'Approve the selected PDF in Prepare.',
         wrong_resume:'Review the résumé in the permission.', not_ready:'Review readiness and open blockers in Prepare.',
         expired:'Permission expired.', revoked:'Permission revoked.', limit_reached:'Attempt limit reached.',

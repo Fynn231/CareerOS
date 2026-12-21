@@ -24,6 +24,6 @@ export async function saveFact(form: FormData): Promise<{ error?: string; messag
     if (saved.error?.code === '23505') return { error: 'This name or revision already exists. Reload and edit the latest version.' };
     if (saved.error || saved.data?.length !== 1 || saved.data[0].revision !== row.revision) throw Error();
   } catch { return { error: 'Save unconfirmed. Reload before retrying.' }; }
-  revalidatePath('/workspace/prepare');
+  for (const path of ['/workspace/prepare','/workspace/today','/workspace/operations','/workspace/simulation']) revalidatePath(path);
   return { message: 'Fact saved.' };
 }

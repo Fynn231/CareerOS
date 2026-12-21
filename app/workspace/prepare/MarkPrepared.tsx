@@ -6,15 +6,15 @@ import { reviewFields, reviewPreparation } from '@/lib/preparation-review';
 import { markPrepared, type PreparedResult } from './prepared-action';
 import s from './PrepareWorkspace.module.css';
 
-type Props = { facts: FactVersion[]; applicationId: string; documentId: string; again: boolean };
+type Props = { previousKeys?:string[]; facts: FactVersion[]; applicationId: string; documentId: string; again: boolean };
 
-export function MarkPrepared({ facts, applicationId, documentId, again }: Props) {
+export function MarkPrepared({ previousKeys, facts, applicationId, documentId, again }: Props) {
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<PreparedResult>({});
   const [fields, setFields] = useState('');
   const [legal, setLegal] = useState('');
   const review = reviewPreparation(fields, legal, !!documentId);
-  const [keys, setKeys] = useState('');
+  const [keys, setKeys] = useState(previousKeys?.join(',') ?? '');
   const { check, versions } = reviewFields(keys, facts);
   const ready = review.ready && check.ready;
   async function run() {
@@ -45,7 +45,7 @@ export function MarkPrepared({ facts, applicationId, documentId, again }: Props)
         <input className={s.textarea} maxLength={500} placeholder="city, email" disabled={pending}
           value={keys} onChange={e => { setKeys(e.target.value); setFields(''); setResult({}); }}/>
       </label>
-      <p>Enter names from My facts to check individual fields for this job. Review the remaining questions yourself.</p>
+      <p>Enter names from My facts to check individual fields for this job. CareerOS saves the names and version numbers you review. Keep your answers on the form.</p>
       {check.fields.map(f => <p key={f.key}>{f.label} · {f.state === 'filled' ? 'Confirmed value available' : 'Add or confirm this field in My facts.'}</p>)}
       <label>Required questions
         <select value={fields} disabled={pending} onChange={e => { setFields(e.target.value); setResult({}); }}>

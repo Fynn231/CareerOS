@@ -36,7 +36,7 @@ class Query {
     return this;
   }
   order(column: string, options: { ascending: boolean }) {
-    this.sort = ' order by ' + name(column) + (options.ascending ? ' asc' : ' desc');
+    this.sort += (this.sort ? ',' : ' order by ') + name(column) + (options.ascending ? ' asc' : ' desc');
     return this;
   }
   limit(n: number) { this.cap = n; return this; }

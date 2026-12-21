@@ -40,6 +40,12 @@ begin
     ) for update;
   if not found then problem:='unknown_fixture'; end if;
   perform 1 from public.application_resume_selections where application_id=p_job and owner_id=caller for update;
+  perform pg_advisory_xact_lock(hashtextextended(caller::text, 20261220));
+  if problem is null and not public.review_fields_current((
+    select coalesce(detail->'fields','{}') from public.application_events
+    where owner_id=caller and application_id=p_job and kind='prepared'
+    order by occurred_at desc,id desc limit 1
+  )) then problem:='review_fields'; end if;
   select * into city from public.candidate_facts where owner_id=caller and key='city' order by revision desc limit 1;
   select * into doc from public.resume_documents where owner_id=caller and id=p_document for share;
   if problem is null and (city.revision is null or city.revision is distinct from p_city_revision

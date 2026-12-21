@@ -67,6 +67,16 @@ it('runs a disposable fictional portal from prepared job through independent rec
     await policy(1,'hold');
     expect((await submit(grant)).decision).toContain('policy_block:');
     await policy(2,'disabled');
+    const field = (rev:number)=>db.query("insert into candidate_facts(owner_id,key,revision,value,category,provenance) values ($1,'district',$2,'East','field','owner_confirmed')",[owner,rev]);
+    const review = (district:number)=>db.query<{status:string}>('select public.record_prepared($1,$2,$3,$4) status',
+      [job,doc.id,JSON.stringify({district}),JSON.stringify([{ruleId:rule,version:2}])]);
+    await field(1);
+    expect((await review(1)).rows[0].status).toBe('recorded');
+    await field(2);
+    expect((await submit(grant)).decision).toBe('review_fields');
+    expect((await db.query("select decision from simulation_audit where authorization_id=$1 and decision in ('review_fields','reserved')",[grant])).rows)
+      .toEqual([{decision:'review_fields'}]);
+    expect((await review(2)).rows[0].status).toBe('recorded');
     expect(await status()).toBe('ready');
     expect((await db.query('select * from sandbox_receipts')).rows).toHaveLength(0);
     // Exercise both real actions through the same in-process SQL functions.

@@ -60,6 +60,6 @@ export async function markPrepared(form: FormData): Promise<PreparedResult> {
     if (result.data === 'changed') return { error: 'The job, résumé, facts or instructions changed. Reload and review them again.' };
     if (result.data !== 'recorded') return { error: 'Not marked ready. Reload and try again.' };
   } catch { return { error: 'The result could not be confirmed. Reload before retrying.' }; }
-  for (const path of ['/workspace/prepare', '/workspace/operations', '/workspace/today']) revalidatePath(path);
+  for (const path of ['/workspace/prepare', '/workspace/operations', '/workspace/today', '/workspace/simulation']) revalidatePath(path);
   return { message: 'Marked ready to submit. Nothing was sent to any employer, and it does not count as confirmed.' };
 }

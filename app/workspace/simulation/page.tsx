@@ -7,7 +7,7 @@ import { getVerifiedUser } from '@/lib/supabase/server';
 import { loadOperationsRecords } from '@/lib/operations-query';
 import { deriveStatus } from '@/lib/application-records';
 import { loadPolicies } from '@/lib/operating-policy-server';
-import { evaluatePolicy } from '@/lib/operating-policy';
+import { assessPreparation } from '@/lib/policy-queue';
 import { loadLibrary } from '@/lib/resume-library-server';
 import { currentFacts, usable } from '@/lib/candidate-facts';
 import { loadReviews } from '@/lib/resume-reviews';
@@ -37,9 +37,9 @@ export default async function Simulation() {
   const now=new Date();
   const complete=records.complete && policies && library.available && !grants.error &&
     grants.data?.length===grants.count && !audit.error;
-  const options=(records.apps??[]).flatMap(a=>{
+  const options=(assessPreparation(records,policies,now).apps??[]).flatMap(a=>{
     const doc=library.documents?.find(d=>d.id===a.selectedResumeId);
-    if (!doc || deriveStatus(a,records.events)!=='ready' || !evaluatePolicy(policies,a.id,doc.id,now).allowed) return [];
+    if (!doc || deriveStatus(a,records.events)!=='ready') return [];
     return [{key:a.id+'/'+doc.id,label:a.employer+' · '+a.title+' · '+doc.friendly_name+' — '+doc.version_label}];
   });
   const city=currentFacts(policies?.facts??[]).find(f=>f.key==='city' && f.category==='field' && usable(f));
