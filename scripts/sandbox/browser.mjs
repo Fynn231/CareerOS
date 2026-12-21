@@ -145,7 +145,7 @@ async function run() {
     const facts = page.locator('details').filter({ hasText: 'New fact' });
     await facts.getByLabel(/Short name/).fill('city');
     await facts.getByLabel('Value', { exact: true }).fill('North Bay');
-    await facts.getByLabel('Source', { exact: true }).selectOption('owner_confirmed');
+    await facts.getByRole('combobox',{name:'Source',exact:true}).selectOption('owner_confirmed');
     await facts.getByRole('button', { name: 'Save fact' }).click();
     await page.getByText('city · Form field · v1', { exact: true }).waitFor();
     await go(prepare);
@@ -160,9 +160,9 @@ async function run() {
       if (!await summary.evaluate(el=>el.parentElement.open)) await summary.click();
       const editor = page.locator('form').filter({has:page.getByText('New fact',{exact:true})});
       await editor.getByLabel(/Short name/).fill(key);
-      await editor.getByLabel('Type',{exact:true}).selectOption('statement');
+      await editor.getByRole('combobox',{name:'Type',exact:true}).selectOption('statement');
       await editor.getByLabel('Value',{exact:true}).fill(value);
-      await editor.getByLabel('Source',{exact:true}).selectOption('owner_confirmed');
+      await editor.getByRole('combobox',{name:'Source',exact:true}).selectOption('owner_confirmed');
       await editor.getByRole('button',{name:'Save fact'}).click();
       await page.getByText(key+' · Statement · v1',{exact:true}).waitFor();
     }
@@ -179,7 +179,7 @@ async function run() {
     assert.equal(await body.inputValue(),'');
     await page.getByText(/^My facts · 4$/).waitFor();
     await page.getByText(/^Standing instructions · 0 active/).click();
-    await page.getByLabel('Rule', { exact:true }).selectOption('hold');
+    await page.getByRole('combobox',{name:'Rule',exact:true}).selectOption('hold');
     await page.getByLabel('Reason shown if blocked').fill('Check the fictional posting');
     await page.getByRole('button', { name:'Save instruction' }).click();
     await page.getByRole('alert').filter({hasText:'Paused by your instruction.'}).waitFor();
@@ -197,7 +197,7 @@ async function run() {
     await page.getByText(/^Standing instructions · 1 active/).click();
     await page.getByText('This job · Check the fictional posting · v1', {exact:true}).click();
     const correction = page.locator('form').filter({hasText:'New version'});
-    await correction.getByLabel('Rule',{exact:true}).selectOption('disabled');
+    await correction.getByRole('combobox',{name:'Rule',exact:true}).selectOption('disabled');
     await correction.getByRole('button',{name:'Save new version'}).click();
     await page.getByText(/^Standing instructions · 0 active/).waitFor();
     await go(prepare);
@@ -217,11 +217,11 @@ async function run() {
     await letter.fill('');
     const ready = page.getByRole('button', { name: 'Mark ready to submit' });
     assert(await ready.isDisabled());
-    await page.getByLabel('Required questions', { exact: true }).selectOption('reviewed');
-    await page.getByLabel('Legal attestations', { exact: true }).selectOption('waiting');
+    await page.getByRole('combobox',{name:'Required questions',exact:true}).selectOption('reviewed');
+    await page.getByRole('combobox',{name:'Legal attestations',exact:true}).selectOption('waiting');
     assert(await ready.isDisabled());
     await page.getByText(/always answered by the owner/).waitFor();
-    await page.getByLabel('Legal attestations', { exact: true }).selectOption('none');
+    await page.getByRole('combobox',{name:'Legal attestations',exact:true}).selectOption('none');
     assert(await ready.isEnabled());
     await ready.click();
     await page.getByText(/Marked ready (?:to submit|with this résumé)/).first().waitFor();
@@ -242,7 +242,7 @@ async function run() {
     await page.getByText('city · Form field · v1',{exact:true}).click();
     const cityEditor = page.locator('form').filter({has:page.locator('input[name="key"][value="city"]')});
     await cityEditor.getByLabel('Value',{exact:true}).fill('South Bay');
-    await cityEditor.getByLabel('Source',{exact:true}).selectOption('owner_confirmed');
+    await cityEditor.getByRole('combobox',{name:'Source',exact:true}).selectOption('owner_confirmed');
     await cityEditor.getByRole('button',{name:'Save correction'}).click();
     await page.getByText(/A required fact changed after your last review/).waitFor();
     await go('/workspace/operations');
@@ -250,13 +250,13 @@ async function run() {
     await go('/workspace/today');
     await page.getByRole('link',{name:'Review facts',exact:true}).click();
     assert.equal(await keys.inputValue(),'city');
-    assert.equal(await page.getByLabel('Required questions',{exact:true}).inputValue(),'');
-    assert.equal(await page.getByLabel('Legal attestations',{exact:true}).inputValue(),'');
+    assert.equal(await page.getByRole('combobox',{name:'Required questions',exact:true}).inputValue(),'');
+    assert.equal(await page.getByRole('combobox',{name:'Legal attestations',exact:true}).inputValue(),'');
     const repeat = page.getByRole('button',{name:'Mark ready with this résumé'});
     assert(await repeat.isDisabled());
     await capture('04-fact-correction');
-    await page.getByLabel('Required questions',{exact:true}).selectOption('reviewed');
-    await page.getByLabel('Legal attestations',{exact:true}).selectOption('none');
+    await page.getByRole('combobox',{name:'Required questions',exact:true}).selectOption('reviewed');
+    await page.getByRole('combobox',{name:'Legal attestations',exact:true}).selectOption('none');
     await repeat.click();
     await page.getByText(/Marked ready (?:to submit|with this résumé)/).first().waitFor();
     await go(prepare);
@@ -413,7 +413,7 @@ async function run() {
     await signOut();
     await signIn('guest@example.test', env.SANDBOX_PASSWORD_GUEST);
     await go(guestRole);
-    await page.getByRole('heading', { name: 'Paper Comet Transit' }).waitFor();
+    await page.getByRole('heading', { name: 'Paper Comet Transit', exact: true }).waitFor();
     await capture('08-guest-restored');
     await signOut();
     if (refused) findings.push('Non-local browser requests blocked: ' + refused);
