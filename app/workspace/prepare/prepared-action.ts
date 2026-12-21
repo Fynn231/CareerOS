@@ -1,6 +1,5 @@
 "use server";
 
-import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { assertSameOrigin } from '@/lib/security/same-origin';
 import { getVerifiedUser } from '@/lib/supabase/server';
@@ -30,7 +29,7 @@ export async function markPrepared(form: FormData): Promise<PreparedResult> {
     const selection = await client.from('application_resume_selections').select('resume_document_id').eq('application_id', id).eq('owner_id', user.id).maybeSingle();
     if (selection.error) return { error: 'The saved résumé could not be read. Reload and try again.' };
     if (!selection.data?.resume_document_id) return { error: 'Save a résumé choice first, then mark this job ready.' };
-    const doc = await client.from('resume_documents').select('id, friendly_name, version_label').eq('id', selection.data.resume_document_id).eq('owner_id', user.id).maybeSingle();
+    const doc = await client.from('resume_documents').select('id').eq('id', selection.data.resume_document_id).eq('owner_id', user.id).maybeSingle();
     if (doc.error || !doc.data) return { error: 'The saved résumé could not be read. Reload and try again.' };
 
     if (singleValue(form, 'documentId') !== doc.data.id) {
@@ -46,26 +45,20 @@ export async function markPrepared(form: FormData): Promise<PreparedResult> {
     if (form.getAll('keys').length !== 1 || typeof form.get('keys') !== 'string' || keys.length > 500) {
       return { error: 'Review the required fields again.' };
     }
-    if (keys.trim()) {
-      const facts = snapshot.facts;
-      const { check, versions } = reviewFields(keys, currentFacts(facts));
-      if (!check.ready || versions !== singleValue(form, 'versions')) {
-        return { error: 'A required field is missing, unconfirmed or changed. Review My facts.' };
-      }
+    const { check, versions, fields } = reviewFields(keys, currentFacts(snapshot.facts));
+    if (!check.ready || versions !== singleValue(form, 'versions')) {
+      return { error: 'A required field is missing, unconfirmed or changed. Review My facts.' };
     }
 
-    const label = [...`${doc.data.friendly_name} — ${doc.data.version_label}`].slice(0, 120).join('');
-    // The latest "prepared" event is the record. Marking again is a no-op only when it already names this résumé,
-    // so switching résumés and back records the current one instead of claiming nothing changed.
-    const latest = await client.from('application_events').select('resume_document_id').eq('owner_id', user.id).eq('application_id', id)
-      .eq('kind', 'prepared').order('occurred_at', { ascending: false }).limit(1);
-    if (latest.error || !Array.isArray(latest.data)) return { error: 'Not marked ready. Reload and try again.' };
-    if (latest.data[0]?.resume_document_id === doc.data.id) return { message: 'Already marked ready with this résumé. Nothing changed.' };
-    const inserted = await client.from('application_events').insert({
-      application_id: id, owner_id: user.id, kind: 'prepared', source: 'manual',
-      dedupe_key: `prepared:${id}:${doc.data.id}:${randomUUID()}`, resume_document_id: doc.data.id, resume_version_label: label, detail: { policy: policy.checked },
-    }).select('id');
-    if (inserted.error || inserted.data?.length !== 1) return { error: 'Not marked ready. Reload and try again.' };
+    // Check again under database locks, including when the same file was already marked.
+    const result = await client.rpc('record_prepared', {
+      p_job: id, p_document: doc.data.id, p_fields: fields, p_rules: policy.checked,
+    });
+    if (result.error) return { error: 'Not marked ready. Reload and try again.' };
+    if (result.data === 'already') return { message: 'Already marked ready with this résumé. Nothing changed.' };
+    if (result.data === 'blocked') return { error: 'Check the latest blocker or outcome in Operations before marking ready.' };
+    if (result.data === 'changed') return { error: 'The job, résumé, facts or instructions changed. Reload and review them again.' };
+    if (result.data !== 'recorded') return { error: 'Not marked ready. Reload and try again.' };
   } catch { return { error: 'The result could not be confirmed. Reload before retrying.' }; }
   for (const path of ['/workspace/prepare', '/workspace/operations', '/workspace/today']) revalidatePath(path);
   return { message: 'Marked ready to submit. Nothing was sent to any employer, and it does not count as confirmed.' };
