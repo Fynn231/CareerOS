@@ -91,3 +91,24 @@ it('flags specific pasted sentences without rewriting or saving and clears draft
  await user.selectOptions(screen.getByLabelText('Saved job'),other.id);
  expect(letter()).toHaveValue('');
 });
+
+it('restores only the names on a stale review and requires fresh human checks',async()=>{
+ const user=userEvent.setup();
+ const props={applications:[app],documents:[doc],selections:[{application_id:app.id,resume_document_id:doc.id}],
+   initialApplication:app.id,available:true,error:null,prepared:{[app.id]:doc.id},recheck:{[app.id]:['city']}};
+ const {rerender}=render(<PrepareWorkspace {...props} history={[{key:'city',revision:2,value:'Bay',category:'field',provenance:'document'}]}/>);
+ expect(screen.getByText(/A required fact changed/)).toBeInTheDocument();
+ expect(screen.queryByText('Marked ready with this résumé.')).not.toBeInTheDocument();
+ expect(screen.getByLabelText(/Required fact names/)).toHaveValue('city');
+ const repeat=()=>screen.getByRole('button',{name:'Mark ready with this résumé'});
+ await user.selectOptions(screen.getByLabelText('Required questions'),'reviewed');
+ await user.selectOptions(screen.getByLabelText('Legal attestations'),'none');
+ expect(repeat()).toHaveAttribute('aria-disabled','true');
+ rerender(<PrepareWorkspace {...props} history={[{key:'city',revision:3,value:'Bay',category:'field',provenance:'owner_confirmed'}]}/>);
+ expect(screen.getByLabelText('Required questions')).toHaveValue('');
+ expect(screen.getByLabelText('Legal attestations')).toHaveValue('');
+ expect(repeat()).toHaveAttribute('aria-disabled','true');
+ await user.selectOptions(screen.getByLabelText('Required questions'),'reviewed');
+ await user.selectOptions(screen.getByLabelText('Legal attestations'),'none');
+ expect(repeat()).toHaveAttribute('aria-disabled','false');
+});

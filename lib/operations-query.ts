@@ -71,10 +71,19 @@ function toEvent(value: unknown, known: Set<string>): RecordEvent | null | 'skip
   if (!nullableStr(r.dedupe_key) || !nullableStr(r.deadline_at) || !nullableStr(r.deadline_tz) || !nullableStr(r.completed_at) || !nullableStr(r.resume_version_label)) return null;
   if (r.deadline_at !== null && !isTimestamp(r.deadline_at)) return null;
   if (!known.has(r.application_id)) return 'skip';
+  let reviewedFields: Record<string,number> | undefined;
+  if (r.kind === 'prepared' && r.detail && typeof r.detail === 'object' && 'fields' in r.detail) {
+    const fields = r.detail.fields;
+    if (!fields || typeof fields !== 'object' || Array.isArray(fields) ||
+        !Object.entries(fields).every(([key,n]) => /^[a-z][a-z0-9_-]{0,39}$/.test(key) &&
+          typeof n === 'number' && Number.isSafeInteger(n) && n > 0)) return null;
+    reviewedFields = fields as Record<string,number>;
+  }
   return {
     id: str(r.id) ? r.id : undefined, applicationId: r.application_id, kind: r.kind, occurredAt: r.occurred_at, dedupeKey: r.dedupe_key,
     deadlineAt: r.deadline_at, deadlineTz: r.deadline_tz, completedAt: r.completed_at,
     resumeDocumentId: str(r.resume_document_id) ? r.resume_document_id : null,
+    ...(reviewedFields && {reviewedFields}),
     detail: detailOf(r.detail), resumeVersion: r.resume_version_label,
   };
 }
@@ -85,7 +94,7 @@ export async function loadOperationsRecords(client: Client, ownerId: string): Pr
       .select(APP_COLUMNS, { count: 'exact' }).eq('owner_id', ownerId).order('updated_at', { ascending: false }).limit(OPERATIONS_ROW_LIMIT);
     if (appRes.error) return isMissingSchema(appRes.error) ? unavailable() : failure();
     const eventRes = await (client.from('application_events') as Builder)
-      .select(EVENT_COLUMNS, { count: 'exact' }).eq('owner_id', ownerId).order('occurred_at', { ascending: true }).limit(OPERATIONS_ROW_LIMIT);
+      .select(EVENT_COLUMNS, { count: 'exact' }).eq('owner_id', ownerId).order('occurred_at', { ascending: true }).order('id', { ascending: true }).limit(OPERATIONS_ROW_LIMIT);
     if (eventRes.error) return isMissingSchema(eventRes.error) ? unavailable() : failure();
     if (!Array.isArray(appRes.data) || !Array.isArray(eventRes.data)) return failure();
 
