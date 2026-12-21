@@ -53,3 +53,62 @@ it('offers Mark ready only until it is recorded for the saved résumé, and says
  expect(screen.getByRole('status')).toHaveTextContent('not the one saved now');
  expect(screen.getByRole('button',{name:'Mark ready with this résumé'})).toBeInTheDocument();
 });
+
+it('keeps outstanding attestations blocked and resets review across job changes', async () => {
+ const user=userEvent.setup();
+ const other={...app,id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',company:'Delta'};
+ render(<PrepareWorkspace applications={[app,other]} documents={[doc]} selections={[app,other].map(a=>({application_id:a.id,resume_document_id:doc.id}))} initialApplication={app.id} available error={null}/>);
+ const ready=()=>screen.getByRole('button',{name:'Mark ready to submit'});
+ await user.selectOptions(screen.getByLabelText('Required questions'),'reviewed');
+ await user.selectOptions(screen.getByLabelText('Legal attestations'),'waiting');
+ expect(ready()).toHaveAttribute('aria-disabled','true');
+ await user.click(ready());
+ const {markPrepared}=await import('./prepared-action');
+ expect(markPrepared).not.toHaveBeenCalled();
+ await user.selectOptions(screen.getByLabelText('Legal attestations'),'personally-completed');
+ expect(ready()).toHaveAttribute('aria-disabled','false');
+ await user.selectOptions(screen.getByLabelText('Saved job'),other.id);
+ expect(ready()).toHaveAttribute('aria-disabled','true');
+ expect(screen.getByLabelText('Legal attestations')).toHaveValue('');
+});
+
+it('flags specific pasted sentences without rewriting or saving and clears drafts when switching jobs', async () => {
+ const user=userEvent.setup();
+ const other={...app,id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',company:'Delta'};
+ render(<PrepareWorkspace applications={[app,other]} documents={[doc]} selections={[]} initialApplication={app.id} available error={null}/>);
+ const draft='I love Delta. I have 10 years of experience.';
+ const letter=()=>screen.getByLabelText('Cover letter draft');
+ await user.click(letter());
+ await user.paste(draft);
+ await user.click(screen.getByRole('button',{name:'Check claims'}));
+ expect(screen.getByText('Names Delta, not Synthetic Co.')).toBeInTheDocument();
+ expect(screen.getByText('I have 10 years of experience.')).toBeInTheDocument();
+ expect(letter()).toHaveValue(draft);
+ await user.type(letter(),'!');
+ expect(screen.queryByText('I love Delta.')).toBeNull();
+ expect(m.save).not.toHaveBeenCalled();
+ expect(m.describe).not.toHaveBeenCalled();
+ await user.selectOptions(screen.getByLabelText('Saved job'),other.id);
+ expect(letter()).toHaveValue('');
+});
+
+it('restores only the names on a stale review and requires fresh human checks',async()=>{
+ const user=userEvent.setup();
+ const props={applications:[app],documents:[doc],selections:[{application_id:app.id,resume_document_id:doc.id}],
+   initialApplication:app.id,available:true,error:null,prepared:{[app.id]:doc.id},recheck:{[app.id]:['city']}};
+ const {rerender}=render(<PrepareWorkspace {...props} history={[{key:'city',revision:2,value:'Bay',category:'field',provenance:'document'}]}/>);
+ expect(screen.getByText(/A required fact changed/)).toBeInTheDocument();
+ expect(screen.queryByText('Marked ready with this résumé.')).not.toBeInTheDocument();
+ expect(screen.getByLabelText(/Required fact names/)).toHaveValue('city');
+ const repeat=()=>screen.getByRole('button',{name:'Mark ready with this résumé'});
+ await user.selectOptions(screen.getByLabelText('Required questions'),'reviewed');
+ await user.selectOptions(screen.getByLabelText('Legal attestations'),'none');
+ expect(repeat()).toHaveAttribute('aria-disabled','true');
+ rerender(<PrepareWorkspace {...props} history={[{key:'city',revision:3,value:'Bay',category:'field',provenance:'owner_confirmed'}]}/>);
+ expect(screen.getByLabelText('Required questions')).toHaveValue('');
+ expect(screen.getByLabelText('Legal attestations')).toHaveValue('');
+ expect(repeat()).toHaveAttribute('aria-disabled','true');
+ await user.selectOptions(screen.getByLabelText('Required questions'),'reviewed');
+ await user.selectOptions(screen.getByLabelText('Legal attestations'),'none');
+ expect(repeat()).toHaveAttribute('aria-disabled','false');
+});

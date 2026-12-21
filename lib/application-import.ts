@@ -73,7 +73,7 @@ export type PreviewRow = { row: number; label: PreviewLabel; reason: string; mat
 export type Preview = {
   rows: PreviewRow[];
   summary: {
-    confirmedMain: number; pendingConfirmation: number; blocked: number; ready: number;
+    confirmedMain: number; pendingConfirmation: number; blocked: number; ready: number; reviewResume: number;
     sideIncomeConfirmed: number; invalid: number; needsReview: number; notApplied: number; canCommit: boolean;
   };
 };
@@ -233,7 +233,7 @@ export function previewImport(rawRows: RawRow[], existing: ApplicationRecord[], 
     rows: out,
     summary: {
       confirmedMain: counts.confirmed, pendingConfirmation: counts.pendingConfirmation, blocked: counts.blocked,
-      ready: counts.ready, sideIncomeConfirmed: counts.sideIncomeConfirmed, invalid,
+      ready: counts.ready, reviewResume: counts.reviewResume, sideIncomeConfirmed: counts.sideIncomeConfirmed, invalid,
       notApplied, needsReview: out.filter(r => r.label === 'needs_review').length, canCommit: invalid === 0 && out.every(r => r.label !== 'needs_review'),
     },
   };

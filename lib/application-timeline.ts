@@ -10,7 +10,7 @@ export const KIND_LABEL: Record<EventKind, string> = {
 };
 export const STATUS_LABEL: Record<RecordStatus, string> = {
   confirmed: 'Confirmed', blocked: 'Blocked', pending_confirmation: 'Pending confirmation',
-  authorized: 'Authorized', ready: 'Ready', not_started: 'Not started', closed: 'Closed',
+  policy_hold: 'Policy hold', review_fields: 'Review facts', review_resume: 'Review résumé', authorized: 'Authorized', ready: 'Ready', not_started: 'Not started', closed: 'Closed',
 };
 
 export type TimelineEntry = {
@@ -62,7 +62,10 @@ export function buildTimeline(app: ApplicationRecord, all: RecordEvent[], now: D
   } else if (mine.some(e => e.kind === 'offer')) nextStep = 'An offer is recorded. Decide, and reply to the employer.';
   else if (status === 'confirmed') nextStep = 'Confirmed by an employer receipt or portal confirmation.';
   else if (status === 'pending_confirmation') nextStep = 'Marked applied, but no receipt yet. Record the employer receipt or portal confirmation when it arrives.';
+  else if (status === 'review_resume') nextStep = 'Open Prepare and review the current résumé. The last preparation does not match a saved document.';
   else if (status === 'ready' || status === 'authorized') nextStep = 'Prepared and ready to submit.';
   else nextStep = 'Not started. Prepare a résumé version when you are ready.';
+  if (status === 'review_fields') nextStep = (open ? nextStep + ' ' : '') + 'A required fact changed. Review the form again in Prepare.';
+  if (status === 'policy_hold') nextStep = (open ? nextStep + ' ' : '') + app.policyReason + ' Review instructions in Prepare.';
   return { status, nextStep, entries };
 }

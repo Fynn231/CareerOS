@@ -7,6 +7,7 @@ import { strict as assert } from 'node:assert';
 import { appOrigin, sandboxOrigin } from '../../lib/supabase/sandbox.mjs';
 import { accounts, resumePdf } from './fixtures.mjs';
 
+const roleOnCard = page => page.getByTestId('quest-role').innerText();
 let step = 'check disposable sandbox';
 async function run() {
   const env = parseEnv(readFileSync('.env.sandbox', 'utf8'));
@@ -36,6 +37,8 @@ async function run() {
     const folder = 'docs/evidence/' + stamp + '-sandbox';
     mkdirSync(folder, { recursive: true });
     const findings = [];
+    const AxeBuilder = process.env.CAREEROS_AXE === '1' ? (await import('@axe-core/playwright')).default : null;
+    const audits = [];
     const capture = async label => {
       assert.equal(new URL(page.url()).origin, appOrigin);
       assert.equal(await page.locator('input[type=password]').evaluateAll(inputs => inputs.some(el => el.value)), false);
@@ -68,6 +71,19 @@ async function run() {
       await page.waitForURL(appOrigin + '/workspace');
       if (email === accounts[0]) await page.locator('input[name=company][value="Lantern Vale Labs"]').first().waitFor();
     };
+    await go('/quest');
+    const display = page.getByRole('button',{name:'Professional mode'});
+    const guide = page.getByRole('img',{name:/Cloud Warden/});
+    await guide.waitFor();
+    const roleName = await page.getByTestId('quest-role').innerText();
+    await capture('00-expressive');
+    await display.click();
+    await guide.waitFor({state:'hidden'});
+    assert.equal(await display.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.getByTestId('quest-role').innerText(),roleName);
+    await capture('00-professional');
+    await display.click();
+    await guide.waitFor();
     await signIn();
     await go('/workspace/discover');
     await page.getByText('Local sandbox · Fictional listings').waitFor();
@@ -77,7 +93,17 @@ async function run() {
     await link.waitFor();
     const application = new URL(await link.getAttribute('href'), appOrigin).searchParams.get('application');
     assert.match(application, /^[0-9a-f-]{36}$/);
+    await page.waitForFunction(() => document.activeElement?.textContent === 'Prepare saved job');
     await capture('02-after-save');
+    await go('/workspace/discover');
+    const card = page.getByRole('article').filter({ hasText: 'CK-41' });
+    const duplicate = card.getByRole('button', {name:'Add to Today'});
+    await duplicate.focus();
+    await page.keyboard.press('Enter');
+    await card.getByRole('alert').filter({hasText:'Already saved.'}).waitFor();
+    await page.waitForFunction(() => document.activeElement?.textContent === 'Add to Today');
+    assert(await duplicate.evaluate(el => el === document.activeElement));
+    await capture('02-duplicate-focus');
     const prepare = '/workspace/prepare?application=' + application;
     await go('/workspace/today');
     await page.getByText(/Copper Kite Observatory/).first().waitFor();
@@ -99,14 +125,156 @@ async function run() {
     assert(bytes.equals(await file.body()));
     await go(prepare);
     await capture('03-before-selection');
+    await page.getByRole('link',{name:'Review qualification and relevance'}).click();
+    await page.getByText('Posting age unknown',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Use passage 1', exact:true}).click();
+    const skill = page.getByRole('group',{name:'Skills',exact:true});
+    assert.equal(await skill.getByLabel('Exact job quote').inputValue(),'Required: SQL.');
+    assert.equal(await skill.getByRole('checkbox').isChecked(),false);
+    await page.getByRole('button',{name:'Evaluate review'}).click();
+    await page.getByRole('heading',{name:'Overall: Unknown'}).waitFor();
+    await page.getByText('Saved description · unverified · Passage 1',{exact:true}).waitFor();
+    await capture('03-qualification-source');
+    await go(prepare);
     await page.getByLabel('Preparation resume').selectOption({ label: 'Orbit review — Release 2 (PDF)' });
     await page.getByRole('button', { name: 'Save selection' }).click();
     await page.getByText(/Current preparation selection: Orbit review/).waitFor();
     await go(prepare);
     assert.equal(await page.getByRole('link', { name: 'Download selected original' }).getAttribute('href'), filePath);
-    await page.getByRole('button', { name: 'Mark ready to submit' }).click();
-    await page.getByText(/Marked ready to submit/).waitFor();
+    await page.getByText(/^My facts · 0$/).click();
+    const facts = page.locator('details').filter({ hasText: 'New fact' });
+    await facts.getByLabel(/Short name/).fill('city');
+    await facts.getByLabel('Value', { exact: true }).fill('North Bay');
+    await facts.getByRole('combobox',{name:'Source',exact:true}).selectOption('owner_confirmed');
+    await facts.getByRole('button', { name: 'Save fact' }).click();
+    await page.getByText('city · Form field · v1', { exact: true }).waitFor();
+    await go(prepare);
+    await page.getByText(/^My facts · 1$/).click();
+    const story = [
+      ['reason','Copper Kite Observatory drew me to the operations analyst role because the team investigates gaps in nightly telescope reports.'],
+      ['story','When our night crew missed an alert, I helped restore the feed and wrote a short checklist for the next handoff.'],
+      ['value','I’d love to help shift leads explain what changed during the night and make the next report easier to trust.'],
+    ];
+    for (const [key,value] of story) {
+      const summary = page.locator('summary').filter({hasText:/^My facts ·/});
+      if (!await summary.evaluate(el=>el.parentElement.open)) await summary.click();
+      const editor = page.locator('form').filter({has:page.getByText('New fact',{exact:true})});
+      await editor.getByLabel(/Short name/).fill(key);
+      await editor.getByRole('combobox',{name:'Type',exact:true}).selectOption('statement');
+      await editor.getByLabel('Value',{exact:true}).fill(value);
+      await editor.getByRole('combobox',{name:'Source',exact:true}).selectOption('owner_confirmed');
+      await editor.getByRole('button',{name:'Save fact'}).click();
+      await page.getByText(key+' · Statement · v1',{exact:true}).waitFor();
+    }
+    await go(prepare);
+    await page.getByText('Build a draft from My facts',{exact:true}).click();
+    for (let i=0;i<story.length;i++) await page.locator('select[name=line'+i+']').selectOption(story[i][0]+':1');
+    await page.getByRole('button',{name:'Build draft',exact:true}).click();
+    await page.getByText(/Advisory writing score/).waitFor();
+    const body=page.getByLabel('Cover letter draft');
+    assert.equal(await body.inputValue(),['Dear Copper Kite Observatory team,',...story.map(pair=>pair[1])].join('\n\n'));
+    assert(await page.getByRole('button',{name:'Build draft',exact:true}).isDisabled());
+    await capture('03-owner-draft');
+    await go(prepare);
+    assert.equal(await body.inputValue(),'');
+    await page.getByText(/^My facts · 4$/).waitFor();
+    await page.getByText(/^Standing instructions · 0 active/).click();
+    await page.getByRole('combobox',{name:'Rule',exact:true}).selectOption('hold');
+    await page.getByLabel('Reason shown if blocked').fill('Check the fictional posting');
+    await page.getByRole('button', { name:'Save instruction' }).click();
+    await page.getByRole('alert').filter({hasText:'Paused by your instruction.'}).waitFor();
+    assert.equal(await page.getByRole('button', { name:/Mark ready/ }).count(), 0);
+    await go(prepare);
+    await go('/workspace/operations');
+    const held = page.getByRole('row').filter({hasText:'CK-41'});
+    await held.getByRole('link',{name:'Policy hold'}).waitFor();
+    assert.match(await held.innerText(),/Check the fictional posting/);
+    await go('/workspace/today');
+    await page.getByRole('link',{name:'Review instructions'}).waitFor();
+    await page.getByText(/Check the fictional posting/).first().waitFor();
+    await capture('03-instruction-hold');
+    await go(prepare);
+    await page.getByText(/^Standing instructions · 1 active/).click();
+    await page.getByText('This job · Check the fictional posting · v1', {exact:true}).click();
+    const correction = page.locator('form').filter({hasText:'New version'});
+    await correction.getByRole('combobox',{name:'Rule',exact:true}).selectOption('disabled');
+    await correction.getByRole('button',{name:'Save new version'}).click();
+    await page.getByText(/^Standing instructions · 0 active/).waitFor();
+    await go(prepare);
+    const keys = page.getByLabel(/Required fact names/);
+    await keys.fill('city, missing');
+    await page.getByText('missing · Add or confirm this field in My facts.', { exact: true }).waitFor();
+    await keys.fill('city');
+    await page.getByText('city · Confirmed value available', { exact: true }).waitFor();
+    const letter = page.getByLabel('Cover letter draft');
+    const draft = 'Dear [team],\nI have 17 years of experience.';
+    await letter.fill(draft);
+    await page.getByRole('button', { name: 'Check claims' }).click();
+    await page.getByText('Contains an unfilled placeholder.', { exact: true }).waitFor();
+    await page.getByText('17 years is not in your known facts.', { exact: true }).waitFor();
+    assert.equal(await letter.inputValue(), draft);
+    await capture('03-letter-review');
+    await letter.fill('');
+    const ready = page.getByRole('button', { name: 'Mark ready to submit' });
+    assert(await ready.isDisabled());
+    await page.getByRole('combobox',{name:'Required questions',exact:true}).selectOption('reviewed');
+    await page.getByRole('combobox',{name:'Legal attestations',exact:true}).selectOption('waiting');
+    assert(await ready.isDisabled());
+    await page.getByText(/always answered by the owner/).waitFor();
+    await page.getByRole('combobox',{name:'Legal attestations',exact:true}).selectOption('none');
+    assert(await ready.isEnabled());
+    await ready.click();
+    await page.getByText(/Marked ready (?:to submit|with this résumé)/).first().waitFor();
+    await go(prepare);
+    await page.getByText('Marked ready with this résumé.', { exact: true }).waitFor();
+    assert.equal(await page.getByRole('button', { name: /Mark ready/ }).count(), 0);
     await capture('04-prepared');
+    await go('/workspace/simulation');
+    const assisted=page.getByRole('region',{name:'Fictional application portal'});
+    await assisted.getByRole('button',{name:'Preview filled form'}).click();
+    assert.equal(await assisted.getByLabel('City from My facts').inputValue(),'North Bay');
+    assert(await assisted.getByRole('button',{name:'Submit to fictional portal'}).isDisabled());
+    assert.equal(await assisted.getByText(/Fictional receipt/).count(),0);
+    await capture('04-assisted-stop');
+    step = 'correct a required field and repeat the human checks';
+    await go(prepare);
+    await page.getByText(/^My facts · 4$/).click();
+    await page.getByText('city · Form field · v1',{exact:true}).click();
+    const cityEditor = page.locator('form').filter({has:page.locator('input[name="key"][value="city"]')});
+    await cityEditor.getByLabel('Value',{exact:true}).fill('South Bay');
+    await cityEditor.getByRole('combobox',{name:'Source',exact:true}).selectOption('owner_confirmed');
+    await cityEditor.getByRole('button',{name:'Save correction'}).click();
+    await page.getByText(/A required fact changed after your last review/).waitFor();
+    await go('/workspace/operations');
+    await held.getByRole('link',{name:'Review facts'}).waitFor();
+    await go('/workspace/today');
+    await page.getByRole('link',{name:'Review facts',exact:true}).click();
+    assert.equal(await keys.inputValue(),'city');
+    assert.equal(await page.getByRole('combobox',{name:'Required questions',exact:true}).inputValue(),'');
+    assert.equal(await page.getByRole('combobox',{name:'Legal attestations',exact:true}).inputValue(),'');
+    const repeat = page.getByRole('button',{name:'Mark ready with this résumé'});
+    assert(await repeat.isDisabled());
+    await capture('04-fact-correction');
+    await page.getByRole('combobox',{name:'Required questions',exact:true}).selectOption('reviewed');
+    await page.getByRole('combobox',{name:'Legal attestations',exact:true}).selectOption('none');
+    await repeat.click();
+    await page.getByText(/Marked ready (?:to submit|with this résumé)/).first().waitFor();
+    await go(prepare);
+    await page.getByLabel('Preparation resume').selectOption({ label: 'Systems support — Sandbox v1 (PDF)' });
+    await page.getByRole('button', { name: 'Save selection' }).click();
+    await page.getByText(/Current preparation selection: Systems support/).waitFor();
+    await go('/workspace/operations');
+    const changed = page.getByRole('row').filter({ hasText: 'CK-41' });
+    await changed.getByRole('link', {name:'Review résumé'}).waitFor();
+    await go('/workspace/today');
+    assert.equal(await page.locator('a[href="' + prepare + '"]').filter({hasText:'Review preparation'}).count(), 0);
+    await go(prepare);
+    await page.getByLabel('Preparation resume').selectOption({ label: 'Orbit review — Release 2 (PDF)' });
+    await page.getByRole('button', { name: 'Save selection' }).click();
+    await page.getByText('Marked ready with this résumé.', { exact:true }).waitFor();
+    await go('/workspace/today');
+    await page.locator('a[href="' + prepare + '"]').filter({hasText:'Review preparation'}).waitFor();
+    await go(prepare);
     await page.locator('input[name=appliedDate]').fill('2025-01-02');
     await page.locator('input[name=confirmed]').check();
     await page.getByRole('button', { name: /Confirm submission/ }).click();
@@ -114,6 +282,8 @@ async function run() {
     await go('/workspace/operations');
     const row = page.getByRole('row').filter({ hasText: 'CK-41' });
     await row.getByText('Pending confirmation', { exact: true }).waitFor();
+    const progress = page.getByRole('region',{name:'Career progress'});
+    await progress.getByText('Level 1 · 20 XP',{exact:true}).waitFor();
     await capture('05-pending');
     await page.locator('select[name=applicationId]').selectOption(application);
     await page.locator('select[name=kind]').selectOption('employer_receipt');
@@ -122,6 +292,7 @@ async function run() {
     await page.getByText(/Event recorded\./).waitFor();
     await go('/workspace/operations');
     await row.getByText('Confirmed', { exact: true }).waitFor();
+    await progress.getByText('Level 1 · 20 XP',{exact:true}).waitFor();
     await capture('06-confirmed');
     const backup = await context.request.get(appOrigin + '/api/export/applications', { maxRedirects: 0 });
     assert.equal(backup.status(), 200);
@@ -139,19 +310,59 @@ async function run() {
     await go('/workspace/operations');
     await row.getByText('Confirmed', { exact: true }).waitFor();
 
+    await progress.getByText('Level 1 · 20 XP',{exact:true}).waitFor();
     const routes = ['/', '/quest', '/tracker', '/prepare', '/login', '/workspace', '/workspace/discover',
       '/workspace/today', prepare, '/workspace/prepare/tutorial', '/workspace/qualification?application=' + application,
       '/workspace/operations', '/workspace/operations/' + application, '/workspace/import', '/workspace/resume-library',
-      '/workspace/resumes', '/workspace/contacts', '/workspace/help'];
+      '/workspace/resumes', '/workspace/contacts', '/workspace/simulation', '/workspace/help'];
     for (const [width, height] of [[1440,900], [768,1024], [390,844], [320,568]]) {
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const path of routes) {
         await go(path);
+        if (path === '/workspace/simulation') {
+          await page.getByRole('heading',{ name:'Simulation permissions', level:1 }).waitFor();
+          await page.getByText('No permissions recorded.', {exact:true}).waitFor();
+          assert.equal(await page.getByRole('checkbox', {name:/I allow only/}).isChecked(),false);
+        }
         const label = width + '-' + (path.split('?')[0].slice(1).replace(application, 'history').replaceAll('/', '-') || 'home');
         await page.keyboard.press('Tab');
         if (!await page.evaluate(() => document.activeElement?.matches(':focus-visible'))) findings.push(label + ' focus');
         await capture(label);
+        if (AxeBuilder) {
+          step = 'accessibility on ' + label;
+          const scan = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+          // Only rule identifiers and counts, never page HTML or account fields.
+          const issues = scan.violations.map(v => ({ rule:v.id, impact:v.impact, count:v.nodes.length }));
+          audits.push({label, issues, incomplete:scan.incomplete.map(v=>v.id)});
+          if (issues.length) findings.push(label + ' accessibility ' + issues.map(v=>v.rule).join(', '));
+          writeFileSync(folder + '/axe.json', JSON.stringify({head, audits}, null, 2));
+        }
+        if (path === '/quest') {
+          step = 'keyboard and reduced motion ' + label;
+          assert(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
+          const skip = page.getByRole('link',{name:'Skip to content'});
+          assert(await skip.evaluate(el => el === document.activeElement));
+          await page.keyboard.press('Enter');
+          assert.equal(await page.evaluate(() => document.activeElement?.id), 'careeros-content');
+          if (width < 1280) {
+            const menu = page.getByRole('button',{name:'Menu', exact:true});
+            await menu.focus();
+            await page.keyboard.press('Enter');
+            await page.keyboard.press('Tab');
+            assert(await page.evaluate(() => !!document.activeElement?.closest('#careeros-navigation')));
+            await page.keyboard.press('Escape');
+            assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+            assert(await menu.evaluate(el => el === document.activeElement));
+          }
+          const encounter = page.getByTestId('quest-card');
+          const before = await roleOnCard(page);
+          await encounter.focus();
+          await page.keyboard.press('ArrowRight');
+          assert.notEqual(await roleOnCard(page), before);
+          await page.keyboard.press('ArrowLeft');
+          assert.equal(await roleOnCard(page), before);
+        }
       }
     }
     await signOut();
@@ -166,6 +377,18 @@ async function run() {
     await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor();
     assert.equal(await page.locator('input[name=company][value="Copper Kite Observatory"]').count(), 0);
     assert.equal((await context.request.get(appOrigin + filePath, { maxRedirects: 0 })).status(), 404);
+    step = 'quick start for a new fictional account';
+    await go('/workspace/today');
+    await page.getByRole('link',{name:'Start with one job'}).click();
+    await page.getByRole('radio',{name:'Infrastructure', exact:true}).check();
+    await page.getByRole('radio',{name:/Infrastructure associate/}).check();
+    await capture('05-onboarding-before');
+    await page.getByRole('button',{name:'Add to Today'}).click();
+    await page.getByText(/Paper Comet Transit is on your list/).waitFor();
+    await page.getByRole('link',{name:'Open my plan'}).click();
+    await page.getByRole('region',{name:'Next action'}).getByText(/Paper Comet Transit/).waitFor();
+    await page.getByRole('region',{name:'Today',exact:true}).getByText('Paper Comet Transit',{exact:true}).waitFor();
+    await capture('06-onboarding-after');
     await signOut();
     step = 'guest creation';
     await page.getByRole('button', { name: 'Start as guest' }).click();
@@ -184,21 +407,21 @@ async function run() {
     await page.getByLabel('New sandbox password', { exact: true }).fill(env.SANDBOX_PASSWORD_GUEST);
     await page.getByLabel('Confirm sandbox password', { exact: true }).fill(env.SANDBOX_PASSWORD_GUEST);
     await page.getByRole('button', { name: 'Save sign-in' }).click();
-    // The action returns a success message, but the guest panel unmounts when the page refreshes, so the message is
-    // not reliably visible. Assert the real outcome instead: the guest panel closes. Persistence is proven by the
-    // sign-in and restored-record checks below.
+    await page.getByRole('status').filter({hasText:'Sign-in saved for this local account.'}).waitFor();
     await page.getByText('Keep your guest workspace').waitFor({ state: 'detached' });
+    await capture('07-guest-confirmed');
     await signOut();
     await signIn('guest@example.test', env.SANDBOX_PASSWORD_GUEST);
     await go(guestRole);
-    await page.getByRole('heading', { name: 'Paper Comet Transit' }).waitFor();
+    await page.getByRole('heading', { name: 'Paper Comet Transit', exact: true }).waitFor();
     await capture('08-guest-restored');
     await signOut();
     if (refused) findings.push('Non-local browser requests blocked: ' + refused);
     writeFileSync(folder + '/README.md', [
       '# Local sandbox browser evidence', '', 'Commit ' + head, 'Chromium ' + browser.version(),
       'Seeded sign-in, saved listing, selection, pending report, receipt, sign-out persistence, new signup and guest conversion checked.',
-      'Route captures use reduced motion and one Tab press. Review visuals, contrast, zoom, targets and assistive technology separately.',
+      'Route captures use reduced motion and keyboard focus. Review visuals, contrast, zoom, targets and assistive technology separately.',
+      AxeBuilder ? 'Automated axe scans recorded in axe.json. Review incomplete checks manually.' : 'No axe scan requested.',
       '', ...findings,
     ].join('\n') + '\n');
     step = 'review layout, focus and network findings';

@@ -1,5 +1,6 @@
 "use client";
 
+import { nextAction } from './next-action';
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -118,7 +119,7 @@ function Attention({ attention }: { attention: TodayAttention }) {
     router.refresh();
   }, [state, router]);
   const done = attention.done ?? [];
-  const cards = attention.queue.filter(card => card.kind !== "ready" && card.kind !== "lead");
+  const cards = attention.queue.filter(card => card.kind !== "lead" && (attention.complete || card.kind !== "ready"));
   if (attention.error) {
     return (
       <section className={s.section} aria-labelledby="today-attention">
@@ -144,6 +145,7 @@ function Attention({ attention }: { attention: TodayAttention }) {
               <h3>{card.employer}</h3>
               <p>{card.title}</p>
               {card.deadlineLabel && <p className={s.due}>{card.deadlineLabel}</p>}
+              {card.kind === "ready" && <Link href={`/workspace/prepare?application=${card.applicationId}`}>Review preparation</Link>}
               <DoneButton card={card} done action={action} pending={pending} />
             </div>
           </li>
@@ -155,6 +157,8 @@ function Attention({ attention }: { attention: TodayAttention }) {
               <h3>{item.employer}</h3>
               <p>{item.title}</p>
               <p className={s.due}>Blocked: {item.issue}. Next: {item.nextAction}.</p>
+              {item.group === 'facts' && <Link href={`/workspace/prepare?application=${item.applicationId}`}>Review facts</Link>}
+              {item.group === 'policy' && <Link href={`/workspace/prepare?application=${item.applicationId}`}>Review instructions</Link>}
             </div>
           </li>
         ))}
@@ -197,6 +201,7 @@ export function TodayQueue({ applications, available, complete, error, notice, t
 
   const queue = selectTodayQueue(applications ?? [], today);
   const usable = available && applications !== null && !error;
+  const first = usable && complete ? nextAction(applications,today,attention) : null;
   const groups = [
     ["Today", queue.today],
     ["Past planned dates", queue.overdue],
@@ -207,8 +212,13 @@ export function TodayQueue({ applications, available, complete, error, notice, t
     <main className={s.page}>
       <div className={s.content}>
         <header className={s.intro}>
+          <p className={s.kicker}>Command Center</p>
           <h1>Today</h1>
           <p className={s.meta}><time dateTime={today}>{longDate(today)}</time> · America/New_York</p>
+          {first && <section className={s.priority} aria-label="Next action">
+            <div><h2>Up next</h2><p>{first.line}</p></div>
+            <Link href={first.href} prefetch={false}>{first.label}<span aria-hidden="true"> ↗</span></Link>
+          </section>}
           {usable && complete && (
             <p className={s.summary}>
               {queue.today.length} planned today · {queue.overdue.length} past planned date · {queue.other.length} other saved
@@ -243,7 +253,8 @@ export function TodayQueue({ applications, available, complete, error, notice, t
             )}
             {groups.map(([heading, rows], index) => (
               <section className={s.section} key={heading} aria-labelledby={`today-group-${index}`}>
-                <h2 id={`today-group-${index}`}>{heading}</h2>
+                {index === 2 && <p className={s.kicker}>Active Party / Shortlisted roles</p>}
+                <h2 id={`today-group-${index}`} tabIndex={-1}>{heading}</h2>
                 {rows.length ? rows.map(row => (
                   <Job key={row.id} row={row} today={today} action={action} pending={pending} />
                 )) : (

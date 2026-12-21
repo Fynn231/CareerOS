@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import Page, { dynamic } from './page';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
@@ -29,7 +29,9 @@ it('shows deadlines and blockers from receipt records for the signed-in owner', 
   expect(loadOperationsRecords).toHaveBeenCalledWith(client, 'owner');
   expect(screen.getByRole('heading', { name: 'Needs your attention' })).toBeInTheDocument();
   expect(screen.getByText('Assessment')).toBeInTheDocument();
-  expect(screen.getByText(/CST/)).toBeInTheDocument();
+  for (const name of ['Next action','Needs your attention']) {
+    expect(within(screen.getByRole('region',{name})).getByText(/CST/)).toBeInTheDocument();
+  }
   expect(screen.getByText(/Blocked: Email code needed. Next: Enter the code./)).toBeInTheDocument();
 });
 it('omits the attention panel when receipt records are unavailable', async () => { render(await Page()); expect(screen.queryByRole('heading', { name: 'Needs your attention' })).not.toBeInTheDocument(); });

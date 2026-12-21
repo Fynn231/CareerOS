@@ -1,0 +1,149 @@
+3c5961f2b051f2414ee0b549a62513eaa6e34a0e
+v24.22.0
+11.19.1
+tests 0
+lint 0
+types 0
+build 1
+pages 1
+webpack 0
+verify 0
+static-webpack 0
+tests
+Test Files  123 passed (123)
+Tests  810 passed (810)
+build
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+pages
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+verify
+PASS: production CSS contains actual Tailwind utilities and no unresolved theme directives.
+PASS: actual production DOCX worker extracts a synthetic document and rejects an invalid archive.
+static-webpack
+Static demo written to ./out (base path: /CareerOS)
+
+b382748c7982086f0fc9994a98d467c16bade4be
+v24.22.0
+11.19.1
+tests 0
+lint 0
+types 0
+build 1
+pages 1
+webpack 0
+verify 0
+static-webpack 1
+tests
+Test Files  128 passed (128)
+Tests  832 passed (832)
+build
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+pages
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+verify
+PASS: production CSS contains actual Tailwind utilities and no unresolved theme directives.
+PASS: actual production DOCX worker extracts a synthetic document and rejects an invalid archive.
+static-webpack
+AssertionError [ERR_ASSERTION]: Missing data mode
+
+9602b321fc3208af4f965b7646c233d3593da331
+v24.22.0
+11.19.1
+tests 0
+lint 0
+types 0
+build 1
+pages 1
+webpack 0
+verify 0
+static-webpack 0
+tests
+Test Files  128 passed (128)
+Tests  834 passed (834)
+build
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+pages
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+verify
+PASS: production CSS contains actual Tailwind utilities and no unresolved theme directives.
+PASS: actual production DOCX worker extracts a synthetic document and rejects an invalid archive.
+static-webpack
+Static demo written to ./out (base path: /CareerOS)
+
+443ff554237ea86fc5754cdbe7793b358fee4470
+v24.22.0
+11.19.1
+tests 0
+lint 0
+types 0
+build 1
+pages 1
+webpack 0
+verify 0
+static-webpack 0
+tests
+Test Files  139 passed (139)
+Tests  873 passed (873)
+build
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+pages
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+verify
+PASS: production CSS contains actual Tailwind utilities and no unresolved theme directives.
+PASS: actual production DOCX worker extracts a synthetic document and rejects an invalid archive.
+static-webpack
+Static demo written to ./out (base path: /CareerOS)
+
+88b501a67644a12bdcc903e841bc18a27603e3c6
+v24.22.0
+11.19.1
+tests 0
+lint 0
+types 0
+build 1
+pages 1
+webpack 0
+verify 0
+static-webpack 0
+tests
+Test Files  140 passed (140)
+Tests  879 passed (879)
+build
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+pages
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+verify
+PASS: production CSS contains actual Tailwind utilities and no unresolved theme directives.
+PASS: actual production DOCX worker extracts a synthetic document and rejects an invalid archive.
+static-webpack
+Static demo written to ./out (base path: /CareerOS)

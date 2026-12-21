@@ -47,3 +47,18 @@
 button.done { box-sizing: border-box; min-height: 44px; margin-top: 8px; padding: 8px 16px; font: inherit; cursor: pointer; border: 1px solid var(--cos-line-paper); border-radius: var(--cos-radius); background: transparent; color: var(--cos-paper); }
 button.done:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 480px) { .attention li { grid-template-columns: minmax(0, 1fr); } }
+
+.page .intro { max-width:none; gap:10px; min-width:0; grid-template-columns:minmax(0,1fr); }
+.kicker { color:var(--cos-sage); font:700 13px/1.4 var(--font-mono); letter-spacing:.14em; text-transform:uppercase; }
+.intro h1 { font-size:clamp(40px,6vw,74px); line-height:1; letter-spacing:-.04em; }
+.priority { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px;
+  border-left:6px solid var(--signal); padding:clamp(16px,3vw,28px); background:var(--cos-paper); color:var(--cos-environment);
+  overflow-wrap:anywhere; margin-block:8px; }
+.priority div { flex:1 1 16rem; min-width:0; }
+.priority h2 { font:800 14px/1.4 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; }
+.page .priority p { margin-top:6px; font:800 clamp(19px,3vw,26px)/1.24 var(--cos-font-editorial); }
+.intro .priority a { color:var(--cos-paper); background:var(--cos-environment); padding:12px 16px; gap:10px; font-weight:bold; text-decoration:none; }
+.priority a:focus-visible { outline-color:#942639; }
+:global([data-style=expressive]) .priority { box-shadow:5px 5px var(--signal); background:linear-gradient(115deg,transparent 86%,#0001 86% 88%,transparent 88% 90%,#0001 90%),var(--cos-paper); }
+:global([data-style=expressive]) .intro h1 { font-style:italic; }
+@media (forced-colors:active) { .priority a { border:1px solid LinkText; } }

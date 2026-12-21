@@ -25,7 +25,7 @@ type Client = { from: (table: string) => unknown };
 
 export const OPERATIONS_ROW_LIMIT = 5000;
 const APP_COLUMNS = 'id, company, role, stage, posting_url, requisition_id, canonical_url, track, discovery_source, discovery_job_id';
-const EVENT_COLUMNS = 'id, application_id, kind, occurred_at, dedupe_key, deadline_at, deadline_tz, completed_at, resume_version_label, detail';
+const EVENT_COLUMNS = 'id, application_id, kind, occurred_at, dedupe_key, deadline_at, deadline_tz, completed_at, resume_document_id, resume_version_label, detail';
 const STAGES = ['saved', 'applied', 'screening', 'interview', 'offer', 'rejected', 'withdrawn'];
 
 const failure = (): OperationsQueryResult => ({ apps: null, events: [], available: false, complete: false, error: 'Unable to load operations records. Reload to retry.' });
@@ -71,9 +71,19 @@ function toEvent(value: unknown, known: Set<string>): RecordEvent | null | 'skip
   if (!nullableStr(r.dedupe_key) || !nullableStr(r.deadline_at) || !nullableStr(r.deadline_tz) || !nullableStr(r.completed_at) || !nullableStr(r.resume_version_label)) return null;
   if (r.deadline_at !== null && !isTimestamp(r.deadline_at)) return null;
   if (!known.has(r.application_id)) return 'skip';
+  let reviewedFields: Record<string,number> | undefined;
+  if (r.kind === 'prepared' && r.detail && typeof r.detail === 'object' && 'fields' in r.detail) {
+    const fields = r.detail.fields;
+    if (!fields || typeof fields !== 'object' || Array.isArray(fields) ||
+        !Object.entries(fields).every(([key,n]) => /^[a-z][a-z0-9_-]{0,39}$/.test(key) &&
+          typeof n === 'number' && Number.isSafeInteger(n) && n > 0)) return null;
+    reviewedFields = fields as Record<string,number>;
+  }
   return {
     id: str(r.id) ? r.id : undefined, applicationId: r.application_id, kind: r.kind, occurredAt: r.occurred_at, dedupeKey: r.dedupe_key,
     deadlineAt: r.deadline_at, deadlineTz: r.deadline_tz, completedAt: r.completed_at,
+    resumeDocumentId: str(r.resume_document_id) ? r.resume_document_id : null,
+    ...(reviewedFields && {reviewedFields}),
     detail: detailOf(r.detail), resumeVersion: r.resume_version_label,
   };
 }
@@ -84,7 +94,7 @@ export async function loadOperationsRecords(client: Client, ownerId: string): Pr
       .select(APP_COLUMNS, { count: 'exact' }).eq('owner_id', ownerId).order('updated_at', { ascending: false }).limit(OPERATIONS_ROW_LIMIT);
     if (appRes.error) return isMissingSchema(appRes.error) ? unavailable() : failure();
     const eventRes = await (client.from('application_events') as Builder)
-      .select(EVENT_COLUMNS, { count: 'exact' }).eq('owner_id', ownerId).order('occurred_at', { ascending: true }).limit(OPERATIONS_ROW_LIMIT);
+      .select(EVENT_COLUMNS, { count: 'exact' }).eq('owner_id', ownerId).order('occurred_at', { ascending: true }).order('id', { ascending: true }).limit(OPERATIONS_ROW_LIMIT);
     if (eventRes.error) return isMissingSchema(eventRes.error) ? unavailable() : failure();
     if (!Array.isArray(appRes.data) || !Array.isArray(eventRes.data)) return failure();
 
@@ -104,6 +114,20 @@ export async function loadOperationsRecords(client: Client, ownerId: string): Pr
       if (ev !== 'skip') events.push(ev);
     }
     const complete = appRes.count === apps.length && eventRes.count === eventRes.data.length;
+    // The composite FK guarantees this selection still points to the owner's document.
+    // With partial event history the latest preparation may be missing. Never publish Ready then.
+    if (complete && apps.some(a => a.stage === 'saved')) {
+      const selections = await (client.from('application_resume_selections') as Builder)
+        .select('application_id,resume_document_id', { count: 'exact' }).eq('owner_id', ownerId)
+        .order('application_id', { ascending: true }).limit(OPERATIONS_ROW_LIMIT);
+      if (selections.error || !Array.isArray(selections.data) || selections.count !== selections.data.length) return failure();
+      const byApp = new Map<string, string>();
+      for (const row of selections.data) {
+        if (!row || !str(row.application_id) || !str(row.resume_document_id) || byApp.has(row.application_id)) return failure();
+        byApp.set(row.application_id, row.resume_document_id);
+      }
+      for (const app of apps) app.selectedResumeId = byApp.get(app.id) ?? null;
+    }
     return { apps, events, available: true, complete };
   } catch {
     return failure();

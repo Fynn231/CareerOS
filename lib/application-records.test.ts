@@ -6,10 +6,10 @@ import {
 
 const app = (over: Partial<ApplicationRecord> & { id: string }): ApplicationRecord => ({
   employer: 'Harbor County IT', title: 'Help Desk Analyst', requisitionId: null, canonicalUrl: null,
-  location: null, track: 'main', stage: 'saved', discoverySource: null, discoveryJobId: null, ...over,
+  selectedResumeId: 'doc1', location: null, track: 'main', stage: 'saved', discoverySource: null, discoveryJobId: null, ...over,
 });
 const ev = (over: Partial<RecordEvent> & { applicationId: string; kind: RecordEvent['kind'] }): RecordEvent => ({
-  occurredAt: '2026-12-08T15:00:00Z', dedupeKey: null, deadlineAt: null, deadlineTz: null, completedAt: null, detail: null, ...over,
+  resumeDocumentId: 'doc1', occurredAt: '2026-12-08T15:00:00Z', dedupeKey: null, deadlineAt: null, deadlineTz: null, completedAt: null, detail: null, ...over,
 });
 
 describe('matchApplication', () => {
@@ -119,4 +119,27 @@ describe('rankToday', () => {
     expect(r.blocked[0]).toMatchObject({ applicationId: 'b', issue: 'Email verification code needed', nextAction: 'Enter the code sent to the applicant', group: 'verification' });
     expect(r.queue.map(c => c.applicationId)).toEqual(['p']);
   });
+});
+
+it('requires the latest prepared ID, even with equal labels, historical authorizations or a deleted file', () => {
+  const old = ev({applicationId:'a',kind:'prepared',resumeVersion:'Same label'});
+  const latest = ev({...old,kind:'prepared',resumeVersion:'Same label',resumeDocumentId:'doc2',occurredAt:'2026-12-09T15:00:00Z'});
+  const events = [latest,old,ev({applicationId:'a',kind:'authorized'})];
+  for (const selectedResumeId of [null, undefined, 'doc1']) {
+    const a = app({id:'a',selectedResumeId});
+    expect(deriveStatus(a,events)).toBe('review_resume');
+    expect(countApplications([a],events).ready).toBe(0);
+    expect(rankToday({apps:[a],events,leads:[],now:new Date()}).queue).toEqual([]);
+  }
+  expect(deriveStatus(app({id:'a',selectedResumeId:'doc2'}),events)).toBe('ready');
+});
+
+it('holds preparation without dropping the job’s live assessment or another job’s Ready card',()=>{
+  const apps = [app({id:'a',policyReason:'Check the schedule (v2)'}),app({id:'b'})];
+  const events = [ev({applicationId:'a',kind:'prepared'}),ev({applicationId:'b',kind:'prepared'}),
+    ev({applicationId:'a',kind:'assessment_invite'})];
+  const result=rankToday({apps,events,leads:[],now:new Date()});
+  expect(result.blocked).toMatchObject([{applicationId:'a',group:'policy',issue:'Check the schedule (v2)'}]);
+  expect(result.queue.map(c=>[c.applicationId,c.kind])).toEqual([['a','assessment'],['b','ready']]);
+  expect(countApplications(apps,events)).toMatchObject({blocked:1,ready:1});
 });

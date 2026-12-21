@@ -36,7 +36,7 @@ class Query {
     return this;
   }
   order(column: string, options: { ascending: boolean }) {
-    this.sort = ' order by ' + name(column) + (options.ascending ? ' asc' : ' desc');
+    this.sort += (this.sort ? ',' : ' order by ') + name(column) + (options.ascending ? ' asc' : ' desc');
     return this;
   }
   limit(n: number) { this.cap = n; return this; }
@@ -79,6 +79,22 @@ class Query {
 
 export function actionClient(db: PGlite) {
   return {
+    async rpc(fn: string, args: Row) {
+      if (fn === 'record_prepared') {
+        try {
+          const result = await db.query<{status:string}>(
+            'select public.record_prepared($1,$2,$3,$4) as status',
+            [args.p_job, args.p_document, JSON.stringify(args.p_fields), JSON.stringify(args.p_rules)]);
+          return { data: result.rows[0].status, error: null };
+        } catch (error) { return { data: null, error }; }
+      }
+      if (fn !== 'import_application_records') throw Error('Unexpected RPC');
+      try {
+        const r = await db.query<{result: unknown}>('select public.import_application_records($1::jsonb, $2::jsonb) as result',
+          [JSON.stringify(args.app_rows), JSON.stringify(args.event_rows)]);
+        return { data: r.rows[0].result, error: null };
+      } catch (error) { return { data: null, error }; }
+    },
     from: (table: string) => new Query(db, name(table)),
     storage: { from: (bucket: string) => ({
       async upload(path: string, bytes: Uint8Array) {

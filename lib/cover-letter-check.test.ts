@@ -19,3 +19,11 @@ it('flags a different employer name and unfilled placeholders', () => {
 it('does not flag the correct employer', () => {
   expect(check('I am excited to join Harbor County IT.', ['Harbor County IT'])).toEqual([]);
 });
+
+it('does not let a substring support a new number or mistake punctuation for part of a tool', () => {
+  expect(check('I resolved help desk tickets during a campus IT internship for 18 years.')).toHaveLength(1);
+  expect(check('I am proficient with SQL. I am hands-on with Excel.')).toEqual([]);
+  expect(check('I am hands-on with C++.')).toHaveLength(1);
+  expect(check('I enjoy working with teams.', ['Tea'])).toEqual([]);
+  expect(check('I like Harbor County IT.', ['Harbor'])).toEqual([]);
+});
