@@ -4,7 +4,7 @@ import { canAct, revoke, type Authorization } from './authorization-policy';
 const now = new Date('2026-12-10T12:00:00Z');
 const auth: Authorization = { id: 'a1', applicationIds: ['x', 'y'], actions: ['submit'], grantedAt: '2026-12-10T10:00:00Z', expiresAt: '2026-12-10T18:00:00Z', revokedAt: null, maxActions: 2 };
 const why = (a: Authorization | null, id = 'x', used = 0, ready = true, at = now) => {
-  const d = canAct(a, id, 'submit', at, used, ready); return d.allowed ? 'allowed' : d.reason;
+  const d = canAct(a, id, 'submit', at, used, ready, {rules:[],facts:[]}); return d.allowed ? 'allowed' : d.reason;
 };
 
 it('allows only a ready application inside an unexpired, unrevoked batch under its limit', () => {

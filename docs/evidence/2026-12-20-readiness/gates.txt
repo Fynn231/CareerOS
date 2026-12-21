@@ -1,0 +1,50 @@
+Integrated local run, 2026-12-20. Commit, Node, npm and process exit codes in run order.
+0531f2df2c0f3c3212ceb7435f54af3b49306100
+v24.22.0
+11.19.1
+tests 0
+lint 0
+types 0
+build 1
+pages 1
+webpack 0
+verify 0
+static-webpack 0
+
+npx vitest run
+ Test Files  141 passed (141)
+      Tests  891 passed (891)
+   Duration  25.38s (tests 57%, environment 29%, setup 7%, import 3%, transform 3%, worker 1%)
+npm run lint and npx tsc --noEmit produced no diagnostics.
+
+build (default Turbopack)
+Error [TurbopackInternalError]: [project]/app/globals.css.css [app-client] (css)
+
+Caused by:
+- creating new process
+- binding to a port
+- Operation not permitted (os error 1)
+
+pages (default Turbopack)
+Error [TurbopackInternalError]: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css.css [app-client] (css)
+- creating new process
+- binding to a port
+
+Alternate checks only, excluded from required build gates.
+npm run build:webpack and npm run verify:build
+PASS: production CSS contains actual Tailwind utilities and no unresolved theme directives.
+PASS: actual production DOCX worker extracts a synthetic document and rejects an invalid archive.
+npm run build:pages -- --webpack
+┌ ○ /
+├ ○ /_not-found
+├ ○ /quest
+└ ○ /tracker
+Static demo written to ./out (base path: /CareerOS)
+node scripts/sandbox/pdf-check.mjs
+PDF fixture ok returned ok
+PDF fixture overflow returned overflow
+PDF fixture mismatch returned mismatch
+PDF fixture blank returned blank

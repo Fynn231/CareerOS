@@ -2,9 +2,9 @@
 import type { ApplicationRecord, RecordEvent } from './application-records';
 
 const a = (id: string, employer: string, title: string, requisitionId: string | null, stage: string, track: 'main' | 'side_income' = 'main'): ApplicationRecord =>
-  ({ id, employer, title, requisitionId, canonicalUrl: null, location: null, track, stage, discoverySource: null, discoveryJobId: null });
+  ({ id, selectedResumeId: 'doc-' + id, employer, title, requisitionId, canonicalUrl: null, location: null, track, stage, discoverySource: null, discoveryJobId: null });
 const e = (applicationId: string, kind: RecordEvent['kind'], occurredAt: string, extra: Partial<RecordEvent> = {}): RecordEvent =>
-  ({ applicationId, kind, occurredAt, dedupeKey: null, deadlineAt: null, deadlineTz: null, completedAt: null, detail: null, ...extra });
+  ({ applicationId, resumeDocumentId: 'doc-' + applicationId, kind, occurredAt, dedupeKey: null, deadlineAt: null, deadlineTz: null, completedAt: null, detail: null, ...extra });
 
 export const SAMPLE_APPLICATIONS: ApplicationRecord[] = [
   a('s1', 'Harbor County IT', 'Help Desk Analyst', 'REQ-1042', 'applied'),

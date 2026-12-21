@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   // The sign-in flow is pinned to http://127.0.0.1 (APP_ORIGIN and the Supabase callback), but the dev server
   // blocks every origin other than localhost by default, so no JavaScript loads and every button is dead.
   // Development only; has no effect on a production build or the static demo.
+  // Keep evidence sessions free of dev overlays and generated untracked files.
+  ...(process.env.NEXT_PUBLIC_CAREEROS_SANDBOX === "1" && { devIndicators: false, agentRules: false }),
   allowedDevOrigins: ["127.0.0.1"],
   // Node worker threads must resolve real parser files, not bundled module IDs.
   serverExternalPackages: ["@xmldom/xmldom", "yauzl"],

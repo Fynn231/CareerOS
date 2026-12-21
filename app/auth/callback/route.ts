@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { sandboxEnabled, appOrigin, sandboxOrigin } from "@/lib/supabase/sandbox.mjs";
+import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { isSafeInternalPath } from "@/lib/security/redirects";
@@ -13,8 +14,18 @@ export async function GET(request: Request) {
     return response;
   };
   const code = url.searchParams.get("code");
-  if (!code || !getSupabasePublicConfig()) {
+  const config = getSupabasePublicConfig();
+  if (!code || url.searchParams.getAll("code").length !== 1 || !config) {
     return redirectTo("/login?error=auth");
+  }
+
+  if (sandboxEnabled() && origin === appOrigin && config.url === sandboxOrigin &&
+      new NextRequest(request).cookies.has("reset-proof") && !url.searchParams.has("next")) {
+    if (!/^[a-zA-Z0-9_-]{1,512}$/.test(code)) return redirectTo("/login?error=auth");
+    const response = redirectTo("/login?recovery=finish");
+    response.headers.set("Referrer-Policy", "no-referrer");
+    response.cookies.set("reset-code", code, { httpOnly: true, path: "/login", sameSite: "strict", maxAge: 600 });
+    return response;
   }
 
   try {

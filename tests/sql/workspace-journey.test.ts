@@ -12,6 +12,7 @@ import { createContactAction } from '@/app/workspace/contacts/actions';
 import { recordEventAction } from '@/app/workspace/operations/actions';
 import { setEventDoneAction } from '@/app/workspace/today/actions';
 import { commitImportAction } from '@/app/workspace/import/actions';
+import { withPolicyReasons } from '@/lib/policy-queue';
 import { loadOperationsRecords } from '@/lib/operations-query';
 import { countApplications, deriveStatus, rankToday } from '@/lib/application-records';
 import { exportRecordsCsv } from '@/lib/records-export';
@@ -66,7 +67,7 @@ it('persists a fictional role across actions, protects the selection and only co
     expect((await add()).error).toMatch(/already saved/i);
     const request = form({ applicationId: id });
     const read = async () => {
-      const result = await loadOperationsRecords(client, owner);
+      const result = await withPolicyReasons(client, owner, await loadOperationsRecords(client, owner));
       expect(result.complete).toBe(true);
       const apps = result.apps!;
       return { apps, events: result.events, status: deriveStatus(apps.find(a => a.id === id)!, result.events),
@@ -80,8 +81,44 @@ it('persists a fictional role across actions, protects the selection and only co
     const choice = await select(doc); expect(choice, choice.error).toHaveProperty('message');
     const prep = await loadPreparation(client, owner);
     expect(prep.selections).toContainEqual({ application_id: id, resume_document_id: doc });
+    request.set('fields', 'reviewed');
+    request.set('legal', 'waiting');
+    request.set('documentId', doc);
+    expect((await markPrepared(request)).error).toMatch(/attestations/);
+    request.set('legal', 'none');
+    request.set('documentId', other.rows.resume_documents[0].id);
+    expect((await markPrepared(request)).error).toMatch(/changed/);
+    expect((await read()).status).toBe('not_started');
+    request.set('documentId', doc);
+    request.set('keys', 'city');
+    request.set('versions', '1');
+    expect((await markPrepared(request)).error).toMatch(/missing/);
+    await db.query("insert into candidate_facts(owner_id,key,revision,category,value,provenance) values($1,'city',1,'field','North Bay','owner_confirmed')",[owner]);
+    request.set('versions', '2');
+    expect((await markPrepared(request)).error).toMatch(/changed/);
+    request.set('versions', '1');
     expect(await markPrepared(request)).toHaveProperty('message');
     expect((await markPrepared(request)).message).toMatch(/already/i);
+    expect((await read()).status).toBe('ready');
+    await db.query("insert into candidate_facts(owner_id,key,revision,category,value,provenance) values($1,'district',1,'field','West','owner_confirmed')",[owner]);
+    expect((await read()).status).toBe('ready');
+    await db.query("insert into candidate_facts(owner_id,key,revision,category,value,provenance) values($1,'city',2,'field','South Bay','owner_confirmed')",[owner]);
+    const correction = await read();
+    expect(correction.status).toBe('review_fields');
+    expect(correction.counts.ready).toBe(1); // only the seed
+    const agenda = rankToday({...correction,leads:[],now:new Date()});
+    expect(agenda.queue.some(c=>c.applicationId===id)).toBe(false);
+    expect(agenda.blocked).toContainEqual(expect.objectContaining({applicationId:id,group:'facts'}));
+    expect(exportRecordsCsv(correction.apps,correction.events)).not.toMatch(/city|South Bay|North Bay/);
+    expect((await markPrepared(request)).error).toMatch(/changed/);
+    request.set('versions','2');
+    expect((await markPrepared(request)).message).toMatch(/Marked ready/);
+    expect((await read()).status).toBe('ready');
+    expect(await select('')).toHaveProperty('message');
+    const stale = await read();
+    expect(stale.status).toBe('review_resume');
+    expect(rankToday({...stale, leads:[], now:new Date()}).queue.some(c=>c.applicationId===id)).toBe(false);
+    expect(await select(doc)).toHaveProperty('message');
     expect((await read()).status).toBe('ready');
 
     expect(await createContactAction({}, form({ name: 'Reef Vale', applicationId: id }))).toHaveProperty('message');

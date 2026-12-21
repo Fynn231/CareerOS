@@ -33,6 +33,9 @@ export type ApplicationRecord = {
   stage: string;
   discoverySource: string | null;
   discoveryJobId: string | null;
+  policyReason?: string;
+  fieldsChanged?: boolean;
+  selectedResumeId?: string | null;
 };
 
 export type BlockerDetail = { issue: string; tried: string; saved: string; nextAction: string; group: string };
@@ -47,12 +50,14 @@ export type RecordEvent = {
   deadlineTz: string | null;
   completedAt: string | null;
   detail: Partial<BlockerDetail> | null;
+  reviewedFields?: Record<string, number>;
   /** Exact résumé version used, recorded on prepared/receipt events. */
+  resumeDocumentId?: string | null;
   resumeVersion?: string | null;
 };
 
 export type RecordStatus =
-  | 'confirmed' | 'blocked' | 'pending_confirmation' | 'authorized' | 'ready' | 'not_started' | 'closed';
+  | 'confirmed' | 'blocked' | 'pending_confirmation' | 'authorized' | 'ready' | 'policy_hold' | 'review_fields' | 'review_resume' | 'not_started' | 'closed';
 
 const LEGAL_SUFFIX = /\b(inc|incorporated|llc|ltd|limited|corp|corporation|co|company|plc|gmbh)\b/g;
 // Letters and digits of any script. A name that normalizes to nothing keeps its own text, so two
@@ -100,7 +105,7 @@ export function matchApplication(candidate: MatchCandidate, existing: Applicatio
   return { kind: 'new' };
 }
 
-const byTime = (a: RecordEvent, b: RecordEvent) => a.occurredAt.localeCompare(b.occurredAt);
+const byTime = (a: RecordEvent, b: RecordEvent) => Date.parse(a.occurredAt) - Date.parse(b.occurredAt);
 const eventsFor = (id: string, events: RecordEvent[]) => events.filter(e => e.applicationId === id).sort(byTime);
 
 function openBlocker(events: RecordEvent[]): RecordEvent | null {
@@ -120,23 +125,27 @@ export function deriveStatus(app: ApplicationRecord, allEvents: RecordEvent[]): 
   if (openBlocker(events)) return 'blocked';
   if (SUBMITTED_STAGES.includes(app.stage)) return 'pending_confirmation';
   if (app.stage === 'rejected' || app.stage === 'withdrawn') return 'closed';
+  if (app.policyReason) return 'policy_hold';
+  if (app.fieldsChanged) return 'review_fields';
   const authorizedAt = events.filter(e => e.kind === 'authorized').at(-1);
   const preparedAt = events.filter(e => e.kind === 'prepared').at(-1);
-  if (authorizedAt && preparedAt) return 'authorized';
+  if (preparedAt && (!app.selectedResumeId || preparedAt.resumeDocumentId !== app.selectedResumeId)) return 'review_resume';
+  if (authorizedAt && preparedAt && byTime(authorizedAt, preparedAt) >= 0) return 'authorized';
   if (preparedAt) return 'ready';
   return 'not_started';
 }
 
 export type Counts = {
-  confirmed: number; ready: number; blocked: number; pendingConfirmation: number; sideIncomeConfirmed: number;
+  confirmed: number; ready: number; reviewResume: number; blocked: number; pendingConfirmation: number; sideIncomeConfirmed: number;
 };
 export function countApplications(apps: ApplicationRecord[], events: RecordEvent[]): Counts {
-  const c: Counts = { confirmed: 0, ready: 0, blocked: 0, pendingConfirmation: 0, sideIncomeConfirmed: 0 };
+  const c: Counts = { confirmed: 0, ready: 0, reviewResume: 0, blocked: 0, pendingConfirmation: 0, sideIncomeConfirmed: 0 };
   for (const app of apps) {
     const status = deriveStatus(app, events);
     if (app.track === 'side_income') { if (status === 'confirmed') c.sideIncomeConfirmed += 1; continue; }
     if (status === 'confirmed') c.confirmed += 1;
-    else if (status === 'blocked') c.blocked += 1;
+    else if (status === 'review_resume') c.reviewResume += 1;
+    else if (status === 'blocked' || status === 'policy_hold' || status === 'review_fields') c.blocked += 1;
     else if (status === 'pending_confirmation') c.pendingConfirmation += 1;
     else if (status === 'ready' || status === 'authorized') c.ready += 1;
   }
@@ -198,6 +207,13 @@ export function rankToday(input: { apps: ApplicationRecord[]; events: RecordEven
       // Reopen is only offered when the item would actually come back to the list.
       if (kind && e.id && status !== 'blocked' && isLiveEvent(app, e, events) && input.now.getTime() - at < DONE_WINDOW_MS) done.push({ ...base, kind, deadlineLabel: null, eventId: e.id, at });
     }
+    if (status === 'review_fields') {
+      blocked.push({...base,issue:'A required fact changed after review',group:'facts',tried:'',saved:'',nextAction:'Check the form again in Prepare'});
+    }
+    if (status === 'policy_hold' && app.policyReason) {
+      blocked.push({...base,issue:app.policyReason,group:'policy',tried:'',saved:'',nextAction:'Review instructions in Prepare'});
+      // A preparation hold does not cancel recruiter replies or deadlines.
+    }
     if (status === 'blocked') {
       const d = openBlocker(events)?.detail ?? {};
       blocked.push({ applicationId: app.id, employer: app.employer, title: app.title,
@@ -216,7 +232,7 @@ export function rankToday(input: { apps: ApplicationRecord[]; events: RecordEven
         cards.push({ ...base, kind: 'recruiter_reply', eventId: e.id, deadlineLabel: null, sort: new Date(e.occurredAt).getTime() });
       }
     }
-    if (status === 'ready' || status === 'authorized') cards.push({ ...base, kind: 'ready', deadlineLabel: null, sort: 0 });
+    if (app.track === 'main' && (status === 'ready' || status === 'authorized')) cards.push({ ...base, kind: 'ready', deadlineLabel: null, sort: 0 });
   }
   for (const lead of input.leads) {
     cards.push({ kind: 'lead', applicationId: lead.id, employer: lead.employer, title: lead.title, deadlineLabel: null, sort: 0 });

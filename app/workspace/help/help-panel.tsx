@@ -5,7 +5,7 @@ export function HelpPanel() {
   return <main id="careeros-help" className={s.root}>
     <p className={s.eyebrow}>CareerOS · Help</p>
     <h1 className={s.heading}>Your workflow, at your pace</h1>
-    <p className={s.intro}>Find real openings, review the requirements, plan today’s applications, and prepare with your own resume. You stay in control of every save and submission.</p>
+    <p className={s.intro}>Choose an opening, review the requirements and build a plan for today. The local sandbox uses fictional roles and documents only. You stay in control of every save and submission.</p>
     <Link className={s.action} href="/workspace/prepare/tutorial" prefetch={false}>Open quick start</Link>
     <p>You can skip the guide at any time and reopen it here or from the Quick start utility link.</p>
     <nav aria-label="Help sections" className={s.toc}>
@@ -24,6 +24,8 @@ export function HelpPanel() {
     <section id="resumes" className={s.paper}>
       <h2>Resumes & references</h2>
       <p><Link href="/workspace/resume-library" prefetch={false}>Resume Library</Link> supports real owner-private PDF and DOCX uploads, up to 5 MiB per file. Each upload has an immutable friendly name and version. Inspect an escaped body-text DOCX preview or an isolated native PDF preview, use the original download, and remove a document with confirmed deletion.</p>
+      <p>In Prepare, use My facts to confirm statements before drafting. A correction replaces the earlier value for future checks. Compare the selected PDF with its extracted text and review it before approving. An approval applies only to that file and job.</p>
+      <p>Local drafts use confirmed wording. Verify every claim yourself. A writing score is advisory and cannot establish factual accuracy. A standing instruction can pause one job while the rest of your queue stays available.</p>
       <p>Manual reference history is separate: <Link href="/workspace/resumes" prefetch={false}>Advanced resume references</Link> records manually entered version metadata for an application, not a file upload or proof of submission. Use the Library for your actual documents; references do not replace it.</p>
     </section>
     <section id="progression" className={s.paper}>
@@ -32,8 +34,8 @@ export function HelpPanel() {
         <dt><strong>Party / Today’s applications</strong></dt><dd>Your planned saved jobs for today, not submitted applications. The fictional Quest Board party is only a temporary demo roster.</dd>
         <dt><strong>Applied</strong></dt><dd>Your confirmed report of submission, not an employer-verified receipt.</dd>
         <dt><strong>Follow-up</strong></dt><dd>An in-app reminder date, not an automatic email or notification.</dd>
-        <dt><strong>Characters, quests & rewards</strong></dt><dd>Fantasy presentation. Heroes, side quests and final bosses are story categories, not hiring difficulty. Persistent XP and earned rewards are not available.</dd>
-        <dt><strong>Analytics</strong></dt><dd>The private snapshot summarizes current saved records and stages. It is not a historical conversion funnel or a hiring prediction.</dd>
+        <dt><strong>Characters, quests & rewards</strong></dt><dd>Fantasy presentation. Heroes, side quests and final bosses are story categories, not hiring difficulty. When progress is enabled, each distinct main-track submission earns 20 XP on your explicit report or recorded evidence. A later receipt adds no extra points. Every 100 XP adds a level. Rejections never remove progress.</dd>
+        <dt><strong>Analytics</strong></dt><dd>The snapshot shows current stages. Operations groups confirmed outcomes by role family or résumé version. Rates stay hidden for groups with fewer than ten confirmations.</dd>
       </dl>
     </section>
     <section id="privacy" className={s.paper}>
@@ -44,7 +46,7 @@ export function HelpPanel() {
     </section>
     <section id="access" className={s.paper}>
       <h2>Keyboard & access</h2>
-      <p>Tab to Skip to content to bypass the header. Use the Menu button on small screens; Escape closes its navigation and restores button focus. The current destination is identified in navigation. In Quick start, Next and Back focus the step heading; Skip or Escape opens an exit screen with a safe workspace return link. Finish also offers a return link. Nothing gates the underlying tools.</p>
+      <p>Tab to Skip to content to bypass the header. Use the Menu button on small screens; Escape closes its navigation and restores button focus. The current destination is identified in navigation. In Quick start, choose a track or skip to Today. In the full walkthrough, Next and Back focus the step heading; Skip or Escape opens an exit screen with a safe workspace return link. Finish also offers a return link. Nothing gates the underlying tools.</p>
       <p>Controls support keyboard use, visible focus, mobile-sized targets, and reduced motion. The Data mode label describes the route boundary, not proof of an authenticated session.</p>
     </section>
   </main>;

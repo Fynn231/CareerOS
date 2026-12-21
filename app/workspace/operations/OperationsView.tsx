@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Outcomes } from './Outcomes';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   countApplications, deadlineLabel, deriveStatus, isLiveEvent, rankToday, type ApplicationRecord, type RecordEvent, type RecordStatus,
@@ -9,11 +10,11 @@ import s from './operations.module.css';
 
 const STATUS_LABEL: Record<RecordStatus, string> = {
   confirmed: 'Confirmed', blocked: 'Blocked', pending_confirmation: 'Pending confirmation',
-  authorized: 'Authorized', ready: 'Ready', not_started: 'Not started', closed: 'Closed',
+  policy_hold: 'Policy hold', review_fields: 'Review facts', review_resume: 'Review résumé', authorized: 'Authorized', ready: 'Ready', not_started: 'Not started', closed: 'Closed',
 };
 type SortKey = 'employer' | 'status' | 'deadline';
 
-export function OperationsView({ apps, events, sample = false, incomplete = false, children }: { apps: ApplicationRecord[]; events: RecordEvent[]; sample?: boolean; incomplete?: boolean; children?: ReactNode }) {
+export function OperationsView({ apps, events, sample = false, incomplete = false, progress, children }: { progress?:ReactNode; apps: ApplicationRecord[]; events: RecordEvent[]; sample?: boolean; incomplete?: boolean; children?: ReactNode }) {
   const [goal, setGoal] = useState(70);
   const [sort, setSort] = useState<SortKey>('deadline');
   const counts = useMemo(() => countApplications(apps, events), [apps, events]);
@@ -48,7 +49,7 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
     <button type="button" className={s.sort} onClick={() => setSort(key)}>{label}</button></th>;
 
   return <main id="careeros-operations" className={s.root}>
-    <p className={s.eyebrow}>CareerOS · Operations</p>
+    <p className={s.eyebrow}>Quest Log / Application tracking</p>
     <h1>Operations view {sample && <span className={s.badge}>Fictional sample data</span>}</h1>
     <p>The same application records as Today, in one table. Only receipts and portal confirmations count as confirmed.
       Side-income roles are kept out of these counts. The table is read-only.</p>
@@ -67,6 +68,7 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
         <span role="status">{counts.confirmed} of {goal} confirmed</span>
       </div>
     </section>
+    {progress}
     <section className={s.paper} aria-labelledby="ops-queue">
       <h2 id="ops-queue">Queue</h2>
       <div className={s.tableWrap} role="region" aria-label="Applications table, scrolls sideways" tabIndex={0}>
@@ -80,7 +82,8 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
           <tbody>{sorted.map(r => <tr key={r.app.id}>
             <td>{sample ? r.app.employer : <Link href={`/workspace/operations/${r.app.id}`}>{r.app.employer}</Link>}</td><td>{r.app.title}</td><td>{r.app.requisitionId ?? 'Not stated'}</td>
             <td>{r.app.track === 'side_income' ? 'Side income' : 'Main'}</td>
-            <td className={r.status === 'blocked' ? s.blocked : undefined}>{STATUS_LABEL[r.status]}</td>
+            <td className={r.status === 'blocked' ? s.blocked : undefined}>{(r.status === 'review_fields' || r.status === 'review_resume' || r.status === 'policy_hold') && !sample
+              ? <Link href={`/workspace/prepare?application=${r.app.id}`}>{STATUS_LABEL[r.status]}</Link> : STATUS_LABEL[r.status]}</td>
             <td>{r.evidence}</td><td>{r.resume ?? 'Not recorded'}</td><td>{r.blocker}</td><td>{r.deadline || 'None'}</td>
           </tr>)}</tbody>
         </table>
@@ -94,6 +97,7 @@ export function OperationsView({ apps, events, sample = false, incomplete = fals
       </div>)}
       <p>Other applications stay available while these wait.</p>
     </section>
+    <Outcomes apps={apps} events={events} incomplete={incomplete}/>
     {children}
   </main>;
 }

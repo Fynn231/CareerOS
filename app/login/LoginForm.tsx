@@ -7,7 +7,7 @@ import { PasswordField } from "./PasswordField";
 const initialState: AuthFormState = {};
 const field = "min-h-11 rounded-md border border-slate-300 px-3 py-2 text-sm";
 
-export function LoginForm() {
+export function LoginForm({ recovery }: { recovery?: React.ReactNode }) {
   const [signInState, signInFormAction, signingIn] = useActionState(signInAction, initialState);
   const [signUpState, signUpFormAction, signingUp] = useActionState(signUpAction, initialState);
   const [mismatch, setMismatch] = useState(false);
@@ -44,6 +44,7 @@ export function LoginForm() {
             {signingIn ? "Signing in…" : "Sign in"}
           </button>
         </form>
+        {recovery}
       </section>
       <section>
         <h2 className="text-sm font-semibold text-slate-800">Create account</h2>

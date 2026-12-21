@@ -32,11 +32,11 @@ export async function confirmSubmission(form: FormData): Promise<SubmissionResul
 
   // A conditional update prevents stale tabs from regressing a later stage.
   const result = await client.from('applications')
-    .update({ stage: 'applied', applied_date: date })
+    .update({ stage: 'applied', applied_date: date, reported_submission_date: date })
     .eq('id', id).eq('owner_id', user.id).eq('stage', 'saved').select('id');
   if (result.error || !result.data?.length) {
     return { error: 'Submission was not recorded. The application may have changed; reload the tracker before retrying.' };
   }
-  for (const path of ['/workspace', '/workspace/today', '/workspace/prepare']) revalidatePath(path);
+  for (const path of ['/workspace', '/workspace/today', '/workspace/prepare', '/workspace/operations']) revalidatePath(path);
   return { message: 'Submission recorded from your confirmation. Your tracker is updated; no employer receipt is inferred.' };
 }

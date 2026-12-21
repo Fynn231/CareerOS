@@ -123,3 +123,19 @@ it('offers Mark done on receipt items and Reopen under Recently done', () => {
   expect(screen.getByText('Recently done (1)')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Reopen: Interview at Beta, Analyst', hidden: true })).toBeInTheDocument();
 });
+
+it('leads with the ranked deadline, then another unblocked planned role, and suppresses advice on a partial read',()=>{
+  const a={...row,planned_application_date:props.today};
+  const b={...a,id:'22222222-2222-4222-8222-222222222222',company:'Cedar'};
+  const blocked=[{applicationId:a.id,employer:a.company,title:a.role,issue:'Paused',group:'policy',tried:'',saved:'',nextAction:'Review'}];
+  const invite={kind:'assessment' as const,applicationId:a.id,employer:a.company,title:a.role,deadlineLabel:'2 PM Pacific'};
+  const view=(queue:typeof invite[],complete=true)=><TodayQueue {...props} applications={[a,b]} attention={{blocked,queue,complete}}/>;
+  const {rerender}=render(view([invite]));
+  const action=()=>within(screen.getByRole('region',{name:'Next action'}));
+  expect(action().getByRole('link',{name:'Review assessment'})).toHaveAttribute('href','/workspace/operations/'+a.id);
+  expect(action().getByText(/2 PM Pacific/)).toBeInTheDocument();
+  rerender(view([]));
+  expect(action().getByRole('link')).toHaveAttribute('href','/workspace/prepare?application='+b.id);
+  rerender(view([],false));
+  expect(screen.queryByRole('region',{name:'Next action'})).toBeNull();
+});

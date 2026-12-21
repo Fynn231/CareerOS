@@ -15,7 +15,7 @@ it('requires explicit confirmation and real non-future dates before touching aut
 it('rejects ambiguous repeated confirmation values',async()=>{const f=form();f.append('confirmed','yes');expect((await confirmSubmission(f)).error).toBeTruthy();expect(from).not.toHaveBeenCalled();});
 it('checks origin and verified session before update',async()=>{m.origin.mockRejectedValueOnce(Error());expect((await confirmSubmission(form())).error).toBe('Invalid request origin.');m.auth.mockResolvedValueOnce({user:null,client:null,error:null});expect((await confirmSubmission(form())).error).toBe('You must be signed in.');expect(from).not.toHaveBeenCalled();});
 it('updates only submission fields for the verified owner and saved stage, then refreshes all affected pages',async()=>{
- expect((await confirmSubmission(form())).message).toContain('Submission recorded');expect(update).toHaveBeenCalledWith({stage:'applied',applied_date:'2026-01-01'});
- expect(eq.mock.calls).toEqual([['id',id],['owner_id','owner'],['stage','saved']]);expect(m.revalidate.mock.calls.flat()).toEqual(['/workspace','/workspace/today','/workspace/prepare']);
+ expect((await confirmSubmission(form())).message).toContain('Submission recorded');expect(update).toHaveBeenCalledWith({stage:'applied',applied_date:'2026-01-01',reported_submission_date:'2026-01-01'});
+ expect(eq.mock.calls).toEqual([['id',id],['owner_id','owner'],['stage','saved']]);expect(m.revalidate.mock.calls.flat()).toEqual(['/workspace','/workspace/today','/workspace/prepare','/workspace/operations']);
 });
 it.each([{data:[],error:null},{data:null,error:{message:'private database details'}}])('does not claim success or invalidate on stale stage or failed write',async result=>{select.mockResolvedValue(result);expect((await confirmSubmission(form())).error).toContain('not recorded');expect(m.revalidate).not.toHaveBeenCalled();});

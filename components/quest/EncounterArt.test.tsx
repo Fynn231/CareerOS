@@ -3,9 +3,9 @@ import { expect, it } from 'vitest';
 import { EncounterArt } from './EncounterArt';
 
 it.each([
-  ['Heroes', /staircase.*tower/i],
-  ['Side quests', /side stair.*spire/i],
-  ['Final bosses', /staircase.*tower.*gold/i],
+  ['Heroes', /Cloud Warden.*peregrine/i],
+  ['Side quests', /Compass Scout.*fox/i],
+  ['Final bosses', /Orbital Sentinel.*moth/i],
 ] as const)('draws the %s scene as local vector art with an accessible name', (category, name) => {
   const { container } = render(<EncounterArt category={category} />);
   expect(screen.getByRole('img')).toHaveAccessibleName(name);
@@ -19,4 +19,12 @@ it('gives each category a distinct scene with unique gradient ids', () => {
   expect(a).not.toEqual(b);
   expect(a).toContain('ea-heroes-sky');
   expect(b).toContain('ea-finalbosses-sky');
+});
+
+it('assigns each track an original guide and keeps SVG references distinct across repeated cards',()=>{
+  const tracks=['Cloud','Analytics','Product','Backend','Platform','Cloud'];
+  const {container}=render(<>{tracks.map((track,i)=><EncounterArt category="Heroes" track={track} key={i}/>)}</>);
+  const names=screen.getAllByRole('img').map(el=>el.getAttribute('aria-label'));
+  expect(new Set(names).size).toBe(5);
+  expect(new Set([...container.querySelectorAll('pattern')].map(el=>el.id)).size).toBe(6);
 });

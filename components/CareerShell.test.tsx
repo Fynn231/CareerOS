@@ -51,7 +51,7 @@ it("provides the real workflow routes with one most-specific active destination"
 });
 
 it.each([
-  ["/", "Fictional demo"], ["/quest", "Fictional demo"], ["/tracker", "Fictional demo"],
+  ["/", "Fictional demo"], ["/quest", "Fictional demo"], ["/quest/", "Fictional demo"], ["/tracker/", "Fictional demo"], ["/tracker", "Fictional demo"],
   ["/prepare", "Local preparation"], ["/login", "Account access"],
   ["/workspace", "Private account"], ["/workspace/contacts", "Private account"],
   ["/workspace/resume-library", "Private account"], ["/workspace/prepare", "Private account"],
@@ -242,4 +242,23 @@ it("links to Operations and Import preview and marks the active one", () => {
   expect(screen.getByRole("link", { name: "Operations" })).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("link", { name: "Import preview" })).toHaveAttribute("href", "/workspace/import");
   route.pathname = "/quest";
+});
+
+it('toggles professional styling without losing a draft, the mode badge or route state', async()=>{
+  const user=userEvent.setup();
+  route.pathname='/workspace/prepare';
+  const {rerender}=render(<CareerShell><input aria-label="Draft"/></CareerShell>);
+  const input=screen.getByLabelText('Draft');
+  await user.type(input,'A fictional draft');
+  const toggle=screen.getByRole('button',{name:'Professional mode'});
+  await user.click(toggle);
+  expect(toggle).toHaveAttribute('aria-pressed','true');
+  expect(input).toHaveValue('A fictional draft');
+  expect(input.closest('[data-style]')).toHaveAttribute('data-style','professional');
+  route.pathname='/workspace/operations/11111111-1111-4111-8111-111111111111';
+  rerender(<CareerShell><main>History</main></CareerShell>);
+  expect(screen.getByRole('link',{name:'Operations'})).toHaveAttribute('aria-current','page');
+  expect(screen.getByLabelText('Current data mode')).toHaveTextContent('Private account');
+  expect(toggle).toHaveAttribute('aria-pressed','true');
+  route.pathname='/quest';
 });
