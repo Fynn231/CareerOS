@@ -24,6 +24,7 @@ export function reviewFields(keys: string, active: FactVersion[]) {
   const revisions = new Map(active.map(f => [f.key, f.revision]));
   return {
     check: checkReadiness(required, fieldFacts(active), true),
+    fields: Object.fromEntries(requested.map(key => [key, revisions.get(key) ?? 0])),
     versions: requested.map(key => revisions.get(key) ?? 0).join(','),
   };
 }

@@ -5,7 +5,13 @@
 - Nonblocking product review. Confirm the ten-confirmation display threshold for interview rates and review the new visual direction. No changes to XP amounts proposed.
 - Environment. The relay host needs at least 10 GB free before a full disposable stack run. Do not delete owner data, pull images on low disk, use hosted credentials or change permissions.
 
-## Current checkpoint · 2026-12-18
+## Current checkpoint · 2026-12-20
+
+Phase 4, defect review. astra/atomic-readiness on 6c3cfc2. Found a check-then-write race and an unchecked no-op. One invoker RPC now serializes a ready mark with the saved job, document choice and append-only fact and rule revisions. It records required field names and revision numbers, never answers. Seventh HELD migration 20261220000000. No hosted application. A PostgreSQL test interleaves committed changes at the action boundary, not parallel connections. Initial SQL and action run 78/79. The first trigger intercepted a foreign write before RLS. Fixed the trigger to lock only the caller, preserved the original test and reran 14/14, typecheck and focused lint. Next invalidate marks after a correction across the queues, Prepare and fictional portal. Then full gates and review evidence.
+
+GitHub DNS unavailable. Local origin/main still 08091cf. No PR, push, CI result, deployment, hosted change or production verification. Docker, loopback HTTP, worker binding and Chromium unavailable. About 4 GB free. Do not start the stack here.
+
+## Previous checkpoint · 2026-12-18
 
 Phase 4, tasks 22–25. Real acceptance paused at host capabilities. Instructions for independent review, self-review notes, the new runbook and per-commit resume instructions are in [the relay report](evidence/2026-12-18-relay/README.md). Latest code is astra/acceptance-review at 88b501a67644a12bdcc903e841bc18a27603e3c6, followed by documentation only on astra/relay-checkpoint. Initial base is the last locally verified origin/main 08091cf. No new remote verification, push, PR or merge. CI unknown, deploy none, production unverified. Six HELD migrations. The portal fixture stays outside the hosted chain.
 
