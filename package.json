@@ -16,6 +16,7 @@
     "resumes:test": "python3 -m unittest discover -s scripts -p 'test_*.py'",
     "build:pages": "node scripts/build-pages.mjs",
     "build:webpack": "next build --webpack",
+    "smoke:pages": "node scripts/smoke-pages.mjs",
     "verify:build": "node scripts/verify-built-runtime.mjs",
     "sandbox:reset": "node scripts/sandbox/reset.mjs",
     "sandbox:dev": "node scripts/sandbox/dev.mjs",

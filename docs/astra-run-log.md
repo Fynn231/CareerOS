@@ -19,6 +19,8 @@ Phase 5 starts from local origin/main 84f5b7a. GitHub DNS blocked a fresh fetch.
 
 29. Reviewed master spec §6. The existing stack covers readiness, claims, atomic import, sandbox permissions, fictional receipt capture and grouped outcomes. Real integrations and hosted reconciliation are restricted. Next prepare a local public demo smoke test, then a fictional read-only inbox and calendar pass.
 
+30. astra/demo-smoke on 0019f00. Offline export checks now supply the exact three routes and direct resources for a read-only post-release comparison. Fixed project origin, no credentials, byte and content-type checks. Six fixture tests passed, plus focused lint and typecheck. No release initiated. The owner must independently verify the protected environment and approve any deployment or rollback. Next test fictional inbox and calendar reconciliation.
+
 ## Previous checkpoint · 2026-12-20
 
 Phase 4, tasks 22–25. [Review order, exact evidence and next steps](evidence/2026-12-20-readiness/README.md). Latest code astra/field-review at 0531f2df2c0f3c3212ceb7435f54af3b49306100. Documentation only on astra/dec20-relay. Local 891/891 tests in 141 files, lint, typecheck and four PDF fixtures passed. Both default builds failed when the CSS worker tried to bind a port. Webpack server and static export diagnostics, built CSS and production DOCX checks passed. The code worktree was clean after the checks. CI unknown, deploy none, production unverified. No push or PR. Restore CareerOS-2026-12-20.bundle and compare live main on a capable host. Run all five gates per exact head, real local sandbox, dual-tab and four-width checks. Independent review and all seven held migrations remain open.
