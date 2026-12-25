@@ -1,0 +1,5 @@
+.panel { border:1px solid var(--cos-line-dark); padding:12px 18px; border-radius:var(--cos-radius); background:var(--cos-card-dark); min-width:0 }
+.panel summary { cursor:pointer; font-weight:700; line-height:1.5; padding:12px 0 }
+.panel ul { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr)); margin:16px 0 0; padding:0; list-style:none }
+.panel li { padding:16px; background:var(--cos-environment); overflow-wrap:anywhere; border-top:4px solid var(--signal); display:grid; align-content:start; gap:6px }
+.panel a { display:flex; align-items:center; min-height:44px; text-decoration:underline; color:var(--cos-sage) }
