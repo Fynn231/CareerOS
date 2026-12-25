@@ -312,6 +312,21 @@ async function run() {
     await row.getByText('Confirmed', { exact: true }).waitFor();
 
     await progress.getByText('Level 1 · 20 XP',{exact:true}).waitFor();
+    await go('/workspace/contacts?application='+application);
+    const directory=page.getByRole('complementary',{name:'Fictional directory'});
+    await directory.getByRole('button',{name:'Find contacts at Copper Kite Observatory'}).click();
+    await directory.getByRole('button',{name:'Review Kit Alder'}).click();
+    const createForm=page.locator('form').filter({has:page.getByRole('heading',{name:'Add contact',exact:true})});
+    assert.equal(await createForm.getByRole('textbox',{name:'Email',exact:true}).inputValue(),'');
+    assert.equal(await page.getByRole('article').filter({hasText:'Kit Alder'}).count(),0);
+    await capture('07-directory-draft');
+    await createForm.getByRole('button',{name:'Create contact'}).click();
+    await page.getByText('Contact created.',{exact:true}).waitFor();
+    await go('/workspace/contacts');
+    const savedContact=page.getByRole('article').filter({has:page.getByRole('heading',{name:'Kit Alder',exact:true})});
+    await savedContact.getByText('Linked application: Copper Kite Observatory — Operations analyst',{exact:true}).waitFor();
+    assert.equal(await savedContact.count(),1);
+
     step = 'review a fictional capture without writing until Save';
     const captureUrl = reviewLink({company:'Silver Orchard',role:'Transit analyst',url:'https://jobs.example.test/open/19'});
     assert.equal(new URL(captureUrl).origin,appOrigin);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { Directory } from "./Directory";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   filterContacts,
@@ -26,6 +27,7 @@ type ContactsWorkspaceProps = {
   error?: string | null;
   contactsAvailable?: boolean;
   notice?: string;
+  showDirectory?: boolean;
   initialApplicationId?: string;
 };
 
@@ -340,6 +342,7 @@ export function ContactsWorkspace({
   error,
   contactsAvailable = true,
   notice,
+  showDirectory = false,
   initialApplicationId = "",
 }: ContactsWorkspaceProps) {
   const [search, setSearch] = useState("");
@@ -410,11 +413,22 @@ export function ContactsWorkspace({
 
         <form ref={createForm} action={createAction} onReset={restoreCreateDraft} className="mt-5 grid gap-3">
           <h2 className="text-lg font-semibold text-slate-900">Add contact</h2>
+          {showDirectory && <>
+            <ApplicationSelect applications={applications} value={createDraft.applicationId} onChange={value => setCreateValue("applicationId", value)} />
+            <Directory key={createDraft.applicationId} contacts={list} busy={createPending}
+              company={applications.find(a=>a.id===createDraft.applicationId)?.company??""}
+              dirty={!!(createDraft.name || createDraft.company || createDraft.email || createDraft.notes)}
+              choose={person=>{
+                setCreateDraft({...createDraft,name:person.name,company:person.company,email:person.email??"",
+                  notes:"Fictional directory · "+person.role});
+                createForm.current?.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+              }}/>
+          </>}
           <TextField label="Name" name="name" required value={createDraft.name} onChange={value => setCreateValue("name", value)} />
           <TextField label="Company" name="company" value={createDraft.company} onChange={value => setCreateValue("company", value)} />
           <TextField label="Email" name="email" type="email" value={createDraft.email} onChange={value => setCreateValue("email", value)} />
           <NotesTextarea value={createDraft.notes} onChange={value => setCreateValue("notes", value)} />
-          <ApplicationSelect applications={applications} value={createDraft.applicationId} onChange={value => setCreateValue("applicationId", value)} />
+          {!showDirectory && <ApplicationSelect applications={applications} value={createDraft.applicationId} onChange={value => setCreateValue("applicationId", value)} />}
           <div>
             <button
               type="submit"

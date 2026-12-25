@@ -371,3 +371,24 @@ it("disables edit and delete while deletion is pending and announces success", a
   await act(async () => finish({ message: "Contact deleted." }));
   expect(screen.getByText("Contact deleted.")).toHaveAttribute("role", "status");
 });
+
+it('only looks up a selected fictional company and waits for an explicit create after editable review', async()=>{
+  const user=userEvent.setup();
+  const {createContactAction}=await import('./actions');
+  const rows=[{id:'role',company:'Copper Kite Observatory',role:'Operations analyst'}];
+  const {rerender}=render(<ContactsWorkspace contacts={[]} applications={rows}/>);
+  expect(screen.queryByRole('complementary')).toBeNull();
+  rerender(<ContactsWorkspace contacts={[]} applications={rows} showDirectory/>);
+  await user.selectOptions(screen.getByRole('combobox',{name:'Linked application'}),'role');
+  await user.click(screen.getByRole('button',{name:'Find contacts at Copper Kite Observatory'}));
+  await user.click(await screen.findByRole('button',{name:'Review Kit Alder'}));
+  expect(screen.getByLabelText('Name')).toHaveFocus();
+  expect(screen.getByLabelText('Email')).toHaveValue('');
+  expect(screen.getByLabelText('Notes')).toHaveValue('Fictional directory · Night shift lead');
+  expect(screen.getByRole('button',{name:'Review Rowan Lark'})).toBeDisabled();
+  await user.type(screen.getByLabelText('Name'),' II');
+  expect(createContactAction).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button',{name:'Create contact'}));
+  const data=vi.mocked(createContactAction).mock.calls[0][1];
+  expect(Object.fromEntries(data)).toMatchObject({name:'Kit Alder II',applicationId:'role',email:'',company:rows[0].company});
+});
