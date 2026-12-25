@@ -312,6 +312,12 @@ async function run() {
     await row.getByText('Confirmed', { exact: true }).waitFor();
 
     await progress.getByText('Level 1 · 20 XP',{exact:true}).waitFor();
+    await page.getByText('Compare fictional inbox and calendar',{exact:true}).click();
+    const comparison=page.getByRole('listitem').filter({hasText:'Inbox and calendar · test-102'});
+    assert.equal(await comparison.count(),1);
+    await comparison.getByText('Review evidence',{exact:true}).waitFor();
+    assert.equal(await comparison.getByRole('link',{name:'Check CK-41 timeline'}).getAttribute('href'),'/workspace/operations/'+application);
+    await capture('07-read-only-comparison');
     await go('/workspace/contacts?application='+application);
     const directory=page.getByRole('complementary',{name:'Fictional directory'});
     await directory.getByRole('button',{name:'Find contacts at Copper Kite Observatory'}).click();
