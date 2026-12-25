@@ -1,0 +1,13 @@
+* { box-sizing:border-box }
+body { margin:0; width:350px; background:#15151b; color:#fff8e8; font:15px/1.45 system-ui; padding:20px; border-top:7px solid #fa4558 }
+header,button { display:flex; justify-content:space-between; align-items:center }
+header,footer { font:700 12px monospace; letter-spacing:.08em; color:#b9dbc8 }
+h1 { font:italic 900 36px/1.1 Georgia,serif; margin:20px 0 0 }
+h1 span { color:#ff6371 }
+p { margin:12px 0 16px }
+label { display:block; margin:12px 0; font-weight:700 }
+input,button { width:100%; border:0; font:inherit; min-height:44px; padding:9px 12px; margin-top:5px }
+input { font-weight:400; background:#fff8e8; color:#15151b }
+button { font-weight:800; background:#cf1e3a; color:white; cursor:pointer; margin-top:18px }
+:focus-visible { outline:3px solid #ffd875; outline-offset:3px }
+footer { border-top:1px solid #85858b; padding-top:12px }

@@ -80,6 +80,13 @@ class Query {
 export function actionClient(db: PGlite) {
   return {
     async rpc(fn: string, args: Row) {
+      if (fn === 'sandbox_capture_job') {
+        try {
+          const result=await db.query<{job:unknown}>('select public.sandbox_capture_job($1,$2,$3) job',
+            [args.p_company,args.p_role,args.p_url]);
+          return {data:result.rows[0].job,error:null};
+        } catch (error) {return {data:null,error};}
+      }
       if (fn === 'record_prepared') {
         try {
           const result = await db.query<{status:string}>(
