@@ -20,6 +20,10 @@ On a loopback-capable host with Playwright and Chromium installed, use a clean c
 
 Review the new directory in `docs/evidence` before sharing or committing. An interrupted capture without its final README is incomplete. A nonzero exit requires investigation. The assertions exercise signed-in persistence and receipt status. Screenshots alone do not establish contrast, zoom, keyboard operability, screen reader quality, or owner approval.
 
+## Additional local fixtures
+
+Reset stages the capture and portal functions from `scripts/sandbox/capture.sql` and `scripts/sandbox/portal.sql` only in the disposable project. They stay outside the hosted migration directory. The capture route needs a fresh reset after upgrading. Follow [job capture](job-capture.md) for the separate Chrome popup check. The browser runner opens a review URL directly. Its two-tab check exercises stale client state, not simultaneous database transactions.
+
 ## Guest continuity
 
 On the sandbox login page choose **Start as guest** in a separate, signed-out browser. Save a fictional listing to Today, open the tracker and attach an unused address under `example.test`. The disposable project enables anonymous access and manual identity linking. Keep the guest session open until the provider has verified the email. If verification is pending, use the local mail viewer on port 55424 and refresh. Set a unique sandbox password only after verification. Sign out, sign in with the new address, and reopen the original listing. Signing out before setup finishes may lose guest access.

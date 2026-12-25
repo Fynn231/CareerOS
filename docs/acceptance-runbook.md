@@ -2,6 +2,19 @@
 
 Use the branch and durable path in HANDOFF.md. Do not operate on the dirty canonical checkout. No step below is evidence of a PASS until executed and recorded against the exact commit.
 
+## December 25 candidate
+
+Use [the December 25 bundle and exact branch order](evidence/2026-12-25-review/README.md) to resume this candidate. Verify current main first. Run tests, lint, typecheck, the default build and the default Pages build on each proposed head. Webpack and the offline checks below provide additional diagnostics.
+
+On a capable host, follow [sandbox setup](sandbox.md) and preserve only fictional, sanitized evidence. Test each of these paths on a fresh seed where necessary.
+
+1. Run the browser journey with axe enabled. Confirm the second Prepare tab rejects the stale city revision. Confirm the Operations comparison links to the owned application, the directory leaves an unknown email empty, and an edited captured role appears exactly once in the export only after Save. Inspect the 20 routes at 1440, 768, 390 and 320 pixels. Check keyboard, zoom, contrast and screen reader behavior separately.
+2. Follow [the popup checklist](job-capture.md). Open the same fictional URL in two review tabs and save concurrently. Check for one saved row, zero receipts and no extra XP. Repeat in the second account and check isolation. Repeat with conflicting titles and verify the existing row stays unchanged.
+3. For the reverse lock test, use two independent disposable PostgreSQL sessions with the same fictional authenticated role and owner. Start with a saved job, the selected document, a confirmed city and no blocking rule. Retain the current fields and rule versions. In A append a corrected city revision inside an open transaction. In B call `record_prepared` using the retained versions. Verify B is waiting on A through `pg_blocking_pids` before committing A. Require B to return `changed` and no new prepared event. Repeat with fresh versions and require a single event with the updated city revision. Never substitute a superuser call or an elapsed-time guess for this check.
+4. With a human owner managing the fictional permission, test an expired grant through local Auth and verify denial without a pending attempt or receipt. For an authorized fictional submission, verify pending status, capture one receipt and refresh twice. Check one confirmation, one XP award and persistence after sign-in. No runner may mint its own permission. A disabled preview button alone does not verify this path.
+
+Keep [board registration](discovery-boards.md) and [release checks](pages-acceptance.md) independent. No live source, permission, hosted migration, deployment or outbound operation is authorized by this checklist.
+
 ## Offline checks
 
 ```sh
