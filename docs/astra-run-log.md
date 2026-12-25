@@ -5,7 +5,15 @@
 - Nonblocking product review. Confirm the ten-confirmation display threshold for interview rates and review the new visual direction. No changes to XP amounts proposed.
 - Environment. The relay host needs at least 10 GB free before a full disposable stack run. Do not delete owner data, pull images on low disk, use hosted credentials or change permissions.
 
-## Current checkpoint · 2026-12-20
+## Current checkpoint · 2026-12-25
+
+PR 49 merged at 84f5b7aa35f33c2b6b16c5f14355903b0f26d52e. Its tree matches Claude's runner fix at 6b86053. GitHub showed one passing check. Reviewer reported 891/891, lint, typecheck, both default builds, real PostgreSQL migration replay, a lock test in one direction, browser acceptance and zero automated violations on the 18 routes they scanned. The reverse race, real two-tab behavior, grant expiry and human accessibility remain open. Seven migrations held. No deploy or production verification.
+
+Phase 5 starts from local origin/main 84f5b7a. GitHub DNS blocked a fresh fetch. Initial free space 5 GB. Docker stays stopped below 10 GB. Loopback and worker ports denied, Chromium exited. Offline relay only. No new CI, PR, deploy or production verification.
+
+26. astra/capture on 84f5b7a. Manifest V3 popup reads one tab on request. The fixed loopback review route clears the fragment and asks for an explicit save. No employer request, submission or hosted write. Similar jobs require confirmation. 15 focused tests, typecheck and focused lint passed. Real Chrome installation and signed-in review still need acceptance. Next add the fictional contact adapter.
+
+## Previous checkpoint · 2026-12-20
 
 Phase 4, tasks 22–25. [Review order, exact evidence and next steps](evidence/2026-12-20-readiness/README.md). Latest code astra/field-review at 0531f2df2c0f3c3212ceb7435f54af3b49306100. Documentation only on astra/dec20-relay. Local 891/891 tests in 141 files, lint, typecheck and four PDF fixtures passed. Both default builds failed when the CSS worker tried to bind a port. Webpack server and static export diagnostics, built CSS and production DOCX checks passed. The code worktree was clean after the checks. CI unknown, deploy none, production unverified. No push or PR. Restore CareerOS-2026-12-20.bundle and compare live main on a capable host. Run all five gates per exact head, real local sandbox, dual-tab and four-width checks. Independent review and all seven held migrations remain open.
 

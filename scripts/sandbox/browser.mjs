@@ -5,6 +5,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { strict as assert } from 'node:assert';
 import { appOrigin, sandboxOrigin } from '../../lib/supabase/sandbox.mjs';
+import { reviewLink } from '../../extension/job.mjs';
 import { accounts, resumePdf } from './fixtures.mjs';
 
 const roleOnCard = page => page.getByTestId('quest-role').innerText();
@@ -311,10 +312,31 @@ async function run() {
     await row.getByText('Confirmed', { exact: true }).waitFor();
 
     await progress.getByText('Level 1 · 20 XP',{exact:true}).waitFor();
+    step = 'review a fictional capture without writing until Save';
+    const captureUrl = reviewLink({company:'Silver Orchard',role:'Transit analyst',url:'https://jobs.example.test/open/19'});
+    assert.equal(new URL(captureUrl).origin,appOrigin);
+    await page.goto(captureUrl);
+    await page.waitForURL(appOrigin+'/workspace/capture');
+    assert.equal(await page.getByLabel('Company',{exact:true}).inputValue(),'Silver Orchard');
+    const capturedInExport = async () => {
+      const result = await context.request.get(appOrigin+'/api/export/applications',{maxRedirects:0});
+      assert.equal(result.status(),200);
+      return (await result.text()).split('\n').filter(line=>line.includes('Silver Orchard'));
+    };
+    assert.deepEqual(await capturedInExport(),[]);
+    await page.getByLabel('Job title',{exact:true}).fill('Transit analyst II');
+    await capture('07-capture-review');
+    await page.getByRole('button',{name:'Save job',exact:true}).click();
+    await page.getByText('Saved to this account. Nothing was submitted.',{exact:true}).waitFor();
+    const capturedRows=await capturedInExport();
+    assert.equal(capturedRows.length,1);
+    assert.match(capturedRows[0],/Transit analyst II/);
+    await page.getByRole('link',{name:'Review in Prepare'}).click();
+    await page.getByRole('heading',{name:'Silver Orchard',exact:true}).waitFor();
     const routes = ['/', '/quest', '/tracker', '/prepare', '/login', '/workspace', '/workspace/discover',
       '/workspace/today', prepare, '/workspace/prepare/tutorial', '/workspace/qualification?application=' + application,
       '/workspace/operations', '/workspace/operations/' + application, '/workspace/import', '/workspace/resume-library',
-      '/workspace/resumes', '/workspace/contacts', '/workspace/simulation', '/workspace/help'];
+      '/workspace/resumes', '/workspace/capture', '/workspace/contacts', '/workspace/simulation', '/workspace/help'];
     for (const [width, height] of [[1440,900], [768,1024], [390,844], [320,568]]) {
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ reducedMotion: 'reduce' });
