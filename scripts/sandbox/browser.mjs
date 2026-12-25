@@ -224,6 +224,17 @@ async function run() {
     await page.getByText(/always answered by the owner/).waitFor();
     await page.getByRole('combobox',{name:'Legal attestations',exact:true}).selectOption('none');
     assert(await ready.isEnabled());
+    // Hold the old field revision open in a second real page. No grant or submit.
+    const second = await context.newPage();
+    second.setDefaultTimeout(30000);
+    const secondLoad = await second.goto(appOrigin+prepare);
+    assert(secondLoad?.ok());
+    assert.match(secondLoad.headers()['cache-control'] ?? '', /no-store/);
+    await second.getByLabel(/Required fact names/).fill('city');
+    await second.getByRole('combobox',{name:'Required questions',exact:true}).selectOption('reviewed');
+    await second.getByRole('combobox',{name:'Legal attestations',exact:true}).selectOption('none');
+    const staleMark=second.getByRole('button',{name:'Mark ready to submit'});
+    assert(await staleMark.isEnabled());
     await ready.click();
     await page.getByText(/Marked ready (?:to submit|with this résumé)/).first().waitFor();
     await go(prepare);
@@ -246,6 +257,11 @@ async function run() {
     await cityEditor.getByRole('combobox',{name:'Source',exact:true}).selectOption('owner_confirmed');
     await cityEditor.getByRole('button',{name:'Save correction'}).click();
     await page.getByText(/A required fact changed after your last review/).waitFor();
+    step = 'stale second tab cannot reassert readiness';
+    await staleMark.click();
+    await second.getByRole('alert').filter({hasText:'A required field is missing, unconfirmed or changed.'}).waitFor();
+    assert.equal(await second.getByText('Marked ready with this résumé.',{exact:true}).count(),0);
+    await second.close();
     await go('/workspace/operations');
     await held.getByRole('link',{name:'Review facts'}).waitFor();
     await go('/workspace/today');
