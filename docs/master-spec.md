@@ -63,6 +63,10 @@ version has breaking changes.
 
 ## 4. Feature status
 
+### Local review stack · 2026-12-25
+
+PR 49 merged the earlier work at 84f5b7a. The [December 25 review](evidence/2026-12-25-review/README.md) describes separate unpublished changes. Capture and contact lookup are local experiments. Operations compares fixed fictional inbox and calendar records without updating applications. The optional public board directory adds one HELD migration. No live source has been added. A Pages release comparison is ready for testing against an approved artifact. Release and hosted schema approval remain separate.
+
 ### Local review stack · 2026-12-20
 
 This table describes unpublished changes over local base 08091cf. The original merged baseline follows. A local candidate still needs the exact-head gates, an independent review, a real sandbox run and owner approval for any hosted changes. See [current verification](evidence/2026-12-20-readiness/README.md) and [earlier review order](evidence/2026-12-18-relay/README.md).
