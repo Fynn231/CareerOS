@@ -31,6 +31,16 @@ class Query {
     this.predicates.push(name(column) + '=' + this.bind(value));
     return this;
   }
+  is(column:string,value:null) {
+    if (value!==null) throw Error('Only null checks supported');
+    this.predicates.push(name(column)+' is null');
+    return this;
+  }
+  not(column:string,operator:string,value:null) {
+    if (operator!=='is' || value!==null) throw Error('Only non-null checks supported');
+    this.predicates.push(name(column)+' is not null');
+    return this;
+  }
   in(column: string, values: string[]) {
     this.predicates.push(name(column) + ' in (' + values.map(v => this.bind(v)).join(',') + ')');
     return this;

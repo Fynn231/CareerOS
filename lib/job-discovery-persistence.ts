@@ -3,11 +3,13 @@ import { canonicalPostingUrl, type DiscoveryJob } from './job-discovery';
 import { isStrictUuid } from './today-queue';
 const FAILURE = 'Unable to save this job. Retry later.';
 export const DISCOVERY_MIGRATION_NOTICE = 'Saving is unavailable until the local discovery identity migration is applied to this database.';
+const BOARD_NOTICE = 'This listing could not be validated by the database. Check the board registration and job ID.';
 const AMBIGUOUS = 'Multiple saved records match this posting. Review them in the workspace before saving.';
 const COLUMNS = 'id,owner_id,stage,applied_date,planned_application_date,posting_url,discovery_source,discovery_job_id';
 type Row = {id:string; owner_id:string; stage:string; applied_date:string|null; planned_application_date:string|null; posting_url:string|null; discovery_source:string|null; discovery_job_id:string|null};
 function checkError(error: {code?: string} | null) {
   if (!error) return;
+  if (error.code==='23503' || error.code==='23514') throw new Error(BOARD_NOTICE);
   throw new Error(['42703','PGRST204'].includes(error.code ?? '') ? DISCOVERY_MIGRATION_NOTICE : FAILURE);
 }
 function readRow(value: unknown, owner: string): Row {
@@ -63,5 +65,5 @@ export async function persistDiscoveryJob(client: SupabaseClient, owner: string,
 
 export function discoverySaveError(error: unknown): string {
   const message = error instanceof Error ? error.message : '';
-  return [FAILURE,DISCOVERY_MIGRATION_NOTICE,AMBIGUOUS,'Too many manual records to safely check for duplicates. Review this posting in the workspace.','This job is no longer listed or cannot be verified.'].includes(message) ? message : FAILURE;
+  return [FAILURE,BOARD_NOTICE,DISCOVERY_MIGRATION_NOTICE,AMBIGUOUS,'Too many manual records to safely check for duplicates. Review this posting in the workspace.','This job is no longer listed or cannot be verified.'].includes(message) ? message : FAILURE;
 }
