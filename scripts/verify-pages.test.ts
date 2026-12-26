@@ -33,3 +33,25 @@ it.each(['<a href="/test/login/">Sign in</a>', '<input type="password">',
     writeFileSync(join(dir,'quest/index.html'), markup + bad);
     expect(() => verifyPages(dir,'/test')).toThrow();
   });
+
+it('compares the exact artifact against three routes and shared resources, with no third-party requests',async()=>{
+  const {smokePages}=await import('./smoke-pages.mjs');
+  const page=markup.replaceAll('/test/','/CareerOS/');
+  for (const route of ['','quest','tracker']) writeFileSync(join(dir,route,'index.html'),page);
+  const seen:string[]=[];
+  const read=async (url:string,options:RequestInit)=>{
+    seen.push(url);
+    expect(options).toMatchObject({credentials:'omit',redirect:'error',method:'GET',referrerPolicy:'no-referrer'});
+    const type=url.endsWith('.css')?'text/css':url.endsWith('.js')?'application/javascript':'text/html';
+    return new Response(type==='text/html'?page:'/* test */',{headers:{'content-type':type}});
+  };
+  expect(await smokePages(dir,read)).toBe(5);
+  expect(seen.sort()).toEqual(['','a.css','a.js','quest/','tracker/'].map(path=>'https://fynn231.github.io/CareerOS/'+path));
+  for(const response of [
+    new Response(page,{status:404}),
+    new Response(page,{headers:{'content-type':'text/plain'}}),
+    new Response(page.slice(0,-1),{headers:{'content-type':'text/html'}}),
+    new Response(page+'x',{headers:{'content-type':'text/html'}}),
+    new Response(page.replace('Home','Else'),{headers:{'content-type':'text/html'}}),
+  ]) await expect(smokePages(dir,async()=>response)).rejects.toThrow();
+});

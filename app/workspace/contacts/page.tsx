@@ -9,6 +9,7 @@ import {
   type ContactApplicationOption,
 } from "@/lib/contacts-query";
 import { ContactsWorkspace } from "./ContactsWorkspace";
+import { sandboxEnabled } from "@/lib/supabase/sandbox.mjs";
 import { SignOutForm } from "../SignOutForm";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +56,7 @@ export default async function ContactsPage({ searchParams }: { searchParams?: Pr
         </div>
 
         <ContactsWorkspace
+          showDirectory={sandboxEnabled()}
           initialApplicationId={typeof requested === "string" && options.applications?.some(row => row.id === requested) ? requested : ""}
           contacts={result.contacts}
           applications={options.applications ?? []}

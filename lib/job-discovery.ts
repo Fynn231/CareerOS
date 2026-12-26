@@ -1,9 +1,11 @@
-export const SOURCES = [
+import {registerBoards,type SourceKey} from './board-registry';
+export type {SourceKey} from './board-registry';
+const defaults = [
   { key: 'greenhouse:cloudflare', company: 'Cloudflare', provider: 'Greenhouse', board: 'cloudflare' },
   { key: 'greenhouse:figma', company: 'Figma', provider: 'Greenhouse', board: 'figma' },
   { key: 'lever:spotify', company: 'Spotify', provider: 'Lever', board: 'spotify' },
 ] as const;
-export type SourceKey = typeof SOURCES[number]['key'];
+export const SOURCES = registerBoards(defaults,process.env.NEXT_PUBLIC_CAREEROS_JOB_BOARDS);
 export type DiscoveryJob = { source: SourceKey; id: string; company: string; title: string; location: string; url: string; updatedAt: string | null; publishedAt: string | null };
 export function getSource(key: unknown) { return SOURCES.find(source => source.key === key) ?? null; }
 export function validJobId(source: unknown, id: unknown): id is string {

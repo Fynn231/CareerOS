@@ -10,6 +10,9 @@ import { loadProgress } from '@/lib/submission-progress';
 import { Progress } from './Progress';
 import { OperationsView } from './OperationsView';
 import s from './operations.module.css';
+import {sandboxEnabled} from '@/lib/supabase/sandbox.mjs';
+import {compareFixtures} from '@/lib/fixture-reconciliation';
+import {FixtureComparison} from './FixtureComparison';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +28,7 @@ export default async function OperationsPage() {
   }
   return <OperationsView apps={result.apps} events={result.events} progress={<Progress value={await loadProgress(client,user.id)}/>} incomplete={!result.complete}>
     <p><a href="/api/export/applications" download>Download my records (CSV)</a> · the same columns as <a href="/workspace/import">Import</a>. It backs up what Import can restore: receipts, invites, blockers and résumé versions, not done marks.</p>
+    {sandboxEnabled() && <FixtureComparison items={result.complete ? await compareFixtures(result.apps,result.events) : null}/>}
     <RecordEventForm apps={result.apps.map(a => ({ id: a.id, employer: a.employer, title: a.title }))} />
   </OperationsView>;
 }

@@ -108,6 +108,21 @@ it('runs a disposable fictional portal from prepared job through independent rec
     boundary.identity.mockResolvedValueOnce({client,user:{id:owner,is_anonymous:true}});
     expect((await submitFictional({},form)).error).toBeTruthy();
     expect(rpc).not.toHaveBeenCalled();
+    // An already-expired row exists only in this disposable test database.
+    // Dismissal must occur even after file verification, without a reserved attempt.
+    await db.exec('reset role');
+    const expired=randomUUID();
+    await db.query(`insert into simulation_grants(id,owner_id,scope,max_actions,granted_at,expires_at)
+      values($1,$2,$3,1,now()-interval '6 minutes',now()-interval '1 minute')`,
+      [expired,owner,JSON.stringify({[job]:doc.id})]);
+    await identity(owner);
+    form.set('grant',expired);
+    expect((await submitFictional({},form)).outcomes?.[0]).toMatchObject({outcome:'blocked',issue:'Permission expired.'});
+    expect((await db.query('select decision from simulation_audit where authorization_id=$1',[expired])).rows)
+      .toEqual([{decision:'expired'}]);
+    expect((await db.query('select id from sandbox_receipts')).rows).toHaveLength(0);
+    expect(await status()).toBe('ready');
+    form.set('grant',grant);
     const action=await submitFictional({},form);
     expect(action.outcomes?.[0].outcome).toBe('receipt_ready');
     const pending=(await db.query<{receipt:string}>(

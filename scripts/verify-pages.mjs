@@ -11,8 +11,10 @@ export function verifyPages(root, base = '/CareerOS') {
   const html = files.filter(file => file.endsWith('.html') &&
     !['404.html', '404/index.html', '_not-found/index.html'].includes(file));
   assert.deepEqual(html.sort(), routes.map(route => route + 'index.html').sort(), 'Unexpected public routes');
+  const resources = new Set();
   const destinations = routes.map(route => base + '/' + route);
   for (const route of routes) {
+    resources.add(route+'index.html');
     const dom = new JSDOM(readFileSync(join(root, route, 'index.html'), 'utf8'));
     try {
       const doc = dom.window.document;
@@ -32,8 +34,10 @@ export function verifyPages(root, base = '/CareerOS') {
         const path = (node.getAttribute('src') ?? node.getAttribute('href')).split('?')[0];
         assert.ok(path.startsWith(base + '/') && !path.includes('..'), 'Unscoped asset');
         const file = path.slice(base.length + 1);
+        resources.add(file);
         assert.ok(files.includes(file) && statSync(join(root, file)).size > 0, 'Missing asset ' + file);
       }
     } finally { dom.window.close(); }
   }
+  return [...resources];
 }

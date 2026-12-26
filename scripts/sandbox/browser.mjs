@@ -5,6 +5,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { strict as assert } from 'node:assert';
 import { appOrigin, sandboxOrigin } from '../../lib/supabase/sandbox.mjs';
+import { reviewLink } from '../../extension/job.mjs';
 import { accounts, resumePdf } from './fixtures.mjs';
 
 const roleOnCard = page => page.getByTestId('quest-role').innerText();
@@ -223,6 +224,17 @@ async function run() {
     await page.getByText(/always answered by the owner/).waitFor();
     await page.getByRole('combobox',{name:'Legal attestations',exact:true}).selectOption('none');
     assert(await ready.isEnabled());
+    // Hold the old field revision open in a second real page. No grant or submit.
+    const second = await context.newPage();
+    second.setDefaultTimeout(30000);
+    const secondLoad = await second.goto(appOrigin+prepare);
+    assert(secondLoad?.ok());
+    assert.match(secondLoad.headers()['cache-control'] ?? '', /no-store/);
+    await second.getByLabel(/Required fact names/).fill('city');
+    await second.getByRole('combobox',{name:'Required questions',exact:true}).selectOption('reviewed');
+    await second.getByRole('combobox',{name:'Legal attestations',exact:true}).selectOption('none');
+    const staleMark=second.getByRole('button',{name:'Mark ready to submit'});
+    assert(await staleMark.isEnabled());
     await ready.click();
     await page.getByText(/Marked ready (?:to submit|with this résumé)/).first().waitFor();
     await go(prepare);
@@ -245,6 +257,11 @@ async function run() {
     await cityEditor.getByRole('combobox',{name:'Source',exact:true}).selectOption('owner_confirmed');
     await cityEditor.getByRole('button',{name:'Save correction'}).click();
     await page.getByText(/A required fact changed after your last review/).waitFor();
+    step = 'stale second tab cannot reassert readiness';
+    await staleMark.click();
+    await second.getByRole('alert').filter({hasText:'A required field is missing, unconfirmed or changed.'}).waitFor();
+    assert.equal(await second.getByText('Marked ready with this résumé.',{exact:true}).count(),0);
+    await second.close();
     await go('/workspace/operations');
     await held.getByRole('link',{name:'Review facts'}).waitFor();
     await go('/workspace/today');
@@ -311,10 +328,52 @@ async function run() {
     await row.getByText('Confirmed', { exact: true }).waitFor();
 
     await progress.getByText('Level 1 · 20 XP',{exact:true}).waitFor();
+    await page.getByText('Compare fictional inbox and calendar',{exact:true}).click();
+    const comparison=page.getByRole('listitem').filter({hasText:'Inbox and calendar · test-102'});
+    assert.equal(await comparison.count(),1);
+    await comparison.getByText('Review evidence',{exact:true}).waitFor();
+    assert.equal(await comparison.getByRole('link',{name:'Check CK-41 timeline'}).getAttribute('href'),'/workspace/operations/'+application);
+    await capture('07-read-only-comparison');
+    await go('/workspace/contacts?application='+application);
+    const directory=page.getByRole('complementary',{name:'Fictional directory'});
+    await directory.getByRole('button',{name:'Find contacts at Copper Kite Observatory'}).click();
+    await directory.getByRole('button',{name:'Review Kit Alder'}).click();
+    const createForm=page.locator('form').filter({has:page.getByRole('heading',{name:'Add contact',exact:true})});
+    assert.equal(await createForm.getByRole('textbox',{name:'Email',exact:true}).inputValue(),'');
+    assert.equal(await page.getByRole('article').filter({hasText:'Kit Alder'}).count(),0);
+    await capture('07-directory-draft');
+    await createForm.getByRole('button',{name:'Create contact'}).click();
+    await page.getByText('Contact created.',{exact:true}).waitFor();
+    await go('/workspace/contacts');
+    const savedContact=page.getByRole('article').filter({has:page.getByRole('heading',{name:'Kit Alder',exact:true})});
+    await savedContact.getByText('Linked application: Copper Kite Observatory — Operations analyst',{exact:true}).waitFor();
+    assert.equal(await savedContact.count(),1);
+
+    step = 'review a fictional capture without writing until Save';
+    const captureUrl = reviewLink({company:'Silver Orchard',role:'Transit analyst',url:'https://jobs.example.test/open/19'});
+    assert.equal(new URL(captureUrl).origin,appOrigin);
+    await page.goto(captureUrl);
+    await page.waitForURL(appOrigin+'/workspace/capture');
+    assert.equal(await page.getByLabel('Company',{exact:true}).inputValue(),'Silver Orchard');
+    const capturedInExport = async () => {
+      const result = await context.request.get(appOrigin+'/api/export/applications',{maxRedirects:0});
+      assert.equal(result.status(),200);
+      return (await result.text()).split('\n').filter(line=>line.includes('Silver Orchard'));
+    };
+    assert.deepEqual(await capturedInExport(),[]);
+    await page.getByLabel('Job title',{exact:true}).fill('Transit analyst II');
+    await capture('07-capture-review');
+    await page.getByRole('button',{name:'Save job',exact:true}).click();
+    await page.getByText('Saved to this account. Nothing was submitted.',{exact:true}).waitFor();
+    const capturedRows=await capturedInExport();
+    assert.equal(capturedRows.length,1);
+    assert.match(capturedRows[0],/Transit analyst II/);
+    await page.getByRole('link',{name:'Review in Prepare'}).click();
+    await page.getByRole('heading',{name:'Silver Orchard',exact:true}).waitFor();
     const routes = ['/', '/quest', '/tracker', '/prepare', '/login', '/workspace', '/workspace/discover',
       '/workspace/today', prepare, '/workspace/prepare/tutorial', '/workspace/qualification?application=' + application,
       '/workspace/operations', '/workspace/operations/' + application, '/workspace/import', '/workspace/resume-library',
-      '/workspace/resumes', '/workspace/contacts', '/workspace/simulation', '/workspace/help'];
+      '/workspace/resumes', '/workspace/capture', '/workspace/contacts', '/workspace/simulation', '/workspace/help'];
     for (const [width, height] of [[1440,900], [768,1024], [390,844], [320,568]]) {
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ reducedMotion: 'reduce' });
