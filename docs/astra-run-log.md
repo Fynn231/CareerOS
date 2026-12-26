@@ -5,7 +5,37 @@
 - Nonblocking product review. Confirm the ten-confirmation display threshold for interview rates and review the new visual direction. No changes to XP amounts proposed.
 - Environment. The relay host needs at least 10 GB free before a full disposable stack run. Do not delete owner data, pull images on low disk, use hosted credentials or change permissions.
 
-## Current checkpoint · 2026-12-20
+## Current checkpoint · 2026-12-25
+
+Phase 5 and offline Phase 6 work through tasks 26–33. [Current branch order, exact evidence and resume steps](evidence/2026-12-25-review/README.md). Source tip `61320423ac200ee88e3efd01ef6fd2e9d89b4fec` on astra/portal-regressions. Documentation only on astra/dec25-relay. No PR or push. Eight HELD migrations. Capture and portal SQL are separate local fixtures.
+
+- Local — first run 915/916. Fixed the capture page metadata convention without changing the test. Serialized owner capture saves and checked repeated or conflicting URLs. Final 916/916 in 147 files, lint and typecheck passed. Both default builds failed at worker port binding. Webpack server and Pages builds, CSS, DOCX, four PDF fixtures and simulated comparison of 17 exported files passed. Browser runner syntax passed. The updated journey, real PostgreSQL concurrency, Chrome permissions, visual review and human accessibility remain open.
+- CI — no run for the new stack.
+- Deploy — none.
+- Production — unverified.
+- Resume from CareerOS-2026-12-25.bundle. Compare live main, run the five gates on each exact head on a capable host, then replay the disposable acceptance checklist with at least 10 GB free. Preserve screenshots before cleanup. Obtain independent review before any merge. Owner approval and runtime scope remain required for restricted capabilities.
+
+### Implementation history
+
+PR 49 merged at 84f5b7aa35f33c2b6b16c5f14355903b0f26d52e. Its tree matches Claude's runner fix at 6b86053. GitHub showed one passing check. Reviewer reported 891/891, lint, typecheck, both default builds, real PostgreSQL migration replay, a lock test in one direction, browser acceptance and zero automated violations on the 18 routes they scanned. The reverse race, real two-tab behavior, grant expiry and human accessibility remain open. Seven migrations held. No deploy or production verification.
+
+Phase 5 starts from local origin/main 84f5b7a. GitHub DNS blocked a fresh fetch. Initial free space 5 GB. Docker stays stopped below 10 GB. Loopback and worker ports denied, Chromium exited. Offline relay only. No new CI, PR, deploy or production verification.
+
+26. astra/capture on 84f5b7a. Manifest V3 popup reads one tab on request. The fixed loopback review route clears the fragment and asks for an explicit save. No employer request, submission or hosted write. Similar jobs require confirmation. 15 focused tests, typecheck and focused lint passed. Real Chrome installation and signed-in review still need acceptance. Next add the fictional contact adapter.
+
+27. astra/fixture-contacts on ecc4baa. A provider-neutral lookup takes only a company and returns bounded, validated suggestions. The sandbox offers a manual lookup for an owned linked job. The owner reviews an editable draft before saving through the existing contact action. No inferred addresses, third-party lookup, payment or outreach. 56 focused tests, typecheck and focused lint passed. Added a browser check for pre-save absence, empty email and persisted job link. Syntax only. Next extend public board registration while keeping private employer choices out of version control.
+
+28. astra/board-registry on d53e062. Opt-in directory for additional Greenhouse and Lever public boards. Only validated preconfigured board tokens can reach existing fixed-origin adapters. HELD 20261225000000 moves the exact database allowlist into an operator-only membership table. It keeps paired ID checks, uniqueness and owner isolation. Eight migrations now held. No new live employer enabled. Two fictional boards exercised through feed, detail, qualification and duplicate-safe save using synthetic provider responses and PGlite. 43 existing checks and two new tests passed plus typecheck and focused lint. Operator registration and hosted history reconciliation remain open.
+
+29. Reviewed master spec §6. The existing stack covers readiness, claims, atomic import, sandbox permissions, fictional receipt capture and grouped outcomes. Real integrations and hosted reconciliation are restricted. Next prepare a local public demo smoke test, then a fictional read-only inbox and calendar pass.
+
+30. astra/demo-smoke on 4f4941c. Offline export checks now supply the exact three routes and direct resources for a read-only post-release comparison. Fixed project origin, no credentials, byte and content-type checks. Six fixture tests passed, plus focused lint and typecheck. No release initiated. The owner must independently verify the protected environment and approve any deployment or rollback. Next test fictional inbox and calendar reconciliation.
+
+31. astra/fixture-reconciliation on 5cf6a34. Operations now compares fictional inbox and calendar facts to the active sandbox account. Exact employer and requisition matching, duplicate and conflict detection, explicit timezone handling and timeline links. Incomplete data, unexpected fields or inconsistent evidence stop comparison. No mutation capability or live account adapter. 26 focused tests, typecheck, lint and runner syntax passed. Real inbox and calendar remain off. Next test expiry on the fictional portal path and add a two-tab case for the reviewer.
+
+32–33. astra/portal-regressions on f07b725. Extended owner-only fictional portal coverage. An already expired fixture now passes through the file checks and real SQL transaction, returns a denial and leaves zero receipts and reservations. Six focused checks and lint passed. Browser runner now opens a second authenticated page before marking and tries the old checklist after a city correction. Syntax checked only. No authority issued by the runner. No real portal selected, no terms decision, no outbound action and no payment. Next run integrated gates and preserve the exact review stack.
+
+## Previous checkpoint · 2026-12-20
 
 Phase 4, tasks 22–25. [Review order, exact evidence and next steps](evidence/2026-12-20-readiness/README.md). Latest code astra/field-review at 0531f2df2c0f3c3212ceb7435f54af3b49306100. Documentation only on astra/dec20-relay. Local 891/891 tests in 141 files, lint, typecheck and four PDF fixtures passed. Both default builds failed when the CSS worker tried to bind a port. Webpack server and static export diagnostics, built CSS and production DOCX checks passed. The code worktree was clean after the checks. CI unknown, deploy none, production unverified. No push or PR. Restore CareerOS-2026-12-20.bundle and compare live main on a capable host. Run all five gates per exact head, real local sandbox, dual-tab and four-width checks. Independent review and all seven held migrations remain open.
 

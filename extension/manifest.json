@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "CareerOS · Capture a job",
+  "version": "0.1.0",
+  "description": "Review one job from the active tab in your local CareerOS workspace. Nothing is saved automatically.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_title": "Review this job in CareerOS",
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+  }
+}

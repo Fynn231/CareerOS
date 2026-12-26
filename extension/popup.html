@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Capture a job · CareerOS</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.mjs"></script>
+</head>
+<body>
+  <header><strong>CareerOS</strong><span>01 / 02</span></header>
+  <h1>Keep this lead<span>.</span></h1>
+  <p>Use a public job posting. Check the link for private details. Only these three fields go to your local workspace.</p>
+  <form autocomplete="off" hidden>
+    <label>Company<input required name="company" maxlength="120"></label>
+    <label>Job title<input required name="role" maxlength="120"></label>
+    <label>Public posting link<input required type="url" name="url" maxlength="2048"></label>
+    <button type="submit">Review in CareerOS <span aria-hidden="true">→</span></button>
+  </form>
+  <p role="status">Reading this tab…</p>
+  <footer>Local sandbox · 127.0.0.1:3102</footer>
+</body>
+</html>

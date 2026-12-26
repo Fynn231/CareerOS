@@ -1,0 +1,48 @@
+December 25, 2026 | clean code worktree | tool versions and exit codes
+61320423ac200ee88e3efd01ef6fd2e9d89b4fec
+v24.22.0
+11.19.1
+tests 0
+lint 0
+types 0
+build 1
+pages 1
+webpack 0
+verify 0
+static-webpack 0
+
+Required checks
+tests = npx vitest run --maxWorkers=2
+lint = npm run lint
+types = npx tsc --noEmit
+build = npm run build
+pages = npm run build:pages
+
+Test Files  147 passed (147)
+Tests  916 passed (916)
+Duration  59.62s (tests 50%, environment 37%, setup 8%, import 4%, transform 1%, worker 1%)
+build
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+pages
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+
+Diagnostic checks
+webpack = npm run build:webpack
+verify = npm run verify:build
+static-webpack = npm run build:pages -- --webpack
+
+PASS: production CSS contains actual Tailwind utilities and no unresolved theme directives.
+PASS: actual production DOCX worker extracts a synthetic document and rejects an invalid archive.
+Static demo written to ./out (base path: /CareerOS)
+Offline Webpack export via simulated GETs matched 17 files, including 3 routes. Modified JavaScript rejected.
+node scripts/sandbox/pdf-check.mjs
+PDF fixture ok returned ok
+PDF fixture overflow returned overflow
+PDF fixture mismatch returned mismatch
+PDF fixture blank returned blank

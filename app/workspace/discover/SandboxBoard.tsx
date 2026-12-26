@@ -38,7 +38,7 @@ export function SandboxBoard() {
       <h1>Choose a role to prepare</h1>
       <p className={s.board}>Quest Board / Discover roles</p>
       <p>Save one for today. Your plan stays in this local account.</p>
-      <div className={s.links}><Link href="/workspace/today">Today’s queue</Link><Link href="/workspace">Application tracker</Link></div>
+      <div className={s.links}><Link href="/workspace/today">Today’s queue</Link><Link href="/workspace/capture">Review a posting</Link><Link href="/workspace">Application tracker</Link></div>
     </header>
     <section className={s.jobs} aria-label="Fictional roles">
       {sandboxJobs.map(job => <Listing key={job.requisition} job={job} />)}
