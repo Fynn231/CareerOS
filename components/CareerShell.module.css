@@ -28,6 +28,7 @@
 }
 .skip:focus { transform: none; }
 .header {
+  position:relative;
   display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px;
   padding: 10px clamp(14px,3vw,48px) 0;
   background: var(--cos-environment);

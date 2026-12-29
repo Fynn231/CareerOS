@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { STATIC_DEMO } from '@/lib/static-demo';
+import { PageFinder } from './PageFinder';
 import s from './CareerShell.module.css';
 
 const destinations = [
@@ -23,6 +24,13 @@ const destinations = [
 // The static Pages build has no backend, so it offers only the public demo pages.
 const visibleDestinations = STATIC_DEMO ? destinations.filter(({ href }) => href === '/quest' || href === '/tracker') : destinations;
 
+const searchPages = [
+  ...visibleDestinations,
+  {href:'/workspace/prepare/tutorial',label:'Quick start'},
+  {href:'/workspace/help',label:'Help'},
+  {href:'/workspace/help#review-practice',label:'Practice a review'},
+];
+
 export function CareerShell({ children }: { children: ReactNode }) {
   const [professional, setProfessional] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -40,6 +48,9 @@ export function CareerShell({ children }: { children: ReactNode }) {
   const active = isHistory ? '/workspace/operations' : pathname === '/' ? '/quest' : destinations.find(({ href }) => pathname === href)?.href;
   const mode = ['/', '/quest', '/tracker'].includes(pathname) ? 'Fictional demo'
     : pathname === '/prepare' ? 'Local preparation'
+    : pathname === '/workspace/capture' ? 'Local sandbox'
+    : pathname === '/workspace/help' ? 'CareerOS · Guide'
+    : pathname === '/workspace/prepare/tutorial' ? 'CareerOS · Quick start'
     : pathname === '/workspace/simulation' ? 'Local simulation'
     : isHistory || pathname === '/workspace/qualification' ? 'Private account'
     : pathname === '/login' ? 'Account access'
@@ -66,6 +77,7 @@ export function CareerShell({ children }: { children: ReactNode }) {
         <Link href="/workspace/prepare/tutorial" prefetch={false} aria-current={pathname === '/workspace/prepare/tutorial' ? 'page' : undefined}
           onClick={() => setHintDismissed(true)}>Quick start</Link>
       </div>}
+      {!STATIC_DEMO && <PageFinder key={pathname} pages={searchPages}/>}
       <button type="button" className={s.styleSwitch} aria-pressed={professional}
         onClick={() => setProfessional(p => !p)}>
         <span aria-hidden="true" />Professional mode
