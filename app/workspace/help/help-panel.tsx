@@ -1,3 +1,4 @@
+import { ReviewPractice } from "./ReviewPractice";
 import Link from "next/link";
 import s from "./help.module.css";
 
@@ -9,8 +10,9 @@ export function HelpPanel() {
     <Link className={s.action} href="/workspace/prepare/tutorial" prefetch={false}>Open quick start</Link>
     <p>You can skip the guide at any time and reopen it here or from the Quick start utility link.</p>
     <nav aria-label="Help sections" className={s.toc}>
-      <a href="#workflow">The workflow</a><a href="#resumes">Resumes & references</a><a href="#progression">Progression & glossary</a><a href="#privacy">Data & privacy</a><a href="#access">Keyboard & access</a>
+      <a href="#review-practice">Practice a review</a><a href="#workflow">The workflow</a><a href="#resumes">Resumes & references</a><a href="#progression">Progression & glossary</a><a href="#privacy">Data & privacy</a><a href="#access">Keyboard & access</a>
     </nav>
+    <ReviewPractice />
     <section id="workflow" className={s.paper}>
       <h2>The workflow</h2>
       <ol>
