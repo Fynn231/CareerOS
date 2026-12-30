@@ -6,7 +6,16 @@
 - Nonblocking product review. Confirm the ten-confirmation display threshold for interview rates and review the new visual direction. No changes to XP amounts proposed.
 - Environment. The relay host needs at least 10 GB free before a full disposable stack run. Do not delete owner data, pull images on low disk, use hosted credentials or change permissions.
 
-## Current checkpoint · 2026-12-29
+## Current checkpoint · 2026-12-30
+
+Docker-free visual sprint. [Review order, evidence and resume steps](evidence/2026-12-30-next-move/README.md). PR 60 merged in locally fetched main at ce5cbeb, tree equal to our base bd99cfa. GitHub DNS blocked a fresh remote check. Four UI commits through astra/header-layout at 7cbc50cc2716f838bc3c2e6bc4cc8f0f439c1bf6, then a documentation commit on astra/dec30-relay.
+
+- Home now opens the active deck at one of five tracks. Original artwork, two-role comparison, a searchable Today plan and compact mobile controls share the existing design tokens. Preserve session-only fictional state and keep the private queue separate. No changes to ranking, held migrations, XP or runtime permissions.
+- Local 931/931 tests, lint and typecheck passed. Both required builds failed on the worker port restriction. Webpack server and static diagnostics, CSS, DOCX, exported artwork and preview interaction checks passed. File navigation denied. Visual, browser and human accessibility checks remain open.
+- CI unrun, deploy none, production unverified. No push, PR or merge for these changes.
+- Next restore CareerOS-UI-2026-12-30.bundle and compare main, verify the four widths on a browser-capable host, run the required gates per head and request Claude’s review. Claude’s intelligence stack is separate and still needs independent review before integration. Keep Docker off.
+
+## Previous checkpoint · 2026-12-29
 
 Docker-free UI work following PR 50. Last local origin/main b0a8bcf. DNS prevented a remote refresh. [Exact branch order, scope and follow-up](evidence/2026-12-29-review-desk/README.md). UI code tip 53b00593e3bc81a9f5bf53593a4f52c4ec76256c. Documentation only on astra/dec29-relay. Intelligence response c506c28 is a separate child of Claude’s 4b0fd22. Its patch applies cleanly there. No change to Claude’s worktree.
 

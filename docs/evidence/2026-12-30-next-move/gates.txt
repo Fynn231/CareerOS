@@ -1,0 +1,20 @@
+7cbc50cc2716f838bc3c2e6bc4cc8f0f439c1bf6
+vitest run --maxWorkers=2
+Test Files  149 passed (149)
+Tests  931 passed (931)
+Duration  46.01s (tests 48%, environment 38%, setup 8%, import 4%, transform 2%, worker 1%)
+npm run lint | exit 0
+npm run typecheck | exit 0
+npm run build | exit 1
+Worker binding to a port. Operation not permitted (os error 1).
+npm run build:pages | exit 1
+Worker binding to a port. Operation not permitted (os error 1).
+
+npm run build:webpack | exit 0
+npm run verify:build | exit 0
+PASS: production CSS contains actual Tailwind utilities and no unresolved theme directives.
+PASS: actual production DOCX worker extracts a synthetic document and rejects an invalid archive.
+npm run build:pages -- --webpack | exit 0
+Static demo written to ./out (base path: /CareerOS)
+PASS export, three routes, one main and h1 each, no account links, correct track picker, both artwork files byte-checked under /CareerOS/.
+PASS offline HTML in jsdom. Embedded image, Data and Software, comparison, shortlist, mode, Today planning, practice and return.
