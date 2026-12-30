@@ -38,7 +38,9 @@ export function TutorialPanel() {
       </div>
     </section> : <>
       <p className={s.progress} aria-live="polite">Step {index + 1} of {steps.length}</p>
+      <div className={s.rail} aria-hidden="true">{steps.map((_, i) => <span key={i} data-state={i < index ? 'done' : i === index ? 'now' : 'next'} />)}</div>
       <section className={s.paper} aria-labelledby="tutorial-step">
+        <span className={s.bigNumber} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <h2 id="tutorial-step" ref={heading} tabIndex={-1}>{step.title}</h2>
         <p>{step.body}</p>{step.detail && <p>{step.detail}</p>}
         <div className={s.links}>{step.links.map(link => <Link key={link.href} href={link.href} prefetch={false}>{link.label}</Link>)}</div>
@@ -46,8 +48,8 @@ export function TutorialPanel() {
       <nav className={s.actions} aria-label="Tutorial controls">
         <button type="button" disabled={index === 0} onClick={() => setIndex(value => value - 1)}>Back</button>
         {index === steps.length - 1
-          ? <button type="button" onClick={() => setOutcome("finished")}>Finish</button>
-          : <button type="button" onClick={() => setIndex(value => value + 1)}>Next</button>}
+          ? <button type="button" className={s.primary} onClick={() => setOutcome("finished")}>Finish</button>
+          : <button type="button" className={s.primary} onClick={() => setIndex(value => value + 1)}>Next</button>}
         <button type="button" onClick={() => setOutcome("skipped")}>Skip tutorial</button>
       </nav>
       <p>Escape skips the tutorial. No tools or actions are locked behind it.</p>

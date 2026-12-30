@@ -44,3 +44,27 @@
 :global([data-style=professional]) .pathArt { display:none; }
 .foot { display:flex; flex-wrap:wrap; gap:8px; }
 @media (max-width:540px) { .pathArt svg { max-height:78px; } }
+
+/* Quick start redesign: stepper, mentor cards, guided panel. */
+.stepper { display:flex; flex-wrap:wrap; gap:8px 6px; margin:0 0 24px; padding:0; list-style:none; counter-reset:none; }
+.stepper li { display:inline-flex; align-items:center; gap:8px; padding:6px 14px 6px 6px; border:1px solid var(--line); border-radius:999px; color:var(--text-2); font:700 13px/1.2 var(--font-sans); background:var(--bg-raised); }
+.stepper li span { display:grid; place-items:center; inline-size:26px; block-size:26px; border-radius:50%; background:var(--bg-sunken); color:var(--text); font:800 12px var(--font-mono); }
+.stepper li[aria-current=step] { color:var(--text); border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent); }
+.stepper li[aria-current=step] span, .stepper li[data-done=true] span { background:var(--accent); color:var(--on-accent); }
+.trackCard { position:relative; display:grid !important; gap:0 !important; padding:0 !important; overflow:hidden; border-radius:10px; align-items:stretch !important; transition:transform .16s ease, box-shadow .16s ease; }
+.trackCard:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+.trackArt { display:block; block-size:5.5rem; overflow:hidden; border-block-end:1px solid var(--line); }
+.trackArt svg { display:block; inline-size:100%; block-size:100%; object-fit:cover; }
+.trackName { display:flex; align-items:center; gap:10px; padding:12px; font-weight:800; }
+.mentor { padding:10px 14px; border-inline-start:4px solid var(--accent); background:var(--highlight-soft); border-radius:0 8px 8px 0; font-size:.95rem; }
+.mentor strong { color:var(--accent-text); }
+.saved { color:var(--accent-text); }
+.root .start a:first-of-type { background:var(--accent); color:var(--on-accent); text-decoration:none; font-weight:800; border-radius:8px; justify-content:center; }
+.rail { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; margin-block:6px 4px; }
+.rail span { block-size:6px; border-radius:99px; background:var(--line); transition:background .2s ease; }
+.rail span[data-state=done] { background:var(--accent-text); }
+.rail span[data-state=now] { background:var(--accent); }
+.bigNumber { display:block; margin-block-end:6px; color:color-mix(in srgb,var(--accent) 55%,transparent); font:900 italic 64px/1 var(--cos-font-editorial); letter-spacing:-.05em; }
+.actions .primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:800; }
+.actions .primary:not(:disabled):hover { background:var(--text); color:var(--bg); }
+@media (prefers-reduced-motion: reduce) { .trackCard { transition:none; } .trackCard:hover { transform:none; } }

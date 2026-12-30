@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState } from 'react';
-import { EncounterArt } from '@/components/quest/EncounterArt';
+import { EncounterArt, guideFor, guideName } from '@/components/quest/EncounterArt';
 import { planSandboxJob } from '../../discover/sandbox-action';
 import { sandboxJobs } from '../../discover/sandbox-jobs';
 import { TutorialPanel } from './tutorial-panel';
@@ -21,6 +21,8 @@ export function StartHere({sandbox}:{sandbox:boolean}) {
   const [dismissed,setDismissed]=useState(false);
   const next=useRef<HTMLAnchorElement>(null);
   const path=paths.find(t=>t.name===track);
+  const mentor=path?guideName(guideFor(path.name,'Main quests')):'';
+  const stage=state.id?3:role?3:path?2:1;
   const job=sandboxJobs.find(j=>j.requisition===path?.requisition);
 
   useEffect(()=>{if (state.id) next.current?.focus();},[state.id]);
@@ -29,8 +31,12 @@ export function StartHere({sandbox}:{sandbox:boolean}) {
     <p className={s.eyebrow}>{sandbox?'Local sandbox · Fictional roles':'Quick start'}</p>
     <h1 className={s.heading}>One role for today.</h1>
     <p className={s.intro}>Choose a career track. Pick a role you’d like to explore. Adding it to Today makes a plan and sends nothing to an employer.</p>
+    <ol className={s.stepper} aria-label="Quick start progress">
+      {['Choose a track','Pick a role','Plan your day'].map((label,i)=><li key={label} aria-current={stage===i+1?'step':undefined} data-done={stage>i+1||(!!state.id)}>
+        <span aria-hidden="true">{i+1}</span>{label}</li>)}
+    </ol>
     {state.id ? <section className={s.start}>
-      <h2>Plan saved</h2>
+      <h2 className={s.saved}>Plan saved</h2>
       <p role="status">{job?.role} at {job?.company} is on your list for today.</p>
       <Link ref={next} href="/workspace/today">Open my plan</Link>
       <Link href={'/workspace/prepare?application='+state.id}>Prepare this role</Link>
@@ -41,15 +47,18 @@ export function StartHere({sandbox}:{sandbox:boolean}) {
       <fieldset disabled={pending}>
         <legend>1 / Choose a track</legend>
         <div className={s.paths}>
-          {paths.map(t=><label key={t.name}>
-            <input type="radio" name="track" value={t.name} checked={track===t.name} required
-              onChange={()=>{setTrack(t.name);setRole('');setDismissed(true);}}/>
-            {t.name}
+          {paths.map(t=><label key={t.name} className={s.trackCard}>
+            <span className={s.trackArt} aria-hidden="true"><EncounterArt category="Main quests" track={t.name}/></span>
+            <span className={s.trackName}>
+              <input type="radio" name="track" value={t.name} checked={track===t.name} required
+                onChange={()=>{setTrack(t.name);setRole('');setDismissed(true);}}/>
+              {t.name}
+            </span>
           </label>)}
         </div>
       </fieldset>
+      {path && <p className={s.mentor}><span aria-hidden="true">✦</span> Your mentor for this track: <strong>{mentor}</strong></p>}
       {path && (sandbox && job ? <>
-        <div className={s.pathArt}><EncounterArt category="Main quests" track={track}/></div>
         <fieldset disabled={pending}>
           <legend>2 / Pick a fictional role</legend>
           <label>
