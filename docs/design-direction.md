@@ -5,6 +5,20 @@ Everything here is a **direction, not a finished design**. Where this file says 
 the builder decides, shows the result, and the owner reacts. Nothing here needs prior approval except the items in
 "Needs the owner" at the end.
 
+## Owner update · December 30, 2026
+
+Claude owns visual design and transitions. Astra owns discovery and application behavior.
+The light theme pairs warm cream surfaces and ink text with gold accents. The dark theme pairs
+obsidian and black surfaces with purple accents and light text. Keep contrast strong on both.
+Light and dark are independent of expressive and professional presentation. These palettes are
+a design request pending implementation and review.
+
+The player takes on a job challenge. Each requirement asks for a piece of evidence. Guides
+coach the player through a decision. A project, course or credential can support a specific
+claim in a résumé loadout. A practice answer alone never proves a qualification. Employers
+are potential teammates. The obstacle is the task itself. Keep plain actions such as
+“Shortlist role” and “Compare two roles” visible. Never describe a job as a party member.
+
 ## 1. Who it is for
 
 - **Consumer version:** recent graduates and other low-motivation job seekers (the owner names low-motivation CS grads and
@@ -41,7 +55,7 @@ Pair RPG names with plain words so nobody has to guess:
 | Game name | Plain meaning |
 | --- | --- |
 | Quest Board | Discover roles |
-| Active Party | Shortlisted roles worth reviewing (not submitted) |
+| My shortlist | Roles saved for comparison. Saving never submits an application. |
 | Loadout | Résumé and application preparation |
 | Quest Log | Application tracking and events |
 | Command Center | Today: what needs attention now |

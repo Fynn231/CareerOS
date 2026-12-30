@@ -6,7 +6,16 @@
 - Nonblocking product review. Confirm the ten-confirmation display threshold for interview rates and review the new visual direction. No changes to XP amounts proposed.
 - Environment. The relay host needs at least 10 GB free before a full disposable stack run. Do not delete owner data, pull images on low disk, use hosted credentials or change permissions.
 
-## Current checkpoint · 2026-12-30
+## Current checkpoint · 2026-12-30 · Discovery and practice
+
+Docker-free private beta. [Review order, acceptance and exact checks](evidence/2026-12-30-discovery/README.md). [Claude UI brief](evidence/2026-12-30-discovery/claude-ui.md). The owner assigned visual polish to Claude and discovery to Astra. Cream and gold for light, obsidian, black and purple for dark are pending visual work. Keep color independent of presentation mode.
+
+- astra/role-discovery d3e15a94561efc6c39b6827023a8044715253907 adds opt-in combined search, text alternatives, a senior title filter, source coverage and progressive display. No new hosts or live requests during development. Literal matching cannot determine fit. Credentials and personal records stay outside this project.
+- astra/role-challenges 475eb23fb677d28cc95dbcb60c5ae91db832de08 adds seven fictional practice decisions and replaces party recruitment with shortlisting. Session answers teach a skill without becoming evidence. No authorization, storage, migration or XP changes.
+- Local 938/938 tests, lint and typecheck passed at 475eb23. Both default builds failed on denied worker port binding. Both Webpack diagnostics, CSS, DOCX, export and offline preview checks passed. 72/72 focused tests passed with locally fetched PR 61 at cb62600 in a separate temporary integration tree. No live GitHub refresh due to DNS. CI unrun. Deploy none. Production unverified.
+- Next verify astra/hunt-relay (documentation) in the discovery bundle. Reconcile the earlier UI stack and PR 61 with the latest main. Keep the page finder click fix. Obtain independent review, rerun five gates per exact head and collect real browser evidence. No new PR, push or merge. Keep Docker off. Real application integration with a private spreadsheet would require a separate scope and owner authorization.
+
+## Previous checkpoint · 2026-12-30
 
 Docker-free visual sprint. [Review order, evidence and resume steps](evidence/2026-12-30-next-move/README.md). PR 60 merged in locally fetched main at ce5cbeb, tree equal to our base bd99cfa. GitHub DNS blocked a fresh remote check. Four UI commits through astra/header-layout at 7cbc50cc2716f838bc3c2e6bc4cc8f0f439c1bf6, then a documentation commit on astra/dec30-relay.
 

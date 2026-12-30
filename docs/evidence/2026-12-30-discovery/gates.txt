@@ -1,0 +1,39 @@
+475eb23fb677d28cc95dbcb60c5ae91db832de08
+tests available 4945340 KiB
+tests 0
+lint available 4725556 KiB
+lint 0
+types available 4654012 KiB
+types 0
+build available 4706028 KiB
+build 1
+pages available 4678432 KiB
+pages 1
+webpack available 4666476 KiB
+webpack 0
+verify available 4469672 KiB
+verify 0
+static-webpack available 4469652 KiB
+static-webpack 0
+vitest run --maxWorkers=2
+Test Files  149 passed (149)
+Tests  938 passed (938)
+Duration  86.97s (tests 54%, environment 33%, setup 7%, import 3%, transform 2%, worker 1%)
+build
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+pages
+- binding to a port
+- Operation not permitted (os error 1)
+- binding to a port
+- Operation not permitted (os error 1)
+PASS: production CSS contains actual Tailwind utilities and no unresolved theme directives.
+PASS: actual production DOCX worker extracts a synthetic document and rejects an invalid archive.
+Static demo written to ./out (base path: /CareerOS)
+PASS offline HTML in jsdom. Embedded image, practice retry, Data and Software, comparison, shortlist, mode, Today planning, practice and return.
+PASS export, three routes, one main and h1 each, no account links, correct track picker, both artwork files byte-checked under /CareerOS/.
+PR 61 combined tree 490cfbb4b39db764b067d1f4931e5d28ee642500 (temporary)
+Test Files  13 passed (13)
+Tests  72 passed (72)
