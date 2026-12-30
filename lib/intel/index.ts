@@ -4,6 +4,7 @@
  */
 export * from './contract';
 export { evaluateRelease, validateReviewRecord } from './gates/evaluate-release';
+export { reviewPackageDigest } from './gates/package-digest';
 export { rankOpportunities } from './ranking/rank-opportunities';
 export { conversionFunnel } from './analytics/conversion-funnel';
 export { scoreWriting } from './writing/score-writing';

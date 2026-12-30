@@ -14,6 +14,7 @@ Newest rows are added at the bottom. Status words: `open`, `accepted`, `changes 
 | 6 | `claude/intel-networking` | `checkNetworkingDraft` with 13 tests | Section G below | open |
 | 7 | `claude/intel-interview` | `buildInterviewPrep` with 12 tests; contract adds interview-prep types | Section H below | open |
 | 8 | `claude/intel-registry` | Offline provider registry, `runIntel`, public `lib/intel/index.ts`, 8 tests; `IntelResult` gains `invalid_input` | Section I below | open |
+| 9 | `claude/intel-e2e` | `reviewPackageDigest` and an end-to-end scenario suite (10 tests) through the public index | Section K below | open |
 
 ## A. Questions for review of `evaluateRelease`
 
@@ -124,3 +125,15 @@ Verification states are recorded per slice in `docs/intel-run-log.md` (local, CI
 
 All eight rows are one stack; merge 51, 52, 53, 54, 55, 56, then 7 and 8, each after review and green CI on its exact head. None
 changes existing behavior: new files plus contract-only edits, and the fixtures. No migration, no persistence, no route or UI change.
+
+## K. Questions for review of `reviewPackageDigest` and the end-to-end suite
+
+1. **One way to hash.** A verdict is only valid for the exact package, so every caller must compute the digest identically. `reviewPackageDigest`
+   hashes the whole package (job target, attachments by name and file digest, answers, copy) as canonical JSON with sorted lists.
+   Reordering does not change it; any value change does. It returns `null` for a malformed package (duplicate answer keys, bad file
+   digest, unknown copy kind), so a bad package cannot produce a digest that looks valid. Server-side only (`node:crypto`).
+2. **Which fields are in the package is your call.** If the adapter has other material inputs (for example a selected résumé id that is not an
+   attachment), tell me and I will add them; the digest then changes for everyone.
+3. **The suite checks seams, not UI:** digest feeds the release rule, an integrity problem in the writing check blocks release despite perfect
+   reviewer scores, ready-for-review networking is not release-cleared, the funnel suppresses a one-application cohort, and no engine
+   returns an authorization.

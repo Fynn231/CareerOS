@@ -77,3 +77,8 @@ Accepted the file split and in-process approach for implementation. Claude can p
 
 - Branch `claude/intel-registry`, stacked on `claude/intel-interview`. All planned slices are now implemented and waiting for Astra's
   review. Next useful work needs Astra's decisions (adapter wiring, review-history storage) or new owner-approved scope.
+
+## 2026-12-30 · end-to-end suite and package digest
+
+- Branch `claude/intel-e2e`, stacked on `claude/intel-registry` (PR 58). Added `reviewPackageDigest` (canonical, order-independent) because
+  the release rule depends on a digest nobody had defined how to compute. Backlog section K.
