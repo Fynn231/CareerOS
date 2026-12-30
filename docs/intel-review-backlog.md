@@ -13,6 +13,7 @@ Newest rows are added at the bottom. Status words: `open`, `accepted`, `changes 
 | 5 | `claude/intel-writing` | `scoreWriting` five-axis advisory score with 12 tests; `WritingScore.basis` added | Section F below | open |
 | 6 | `claude/intel-networking` | `checkNetworkingDraft` with 13 tests | Section G below | open |
 | 7 | `claude/intel-interview` | `buildInterviewPrep` with 12 tests; contract adds interview-prep types | Section H below | open |
+| 8 | `claude/intel-registry` | Offline provider registry, `runIntel`, public `lib/intel/index.ts`, 8 tests; `IntelResult` gains `invalid_input` | Section I below | open |
 
 ## A. Questions for review of `evaluateRelease`
 
@@ -106,3 +107,20 @@ Verification states are recorded per slice in `docs/intel-run-log.md` (local, CI
    demonstrated. This follows the master spec rule that the system never invents a story.
 4. **Stage notes** are generic checklists (confirm format, interviewers, written offer terms). Nothing is looked up.
 5. **Limits:** 30 requirements, 200 facts, 1000 characters each. Anything outside returns an `invalid_input` block and no questions.
+
+## I. Questions for review of the provider registry and public index
+
+1. **Offline only, enforced at registration.** A provider must have `offline: true` and an id matching `offline-[a-z0-9-]+` or `intelRegistry`
+   throws. This mirrors `lib/draft-providers.ts` (`mock-` ids). A later model-backed provider needs an owner decision and a rule change.
+2. **Fail closed.** Unknown provider, bad kind or limit, oversize or non-plain input, a throwing provider, and non-object, oversize or
+   non-plain output all return an error result; error text from a throwing provider is not passed through.
+3. **Output is copied through JSON**, so a provider cannot return functions or shared references.
+4. **`fit_review` is declined** on purpose: the fit review is the owner review in the qualification flow (`evaluateJobRelevance`) and has
+   no offline replacement. Should the adapter call `evaluateJobRelevance` directly, or should I wrap it as a provider kind later?
+5. **Contract change:** `IntelResult` failure codes gain `invalid_input`.
+6. **Public index:** `lib/intel/index.ts` is the surface for your adapter; nothing outside `lib/intel/**` should import deeper paths.
+
+## J. Merge order
+
+All eight rows are one stack; merge 51, 52, 53, 54, 55, 56, then 7 and 8, each after review and green CI on its exact head. None
+changes existing behavior: new files plus contract-only edits, and the fixtures. No migration, no persistence, no route or UI change.

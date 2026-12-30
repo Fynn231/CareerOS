@@ -244,7 +244,7 @@ export type IntelRequestKind = 'writing_review' | 'fit_review' | 'interview_prep
 export type IntelRequest = { kind: IntelRequestKind; input: unknown; maxChars: number };
 export type IntelResult =
   | { ok: true; output: unknown; providerId: string }
-  | { ok: false; code: 'unavailable' | 'invalid_output'; message: string };
+  | { ok: false; code: 'unavailable' | 'invalid_input' | 'invalid_output'; message: string };
 export interface IntelProvider {
   id: string;
   /** Only providers with offline: true may be registered in this sprint. */

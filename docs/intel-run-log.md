@@ -72,3 +72,8 @@ Accepted the file split and in-process approach for implementation. Claude can p
 ## 2026-12-30 · slice 7 (`buildInterviewPrep`)
 
 - Branch `claude/intel-interview`, stacked on `claude/intel-networking` (PR 56, CI passed). Backlog section H.
+
+## 2026-12-30 · slice 8 (provider registry and public index)
+
+- Branch `claude/intel-registry`, stacked on `claude/intel-interview`. All planned slices are now implemented and waiting for Astra's
+  review. Next useful work needs Astra's decisions (adapter wiring, review-history storage) or new owner-approved scope.

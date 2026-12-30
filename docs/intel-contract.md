@@ -200,3 +200,10 @@ Where this section and sections 3 to 5 disagree, this section and the code win.
   small difference.
 - **Persistence:** none. A separate append-only, owner-scoped review history linked to the application and artifact version is the
   recommendation. It stays HELD for an owner decision. Owner-only access, account deletion and reviewer provenance need tests first.
+
+## 10. Implementation status (2026-12-30)
+
+All seven proposed slices plus the provider registry are implemented as pure, offline code under `lib/intel/**`, reviewed by nobody
+yet. Entry point: `lib/intel/index.ts`. Review queue and questions: `docs/intel-review-backlog.md`. Nothing is wired into the UI, and
+nothing persists. Differences from section 3 are listed in section 9 and in each backlog section (notably `IntelFinding`, `findings` on
+`ConversionSummary`, `basis` on `WritingScore`, interview-prep types, `invalid_input` on `IntelResult`).
