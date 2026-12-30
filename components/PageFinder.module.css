@@ -1,0 +1,18 @@
+.finder button { gap: .45rem; }
+.finder button[aria-expanded=true] { border-color: var(--cos-sage); }
+.panel {
+  position: absolute; inset-inline: 0; top: 100%; margin-inline: auto; z-index: 8;
+  width: min(36rem, 100% - 1rem); max-height: 60dvh; overflow: auto;
+  padding: 1rem; border: 1px solid var(--cos-muted-dark); border-top: .3rem solid var(--signal);
+  background: var(--cos-card-dark); color: var(--cos-paper); box-shadow: 0 1rem 2rem #0006;
+}
+.panel label { display: block; font: 800 1.25rem/1.35 var(--cos-font-editorial); }
+.panel input {
+  width: 100%; min-height: 48px; font-size: 1rem; margin-block: .8rem;
+  background: var(--cos-environment); border: 1px solid var(--cos-muted-dark); padding: .65rem .85rem;
+}
+.panel p { font-size: .94rem; color: var(--cos-muted-dark); margin: 0; }
+.results { display: grid; gap: .25rem; padding: .4rem; }
+.results a { display: flex; justify-content: space-between; border-bottom: 1px solid var(--cos-line-dark); }
+.results a:hover, .results a:focus-visible { background: var(--cos-raised-dark); }
+.results small { text-transform: uppercase; letter-spacing: .08em; color: var(--cos-sage); }

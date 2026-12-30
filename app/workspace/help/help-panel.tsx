@@ -1,3 +1,4 @@
+import { ReviewPractice } from "./ReviewPractice";
 import Link from "next/link";
 import s from "./help.module.css";
 
@@ -9,8 +10,9 @@ export function HelpPanel() {
     <Link className={s.action} href="/workspace/prepare/tutorial" prefetch={false}>Open quick start</Link>
     <p>You can skip the guide at any time and reopen it here or from the Quick start utility link.</p>
     <nav aria-label="Help sections" className={s.toc}>
-      <a href="#workflow">The workflow</a><a href="#resumes">Resumes & references</a><a href="#progression">Progression & glossary</a><a href="#privacy">Data & privacy</a><a href="#access">Keyboard & access</a>
+      <a href="#review-practice">Practice a review</a><a href="#workflow">The workflow</a><a href="#resumes">Resumes & references</a><a href="#progression">Progression & glossary</a><a href="#privacy">Data & privacy</a><a href="#access">Keyboard & access</a>
     </nav>
+    <ReviewPractice />
     <section id="workflow" className={s.paper}>
       <h2>The workflow</h2>
       <ol>
@@ -47,6 +49,7 @@ export function HelpPanel() {
     <section id="access" className={s.paper}>
       <h2>Keyboard & access</h2>
       <p>Tab to Skip to content to bypass the header. Use the Menu button on small screens; Escape closes its navigation and restores button focus. The current destination is identified in navigation. In Quick start, choose a track or skip to Today. In the full walkthrough, Next and Back focus the step heading; Skip or Escape opens an exit screen with a safe workspace return link. Finish also offers a return link. Nothing gates the underlying tools.</p>
+      <p>Choose Find a page or press Ctrl+K (Command+K on Mac) outside a text field. Search page names, then Tab to a result or press Enter for a single match. Escape closes the list. Search only checks page names and keywords on this device.</p>
       <p>Controls support keyboard use, visible focus, mobile-sized targets, and reduced motion. The Data mode label describes the route boundary, not proof of an authenticated session.</p>
     </section>
   </main>;
