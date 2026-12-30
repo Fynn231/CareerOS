@@ -12,7 +12,7 @@
 .desk :focus-visible { outline: 3px solid #f1c87d; outline-offset: 4px; }
 .intro { max-width: 1420px; margin: 27px auto 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .eyebrow { font: 10px ui-monospace, SFMono-Regular, monospace; letter-spacing: 2px; text-transform: uppercase; color: #a9d9c0; margin: 0 0 8px; }
-.intro h1 { font: 42px/1.05 Georgia, 'Times New Roman', serif; letter-spacing: -1.5px; margin: 0; }
+.intro :is(h1,h2) { font: 42px/1.05 Georgia, 'Times New Roman', serif; letter-spacing: -1.5px; margin: 0; }
 .intro p:last-child { color: #b6c4c1; margin: 10px 0 0; max-width: 470px; font-size: 13px; }
 .partyButton, .quietButton { border: 1px solid #61736b; background: #1b2c30; color: var(--paper); padding: 10px 16px; border-radius: 4px; }
 .partyButton:hover, .quietButton:hover { background: #29423f; }
@@ -89,11 +89,11 @@
 @keyframes arrive { from { opacity: .4; transform: translateX(9px) rotate(.5deg); } to { opacity: 1; transform: none; } }
 @media (min-width: 1450px) { .layout { grid-template-columns: 230px minmax(350px, 620px) 300px; justify-content: center; gap: 48px; } }
 @media (max-width: 1100px) { .desk { padding-inline: 24px; } .layout { gap: 22px; grid-template-columns: 170px minmax(310px, 1.4fr) minmax(220px, 1fr); } .cardCopy { padding: 16px; } .card h2 { font-size: 26px; } .cardBottom { padding: 0 16px 18px; } }
-@media (max-width: 850px) { .layout { grid-template-columns: 180px minmax(0, 1fr); } .dossier { grid-column: 2; } .intro h1 { font-size: 36px; } }
+@media (max-width: 850px) { .layout { grid-template-columns: 180px minmax(0, 1fr); } .dossier { grid-column: 2; } .intro :is(h1,h2) { font-size: 36px; } }
 @media (max-width: 580px) {
   .desk { padding: 1px 16px 20px; }
   .intro { margin: 20px 0 16px; align-items: flex-start; gap: 10px; }
-  .intro h1 { font-size: 35px; }
+  .intro :is(h1,h2) { font-size: 35px; }
   .intro p:last-child { font-size: 14px; line-height: 1.6; }
   .intro .eyebrow { font-size: 8px; letter-spacing: 1.2px; }
   .partyButton { font-size: 14px; padding: 8px 10px; margin: 0; }
@@ -118,7 +118,7 @@
 /* Shared paper and ink with a short diagonal cut at the edge of each section. */
 .desk { --cut: var(--signal,#ff6558); }
 .intro { align-items: center; }
-.intro h1 { font: 900 clamp(32px,4vw,62px)/1.03 var(--cos-font-editorial); letter-spacing:-.045em; }
+.intro :is(h1,h2) { font: 900 clamp(32px,4vw,62px)/1.03 var(--cos-font-editorial); letter-spacing:-.045em; }
 .intro p:last-child { line-height:1.5; max-width:62ch; }
 .desk .intro .eyebrow { display:inline-block; color:var(--ink); background:var(--cut); font:800 12px/1.4 var(--font-mono); padding:4px 17px 4px 8px; letter-spacing:1px; }
 .desk .partyButton { background:var(--paper); color:var(--ink); border:2px solid var(--paper); font-size:14px; font-weight:750; }
@@ -143,7 +143,7 @@
 .art svg { max-height:196px; }
 .footer a { display:inline-flex; align-items:center; color:var(--paper); }
 :global([data-style=expressive]) .intro .eyebrow { clip-path:polygon(0 0,100% 0,94% 100%,0 100%); }
-:global([data-style=expressive]) .intro h1 { font-style:italic; }
+:global([data-style=expressive]) .intro :is(h1,h2) { font-style:italic; }
 :global([data-style=expressive]) .partyButton { box-shadow:4px 4px var(--cut); }
 :global([data-style=professional]) .art,:global([data-style=professional]) .cardStage::before { display:none; }
 :global([data-style=professional]) .cardInner { animation:none; }
@@ -167,7 +167,7 @@
 }
 @media (max-width:390px) {
   .art svg { max-height:72px; }
-  .desk .intro h1 { font-size:28px; }
+  .desk .intro :is(h1,h2) { font-size:28px; }
   .cardTop { padding-block:6px; }
 }
 @media (forced-colors:active) {

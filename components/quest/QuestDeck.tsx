@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { isInteractive } from './interaction';
+import { Launch } from './Launch';
 import { PlayerRail } from './PlayerRail';
 import { STATIC_DEMO } from '@/lib/static-demo';
 import { FitDossier } from './FitDossier';
@@ -10,26 +11,36 @@ import { encounters } from './fixtures';
 import { filters, initialDeck, reduceDeck, visibleEncounters, type DeckAction, type Encounter } from './model';
 import s from './QuestDeck.module.css';
 
-export function QuestDeck({ jobs = encounters }: { jobs?: Encounter[] }) {
+export function QuestDeck({ jobs = encounters, landing = false }: { jobs?: Encounter[]; landing?: boolean }) {
   const [state, setState] = useState(initialDeck);
   const [direction,setDirection] = useState(1);
   const [roster, setRoster] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const Heading = landing ? 'h2' : 'h1';
+  const board = useRef<HTMLElement>(null);
   const deckFocus = useRef<HTMLDivElement>(null);
   const visible = visibleEncounters(jobs, state.filter);
   const job = visible[state.index];
   const dispatch = (action: DeckAction) => setState(current => reduceDeck(current, action, jobs));
   const move = (delta: number) => {setDirection(delta); dispatch({type: 'move', delta}); setFeedback('');};
   const browse = () => { setRoster(false); setFeedback(''); requestAnimationFrame(() => deckFocus.current?.focus()); };
+  function visit(id?:string) {
+    if (id) dispatch({type:'visit',id});
+    setFeedback('');
+    setRoster(false);
+    board.current?.focus({preventScroll:true});
+    board.current?.scrollIntoView?.({block:'start'});
+  }
   return <main className={s.desk} onKeyDown={e => {
     if (roster || isInteractive(e.target) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault(); move(e.key === 'ArrowRight' ? 1 : -1);
     }
   }}>
-    <header className={s.intro}>
-      <div><p className={s.eyebrow}>Quest Board / Discover roles</p>
-        <h1>Find your next role.</h1>
+    {landing && <Launch jobs={jobs} visit={visit}/>}
+    <header ref={board} tabIndex={-1} className={s.intro}>
+      <div><p className={s.eyebrow}>{landing ? 'Fictional demo / Discover roles' : 'Quest Board / Discover roles'}</p>
+        <Heading>{landing ? 'Quest Board' : 'Find your next role.'}</Heading>
         <p>Compare fictional jobs, shortlist the ones you like and see which skills to work on.</p>
       </div>
       <button className={s.partyButton} aria-expanded={roster} onClick={() => {setRoster(!roster); setFeedback('');}}>Build your party ({state.saved.length})</button>
