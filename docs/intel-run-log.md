@@ -82,3 +82,7 @@ Accepted the file split and in-process approach for implementation. Claude can p
 
 - Branch `claude/intel-e2e`, stacked on `claude/intel-registry` (PR 58). Added `reviewPackageDigest` (canonical, order-independent) because
   the release rule depends on a digest nobody had defined how to compute. Backlog section K.
+- Local flake, recorded honestly: one full run failed 1 test and another failed 3 tests, all in the existing PGlite SQL suites
+  (`tests/sql/today-queue-migration`, followups, resume references; 33 to 42 s each), then two full reruns passed 1044/1044. None of
+  those files are touched by this work and CI passed on every earlier head. Likely cause: those in-process Postgres tests exceed their
+  timeout when the machine is under load (a build had just run). Not investigated further; not a reason to skip or loosen any test.
