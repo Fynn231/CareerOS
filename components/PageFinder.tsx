@@ -67,7 +67,10 @@ export function PageFinder({pages}:{pages:{href:string;label:string}[]}) {
         <circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/>
       </svg><span>Find a page</span>
     </button>
-    <div className={s.panel} id="page-finder" hidden={!open}>
+    <div className={s.panel} id="page-finder" hidden={!open}
+      // Safari and Firefox on macOS do not focus a link on click, so the input blur would close the list before the click lands.
+      // Keeping focus on the input during a press inside the panel lets the link receive its click.
+      onMouseDown={event=>{ if (event.target!==field.current) event.preventDefault(); }}>
       {open && <>
         <label htmlFor="find-destination">Where do you want to go?</label>
         <input id="find-destination" type="search" autoComplete="off" placeholder="Try résumé or outcomes"
