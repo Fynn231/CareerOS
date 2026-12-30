@@ -9,6 +9,7 @@ Newest rows are added at the bottom. Status words: `open`, `accepted`, `changes 
 | 1 | PR 51 `claude/intel-sprint` | Contract v1 types, fictional fixtures, shape tests, ownership doc | Names and fields Astra's adapter will depend on (`lib/intel/contract.ts`); whether `ReleaseDecision.pending` plus `stale` is the right display model | open |
 | 2 | `claude/intel-release` | `evaluateRelease` and `validateReviewRecord` with 33 tests | See section A below | open |
 | 3 | `claude/intel-rank` | `rankOpportunities` with 17 tests | Section D below | open |
+| 4 | `claude/intel-funnel` | `conversionFunnel` with 16 tests; `ConversionSummary` gains `findings` | Section E below | open |
 
 ## A. Questions for review of `evaluateRelease`
 
@@ -47,3 +48,17 @@ Verification states are recorded per slice in `docs/intel-run-log.md` (local, CI
 5. **Stale means 14 days applied with no change** and suggests a follow-up. Confirm the number, and whether it should depend on the stage.
 6. **Invalid entries stay in the output** (held, with a block finding) so the UI can show them. Alternative is to drop them.
 7. **No clock reads.** `now` is an argument and must be an ISO 8601 UTC instant; otherwise everything is held.
+
+## E. Questions for review of `conversionFunnel`
+
+1. **Contract change:** `ConversionSummary` gained a required `findings` list (ignored events, duplicates, invalid clock). Fixtures updated.
+2. **Stage evidence:** screening = assessment invite, interview = interview invite, offer = offer. A recruiter reply is **not** counted
+   as progress, and a rejection is not shown. Does the UI need a rejected count? Is a recruiter reply progress to the owner?
+3. **Every step uses the confirmed cohort as its denominator** (not the previous step), so steps are not a strict funnel.
+4. **Version comparison rule:** allowed only when at least two versions are each above 10 and the best version's 95 percent Wilson lower
+   bound beats every other's upper bound. In practice this needs large, clearly different samples. Is that too strict, and should the
+   UI explain "not enough evidence" instead of showing nothing?
+5. **Unknown and conflicting attribution** are their own rows and never rated. A file id wins over a label; two ids or two labels on
+   the receipts mean conflicting.
+6. **Future-dated or malformed events are ignored** (not trusted) and counted in a note. A future receipt does not confirm an application.
+7. **Rates are whole-number percents** (rounded), matching the existing `outcomes()` module. Counts are always shown beside them.

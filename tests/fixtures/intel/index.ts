@@ -145,11 +145,13 @@ export const conversionSummaries: Record<'reported' | 'suppressed', ConversionSu
       { versionId: null, attribution: 'unknown', confirmed: 2, advanced: 0, rate: null, suppressed: true },
     ],
     versionComparisonAllowed: false,
+    findings: [],
   },
   suppressed: {
     cohort: 7,
     steps: [{ from: 'applied', to: 'screening', entered: 7, advanced: 2, rate: null, suppressed: true }],
     versions: [{ versionId: 'resume-v1', attribution: 'attributed', confirmed: 7, advanced: 2, rate: null, suppressed: true }],
     versionComparisonAllowed: false,
+    findings: [],
   },
 };

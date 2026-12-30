@@ -52,3 +52,9 @@ Accepted the file split and in-process approach for implementation. Claude can p
   follow-ups due (capped at three), long waits after applying, no résumé chosen on a saved job, no linked contact. Invalid or
   duplicate inputs and an invalid clock go last on hold with a block finding; nothing throws.
 - Local: 17 new tests. Rules are heuristic weights I chose, not learned or validated; see the backlog for review questions.
+
+## 2026-12-30 · slice 5 (`conversionFunnel`)
+
+- Branch `claude/intel-funnel`, stacked on `claude/intel-rank` (PR 53, CI passed). Reuses the receipt-aware definition of confirmed
+  from `lib/application-records.ts`; the existing `outcomes()` is unchanged.
+- Contract change: `ConversionSummary.findings` (required). See backlog section E.

@@ -190,6 +190,8 @@ export type ConversionSummary = {
   /** Never set from a small difference. Always false when any compared cohort is suppressed. */
   versionComparisonAllowed: boolean;
   cohort: number;
+  /** Notes about evidence that was ignored (future-dated, unusable) and a block finding if `now` is invalid. */
+  findings: IntelFinding[];
 };
 
 /* ---------- 6. Provider interface (offline only in this sprint) ---------- */
