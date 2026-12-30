@@ -8,6 +8,7 @@ Newest rows are added at the bottom. Status words: `open`, `accepted`, `changes 
 | --- | --- | --- | --- | --- |
 | 1 | PR 51 `claude/intel-sprint` | Contract v1 types, fictional fixtures, shape tests, ownership doc | Names and fields Astra's adapter will depend on (`lib/intel/contract.ts`); whether `ReleaseDecision.pending` plus `stale` is the right display model | open |
 | 2 | `claude/intel-release` | `evaluateRelease` and `validateReviewRecord` with 33 tests | See section A below | open |
+| 3 | `claude/intel-rank` | `rankOpportunities` with 17 tests | Section D below | open |
 
 ## A. Questions for review of `evaluateRelease`
 
@@ -35,3 +36,14 @@ Newest rows are added at the bottom. Status words: `open`, `accepted`, `changes 
 
 Reproduce locally without Docker: `npm ci`, `npx vitest run tests/intel`, `npx tsc --noEmit`, `npm run lint`.
 Verification states are recorded per slice in `docs/intel-run-log.md` (local, CI, deploy, production kept separate).
+
+## D. Questions for review of `rankOpportunities`
+
+1. **The weights are my judgment, not data.** Stage 10 to 60, fit +30 or +10, follow-up +10 each (max 30), long wait +10; thresholds
+   50 for `now` and 25 for `soon`. The owner has no outcome data to validate them. Is the ordering sensible for the Today view?
+2. **An interview or offer is always `prepare`**, even if a follow-up is due. Right priority?
+3. **Skip holds the role** and a skipped saved job suggests `close`, but this never closes anything; it only labels the next step.
+4. **Unreviewed fit is not penalized in score**, only flagged and low confidence. Should unreviewed saved jobs rank lower?
+5. **Stale means 14 days applied with no change** and suggests a follow-up. Confirm the number, and whether it should depend on the stage.
+6. **Invalid entries stay in the output** (held, with a block finding) so the UI can show them. Alternative is to drop them.
+7. **No clock reads.** `now` is an argument and must be an ISO 8601 UTC instant; otherwise everything is held.

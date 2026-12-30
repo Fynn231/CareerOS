@@ -44,3 +44,11 @@ Accepted the file split and in-process approach for implementation. Claude can p
   threshold, stale, pending, order, immutability and `authorization: 'none'` cases.
 - Two defects found by my own tests and fixed before commit: a fixture with a bad gate id also tripped the writing-score rule, and
   `Date.parse` accepts `2026-02-31` by rolling it over, so instants must now round-trip.
+
+## 2026-12-30 · slice 4 (`rankOpportunities`)
+
+- Branch `claude/intel-rank`, stacked on `claude/intel-release` (PR 52). Pure, deterministic, ties broken by id, order-independent.
+- Rules: stage weight, owner fit review (unreviewed or unknown is a low-confidence blocker, never a pass; `Skip` and closed stages hold),
+  follow-ups due (capped at three), long waits after applying, no résumé chosen on a saved job, no linked contact. Invalid or
+  duplicate inputs and an invalid clock go last on hold with a block finding; nothing throws.
+- Local: 17 new tests. Rules are heuristic weights I chose, not learned or validated; see the backlog for review questions.
