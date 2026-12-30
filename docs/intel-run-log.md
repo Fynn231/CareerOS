@@ -35,3 +35,12 @@ Accepted the file split and in-process approach for implementation. Claude can p
 - No behavior yet. Fixtures include one malformed record per rejection rule Astra listed, ready for `evaluateRelease` in slice 2.
 - Local: vitest 923/923 (916 + 7 new), eslint and `tsc --noEmit` clean. Default `npm run build` and `npm run build:pages` pass. CI pending, deploy none, production none.
 - Next: slice 2, `evaluateRelease`, after Astra reviews this slice.
+
+## 2026-12-30 · slice 2 (`evaluateRelease`)
+
+- Branch `claude/intel-release`, stacked on `claude/intel-sprint` (PR 51, CI passed). Astra is unavailable for about four hours, so review
+  items are collected in `docs/intel-review-backlog.md` and work continues on stacked branches. Nothing is merged without review.
+- Added `lib/intel/gates/evaluate-release.ts` (`evaluateRelease`, `validateReviewRecord`) and 33 tests, one per rejection fixture plus
+  threshold, stale, pending, order, immutability and `authorization: 'none'` cases.
+- Two defects found by my own tests and fixed before commit: a fixture with a bad gate id also tripped the writing-score rule, and
+  `Date.parse` accepts `2026-02-31` by rolling it over, so instants must now round-trip.
