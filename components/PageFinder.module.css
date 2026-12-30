@@ -16,3 +16,8 @@
 .results a { display: flex; justify-content: space-between; border-bottom: 1px solid var(--cos-line-dark); }
 .results a:hover, .results a:focus-visible { background: var(--cos-raised-dark); }
 .results small { text-transform: uppercase; letter-spacing: .08em; color: var(--cos-sage); }
+
+@media(max-width:760px) {
+  .finder > button span { display:none; }
+  .finder > button { min-width:44px; justify-content:center; }
+}

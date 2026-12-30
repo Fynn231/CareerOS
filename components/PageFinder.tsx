@@ -62,10 +62,10 @@ export function PageFinder({pages}:{pages:{href:string;label:string}[]}) {
     }
   }}>
     <button type="button" ref={trigger} aria-expanded={open} aria-controls="page-finder"
-      aria-keyshortcuts="Control+k Meta+k" onClick={()=>open?close():setOpen(true)}>
+      aria-label="Find a page" aria-keyshortcuts="Control+k Meta+k" onClick={()=>open?close():setOpen(true)}>
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/>
-      </svg> Find a page
+      </svg><span>Find a page</span>
     </button>
     <div className={s.panel} id="page-finder" hidden={!open}>
       {open && <>

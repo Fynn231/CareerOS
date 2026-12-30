@@ -78,9 +78,9 @@ export function CareerShell({ children }: { children: ReactNode }) {
           onClick={() => setHintDismissed(true)}>Quick start</Link>
       </div>}
       {!STATIC_DEMO && <PageFinder key={pathname} pages={searchPages}/>}
-      <button type="button" className={s.styleSwitch} aria-pressed={professional}
+      <button type="button" className={s.styleSwitch} aria-label="Professional mode" aria-pressed={professional}
         onClick={() => setProfessional(p => !p)}>
-        <span aria-hidden="true" />Professional mode
+        <span aria-hidden="true" /><b>Pro<i className={s.long}>fessional</i> mode</b>
       </button>
       <span className={s.mode} role="group" aria-label="Current data mode"><small>Data mode</small>{mode}</span>
       <button className={s.menu} ref={menuButton} type="button" aria-controls="careeros-navigation" aria-expanded={menuOpen}
