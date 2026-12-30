@@ -45,7 +45,7 @@ export function CareerShell({ children }: { children: ReactNode }) {
     setMenuOpen(false);
   }
   const isHistory = /^\/workspace\/operations\/[0-9a-f-]{36}$/i.test(pathname);
-  const active = isHistory ? '/workspace/operations' : pathname === '/' ? '/quest' : destinations.find(({ href }) => pathname === href)?.href;
+  const active = isHistory ? '/workspace/operations' : destinations.find(({ href }) => pathname === href)?.href;
   const mode = ['/', '/quest', '/tracker'].includes(pathname) ? 'Fictional demo'
     : pathname === '/prepare' ? 'Local preparation'
     : pathname === '/workspace/capture' ? 'Local sandbox'
