@@ -199,6 +199,8 @@ export function TodayQueue({ applications, available, complete, error, notice, t
     if (state.message && !state.error) router.refresh();
   }, [state, router]);
 
+  const [search, setSearch] = useState('');
+  const searchInput = useRef<HTMLInputElement>(null);
   const queue = selectTodayQueue(applications ?? [], today);
   const usable = available && applications !== null && !error;
   const first = usable && complete ? nextAction(applications,today,attention) : null;
@@ -208,21 +210,37 @@ export function TodayQueue({ applications, available, complete, error, notice, t
     ["Other saved jobs", queue.other],
   ] as const;
 
+  const terms = search.toLowerCase().trim().split(/\s+/);
+  const matches = (row: TodayApplication) => {
+    const text = (row.company + ' ' + row.role).toLowerCase();
+    return terms.every(term=>text.includes(term));
+  };
+  const count = groups.reduce((total,[,rows])=>total+rows.length,0);
+  const hits = groups.reduce((total,[,rows])=>total+rows.filter(matches).length,0);
+  const filtering = complete && count>0 && Boolean(search.trim());
+
   return (
     <main className={s.page}>
       <div className={s.content}>
         <header className={s.intro}>
-          <p className={s.kicker}>Command Center</p>
+          <div className={s.mast}>
+          <div><p className={s.kicker}>Command Center</p>
           <h1>Today</h1>
-          <p className={s.meta}><time dateTime={today}>{longDate(today)}</time> · America/New_York</p>
+          </div>
+          <p className={s.date}><time dateTime={today}>{longDate(today)}</time> · America/New_York</p>
+          </div>
           {first && <section className={s.priority} aria-label="Next action">
             <div><h2>Up next</h2><p>{first.line}</p></div>
-            <Link href={first.href} prefetch={false}>{first.label}<span aria-hidden="true"> ↗</span></Link>
+            <Link href={first.href} prefetch={false} onClick={()=>{if(first.href.startsWith('#'))setSearch('');}}>{first.label}<span aria-hidden="true"> ↗</span></Link>
           </section>}
           {usable && complete && (
-            <p className={s.summary}>
-              {queue.today.length} planned today · {queue.overdue.length} past planned date · {queue.other.length} other saved
-            </p>
+            <nav aria-label="Jump to saved jobs" className={s.summary}>
+              {groups.map(([heading,rows],index)=><a key={heading} href={'#today-group-'+index}
+                onClick={()=>setSearch('')}>
+                <span>{rows.length}</span> {heading}
+                <span aria-hidden="true">↘</span>
+              </a>)}
+            </nav>
           )}
           <nav className={s.links} aria-label="Today shortcuts">
             <Link href="/workspace/discover">Discover real jobs</Link>
@@ -251,12 +269,24 @@ export function TodayQueue({ applications, available, complete, error, notice, t
             {complete && !queue.today.length && !queue.other.length && !queue.overdue.length && (
               <p className={s.notice}>No saved jobs yet. <Link href="/workspace/discover">Discover real jobs</Link> or <Link href="/workspace">Add an application</Link> with stage Saved to plan it here. Existing records at other stages remain in your tracker.</p>
             )}
+            {complete && count>0 && <div className={s.search} role="search" aria-label="Saved jobs">
+              <label htmlFor="today-filter">Filter saved jobs</label>
+              <input type="search" id="today-filter" ref={searchInput} value={search} autoComplete="off"
+                placeholder="Company or role" maxLength={120} onChange={e=>setSearch(e.target.value)}/>
+              {search && <button type="button" onClick={()=>{ setSearch(''); searchInput.current?.focus(); }}>Clear filter</button>}
+              <p aria-live="polite" aria-atomic="true">{filtering && (hits
+                ? hits+' of '+count+' saved jobs shown. Your plans are unchanged.'
+                : 'No matching saved jobs. Try another company or role.')}</p>
+            </div>}
             {groups.map(([heading, rows], index) => (
-              <section className={s.section} key={heading} aria-labelledby={`today-group-${index}`}>
+              <section className={s.section} key={heading} aria-labelledby={`today-group-${index}`}
+                  hidden={filtering && !rows.some(matches)}>
                 {index === 2 && <p className={s.kicker}>Active Party / Shortlisted roles</p>}
                 <h2 id={`today-group-${index}`} tabIndex={-1}>{heading}</h2>
                 {rows.length ? rows.map(row => (
-                  <Job key={row.id} row={row} today={today} action={action} pending={pending} />
+                  <div key={row.id} hidden={filtering && !matches(row)}>
+                    <Job row={row} today={today} action={action} pending={pending} />
+                  </div>
                 )) : (
                   <p>{complete
                     ? `No saved jobs ${heading === "Today" ? "planned for today" : heading === "Past planned dates" ? "with past planned dates" : "awaiting scheduling or planned for later"}.`

@@ -139,3 +139,39 @@ it('leads with the ranked deadline, then another unblocked planned role, and sup
   rerender(view([],false));
   expect(screen.queryByRole('region',{name:'Next action'})).toBeNull();
 });
+
+it('filters only saved jobs, keeps a date draft mounted and restores the full group on a jump',async()=>{
+  const user=userEvent.setup();
+  const a={...row,company:'Cloud Crossing',role:'Data analyst'};
+  const b={...row,id:'33333333-3333-4333-8333-333333333333',company:'Meadow',planned_application_date:props.today};
+  render(<TodayQueue {...props} applications={[a,b]}/>);
+  const filter=screen.getByRole('searchbox',{name:'Filter saved jobs'});
+  const group=screen.getByRole('region',{name:'Other saved jobs'});
+  await user.click(within(group).getByText('Set a date'));
+  const date=within(group).getByLabelText('Planned application date');
+  await user.type(date,'2026-11-05');
+  await user.type(filter,'meadow');
+  expect(group).not.toBeVisible();
+  expect(screen.getByText(/1 of 2 saved jobs shown/)).toBeVisible();
+  expect(screen.getByRole('region',{name:'Next action'})).toBeVisible();
+  await user.clear(filter);
+  await user.type(filter,'analyst CLOUD');
+  expect(group).toBeVisible();
+  expect(date).toHaveValue('2026-11-05');
+  await user.type(filter,' missing');
+  expect(screen.getByText(/No matching saved jobs/)).toBeVisible();
+  await user.click(screen.getByRole('link',{name:'1 Other saved jobs'}));
+  expect(filter).toHaveValue('');
+  expect(date).toHaveValue('2026-11-05');
+  expect(updateTodayIntentAction).not.toHaveBeenCalled();
+});
+
+it('withholds totals and filtering on partial reads while keeping loaded rows visible',async()=>{
+  const user=userEvent.setup();
+  const view=render(<TodayQueue {...props}/>);
+  await user.type(screen.getByRole('searchbox'),'missing');
+  view.rerender(<TodayQueue {...props} complete={false}/>);
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  expect(screen.queryByRole('navigation',{name:'Jump to saved jobs'})).toBeNull();
+  expect(screen.getByText('Fictional Co')).toBeVisible();
+});
