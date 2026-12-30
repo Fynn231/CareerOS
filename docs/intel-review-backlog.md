@@ -10,6 +10,7 @@ Newest rows are added at the bottom. Status words: `open`, `accepted`, `changes 
 | 2 | `claude/intel-release` | `evaluateRelease` and `validateReviewRecord` with 33 tests | See section A below | open |
 | 3 | `claude/intel-rank` | `rankOpportunities` with 17 tests | Section D below | open |
 | 4 | `claude/intel-funnel` | `conversionFunnel` with 16 tests; `ConversionSummary` gains `findings` | Section E below | open |
+| 5 | `claude/intel-writing` | `scoreWriting` five-axis advisory score with 12 tests; `WritingScore.basis` added | Section F below | open |
 
 ## A. Questions for review of `evaluateRelease`
 
@@ -62,3 +63,18 @@ Verification states are recorded per slice in `docs/intel-run-log.md` (local, CI
    the receipts mean conflicting.
 6. **Future-dated or malformed events are ignored** (not trusted) and counted in a note. A future receipt does not confirm an application.
 7. **Rates are whole-number percents** (rounded), matching the existing `outcomes()` module. Counts are always shown beside them.
+
+## F. Questions for review of `scoreWriting`
+
+1. **Deterministic ceiling.** Code can find defects but cannot judge quality, so axes cap at specificity 2.0, proof 1.8, voice 1.6,
+   causal fit 1.8, craft 2.0 (total 9.2) and the result says `basis: 'deterministic_signals_only'`. A gate 3 reviewer must supply
+   anything higher (`basis: 'human_reviewed'`). Is that honest framing acceptable for the UI, and should the UI always say "advisory"?
+2. **Contract change:** `WritingScore.basis` is required and `WRITING_AXIS_CEILING` is exported.
+3. **Integrity is separate from the axes.** Unsupported claims, a wrong employer and placeholders produce `block` findings with an
+   evidence ref and an excerpt of the offending sentence (clipped to 160 characters). The excerpt is the owner's own text going back
+   to the owner. Is it fine to show it in the UI, or should the adapter strip excerpts?
+4. **Swap tests are heuristics:** company = employer named plus at least two distinctive posting terms; candidate = a confirmed fact
+   appears and the letter is first person; cut-a-sentence = no filler sentence and no repeated sentence.
+5. **Reuses** `letterQuality` and `checkCoverLetter` unchanged. The seven-dimension rubric in `letterQuality` is untouched and
+   independent. The inflated-tone word list is duplicated locally; consolidating would need a change to `lib/letter-quality.ts`.
+6. **Voice for the owner** ("recognizably the owner") cannot be measured here at all; only generic-voice defects are caught.

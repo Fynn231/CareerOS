@@ -140,7 +140,12 @@ export type WritingInput = {
   now: IsoInstant;
 };
 
+/** Highest score each axis can reach from deterministic signals alone. Reaching 2.0 everywhere needs a human or gate review. */
+export const WRITING_AXIS_CEILING: Record<WritingAxis, number> = { specificity: 2, proof: 1.8, voice: 1.6, causal_fit: 1.8, craft: 2 };
+
 export type WritingScore = {
+  /** 'deterministic_signals_only' scores are advisory and cap at 9.2. 'human_reviewed' scores come from a gate reviewer. */
+  basis: 'deterministic_signals_only' | 'human_reviewed';
   /** Each axis 0 to 2 in steps of 0.1. No rounding up. */
   axes: Record<WritingAxis, { score: number; evidence: Evidence[]; deduction?: string }>;
   /** Sum of the five axes, 0 to 10. */

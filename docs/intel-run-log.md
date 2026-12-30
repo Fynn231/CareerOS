@@ -58,3 +58,8 @@ Accepted the file split and in-process approach for implementation. Claude can p
 - Branch `claude/intel-funnel`, stacked on `claude/intel-rank` (PR 53, CI passed). Reuses the receipt-aware definition of confirmed
   from `lib/application-records.ts`; the existing `outcomes()` is unchanged.
 - Contract change: `ConversionSummary.findings` (required). See backlog section E.
+
+## 2026-12-30 · slice 3 (`scoreWriting`)
+
+- Branch `claude/intel-writing`, stacked on `claude/intel-funnel` (PR 54). Advisory deterministic score capped at 9.2; integrity findings
+  are separate hard blocks. Contract: `WritingScore.basis`, `WRITING_AXIS_CEILING`. Backlog section F.

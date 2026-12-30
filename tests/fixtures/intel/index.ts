@@ -105,9 +105,9 @@ export const rankedExample: RankedOpportunity[] = [
 /** Writing scores at three bands. Illustrative shapes for UI work, not engine output. */
 const axis = (score: number) => ({ score, evidence: [] });
 export const writingScores: Record<'strong' | 'passing' | 'generic', WritingScore> = {
-  strong: { axes: { specificity: axis(2), proof: axis(1.9), voice: axis(1.9), causal_fit: axis(2), craft: axis(1.9) }, total: 9.7, swapTests: { company: true, candidate: true, cutSentence: true }, findings: [] },
-  passing: { axes: { specificity: axis(1.8), proof: axis(1.8), voice: axis(1.8), causal_fit: axis(1.8), craft: axis(1.8) }, total: 9, swapTests: { company: true, candidate: true, cutSentence: true }, findings: [note('minor_opportunity', 'One sentence could be tighter.')] },
-  generic: { axes: { specificity: axis(1.4), proof: axis(1), voice: axis(1.2), causal_fit: axis(1), craft: axis(1.4) }, total: 6, swapTests: { company: false, candidate: true, cutSentence: false }, findings: [{ code: 'company_swap', severity: 'fix', message: 'The letter reads the same with another company name.', evidence: [{ ref: 'copy:letter#2' }] }] },
+  strong: { basis: 'human_reviewed', axes: { specificity: axis(2), proof: axis(1.9), voice: axis(1.9), causal_fit: axis(2), craft: axis(1.9) }, total: 9.7, swapTests: { company: true, candidate: true, cutSentence: true }, findings: [] },
+  passing: { basis: 'deterministic_signals_only', axes: { specificity: axis(1.8), proof: axis(1.8), voice: axis(1.8), causal_fit: axis(1.8), craft: axis(1.8) }, total: 9, swapTests: { company: true, candidate: true, cutSentence: true }, findings: [note('minor_opportunity', 'One sentence could be tighter.')] },
+  generic: { basis: 'deterministic_signals_only', axes: { specificity: axis(1.4), proof: axis(1), voice: axis(1.2), causal_fit: axis(1), craft: axis(1.4) }, total: 6, swapTests: { company: false, candidate: true, cutSentence: false }, findings: [{ code: 'company_swap', severity: 'fix', message: 'The letter reads the same with another company name.', evidence: [{ ref: 'copy:letter#2' }] }] },
 };
 
 export const networkingDrafts: Record<'withHook' | 'noHook' | 'nameSwap', NetworkingDraftInput> = {
