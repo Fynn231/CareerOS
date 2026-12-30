@@ -1,0 +1,37 @@
+53b00593e3bc81a9f5bf53593a4f52c4ec76256c
+Node v24.22.0
+
+node_modules/.bin/vitest run --maxWorkers=2
+Test Files  148 passed (148)
+Tests  925 passed (925)
+Duration  71.31s (tests 50%, environment 35%, setup 8%, import 4%, transform 3%, worker 1%)
+npm run lint: exit 0
+npm run typecheck: exit 0
+npm run build: exit 1
+- binding to a port
+- Operation not permitted (os error 1)
+npm run build:pages: exit 1
+- binding to a port
+- Operation not permitted (os error 1)
+
+npm run build:webpack: exit 0
+npm run verify:build: exit 0
+PASS: production CSS contains actual Tailwind utilities and no unresolved theme directives.
+PASS: actual production DOCX worker extracts a synthetic document and rejects an invalid archive.
+npm run build:pages -- --webpack: exit 0
+Static demo written to ./out (base path: /CareerOS)
+
+PASS offline HTML in jsdom: three practice steps, correction, version filter, threshold change, style and two local destinations.
+
+Selected opaque foreground and background pairs only, using WCAG relative luminance.
+#151623 / #ff6558 = 6.20:1
+#151623 / #94ddc5 = 11.45:1
+#151623 / #fff7e5 = 16.81:1
+#fff7e5 / #262c3b = 13.07:1
+#fff7e5 / #1b3037 = 12.91:1
+#9df0d2 / #111722 = 13.53:1
+#ffda62 / #111722 = 13.22:1
+#c1c8d3 / #111722 = 10.66:1
+#fff7e5 / #11131d = 17.35:1
+#fff7e5 / #14232b = 15.09:1
+#9df0d2 / #151623 = 13.52:1

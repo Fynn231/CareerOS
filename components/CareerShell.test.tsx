@@ -231,6 +231,7 @@ it("offers only the public demo pages in the static Pages build", async () => {
   const nav = screen.getByRole("navigation", { name: "Primary CareerOS navigation" });
   expect(within(nav).getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(["/quest", "/tracker"]);
   expect(screen.queryByRole("link", { name: "Help" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Find a page" })).toBeNull();
   vi.unstubAllEnvs();
   vi.resetModules();
 });
@@ -260,5 +261,70 @@ it('toggles professional styling without losing a draft, the mode badge or route
   expect(screen.getByRole('link',{name:'Operations'})).toHaveAttribute('aria-current','page');
   expect(screen.getByLabelText('Current data mode')).toHaveTextContent('Private account');
   expect(toggle).toHaveAttribute('aria-pressed','true');
+  route.pathname='/quest';
+});
+
+it('finds the real résumé library with an unaccented query and restores focus on Escape',async()=>{
+  route.pathname='/workspace';
+  const user=userEvent.setup();
+  render(<CareerShell><main>Fixture</main></CareerShell>);
+  const button=screen.getByRole('button',{name:'Find a page'});
+  await user.keyboard('{Control>}k{/Control}');
+  const search=screen.getByRole('searchbox');
+  expect(search).toHaveFocus();
+  await user.type(search,'resume');
+  expect(screen.getByRole('status')).toHaveTextContent('One match');
+  await user.keyboard('{ArrowDown}');
+  expect(document.activeElement).toHaveAttribute('href','/workspace/resume-library');
+  await user.keyboard('{Escape}');
+  expect(button).toHaveFocus();
+  expect(button).toHaveAttribute('aria-expanded','false');
+  await user.click(button);
+  expect(screen.getByRole('searchbox')).toHaveValue('');
+  await user.type(screen.getByRole('searchbox'),'résumé');
+  expect(screen.getByRole('status')).toHaveTextContent('One match');
+  route.pathname='/quest';
+});
+
+it('leaves shortcuts in drafts alone, preserves draft text and resets the query across routes',async()=>{
+  route.pathname='/workspace/prepare';
+  const user=userEvent.setup();
+  const page=<CareerShell><textarea aria-label="Letter"/></CareerShell>;
+  const {rerender}=render(page);
+  const letter=screen.getByLabelText('Letter');
+  await user.type(letter,'Proof before claims');
+  const shortcut=new KeyboardEvent('keydown',{key:'k',metaKey:true,bubbles:true,cancelable:true});
+  expect(letter.dispatchEvent(shortcut)).toBe(true);
+  expect(letter).toHaveFocus();
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  await user.click(screen.getByRole('button',{name:'Find a page'}));
+  const search=screen.getByRole('searchbox');
+  await user.type(search,'zzz unknown');
+  expect(screen.getByRole('status')).toHaveTextContent('No matching pages');
+  await user.clear(search);
+  await user.type(search,'gates');
+  expect(screen.getByRole('link',{name:'Practice a review'})).toHaveAttribute('href','/workspace/help#review-practice');
+  expect(letter).toHaveValue('Proof before claims');
+  route.pathname='/workspace/help';
+  rerender(<CareerShell><main>Help</main></CareerShell>);
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  expect(screen.getByLabelText('Current data mode')).toHaveTextContent('Guide');
+  route.pathname='/quest';
+});
+
+it('only follows a single search match on Enter without contacting an external site',async()=>{
+  route.pathname='/workspace/capture';
+  const user=userEvent.setup();
+  render(<CareerShell><main>Fixture</main></CareerShell>);
+  expect(screen.getByLabelText('Current data mode')).toHaveTextContent('Local sandbox');
+  await user.click(screen.getByRole('button',{name:'Find a page'}));
+  const click=vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});
+  try {
+    await user.keyboard('{Enter}');
+    expect(click).not.toHaveBeenCalled();
+    await user.keyboard('outcomes{Enter}');
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(click.mock.instances[0]).toHaveAttribute('href','/workspace/operations');
+  } finally { click.mockRestore(); }
   route.pathname='/quest';
 });

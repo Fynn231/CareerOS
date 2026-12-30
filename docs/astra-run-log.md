@@ -2,10 +2,20 @@
 
 - None blocking local development. Hosted schema changes, deployment, provider selection, live integrations and visual approval remain with the owner. No runtime authorization requested or assumed.
 
+- Review persistence is undecided. Recommend separate, append-only owner-scoped rows per application and exact artifact version. Keep gate verdicts and source references in history. A reviewer label alone cannot verify independent review. No migration drafted or applied.
 - Nonblocking product review. Confirm the ten-confirmation display threshold for interview rates and review the new visual direction. No changes to XP amounts proposed.
 - Environment. The relay host needs at least 10 GB free before a full disposable stack run. Do not delete owner data, pull images on low disk, use hosted credentials or change permissions.
 
-## Current checkpoint · 2026-12-25
+## Current checkpoint · 2026-12-29
+
+Docker-free UI work following PR 50. Last local origin/main b0a8bcf. DNS prevented a remote refresh. [Exact branch order, scope and follow-up](evidence/2026-12-29-review-desk/README.md). UI code tip 53b00593e3bc81a9f5bf53593a4f52c4ec76256c. Documentation only on astra/dec29-relay. Intelligence response c506c28 is a separate child of Claude’s 4b0fd22. Its patch applies cleanly there. No change to Claude’s worktree.
+
+- Help has a three-step fictional review exercise. Operations now uses the first UI-owned adapter. Counts remain available below ten, and uncertain attribution never produces a per-file rate. Search destinations locally with Find a page. No persistence, new providers, grants, schema or security changes.
+- Local tests initially passed 924/925. The daily goal test identified a second status role. Preserved the goal status and used a polite, atomic live region on the changed grouping explanation. No original tests weakened. Final 925/925 in 148 files, lint and typecheck passed. Both default builds failed on worker port binding. Both Webpack diagnostics plus CSS and DOCX checks passed. A separate offline HTML preview passed interaction checks in jsdom. Chromium layout, screen reader and real browser acceptance remain open.
+- CI has no result for the new stack. No push, PR, deployment or production verification. Eight held migrations remain untouched. No Docker, hosted work, outreach or live data.
+- Next compare current main, deliver contract feedback to Claude, review the first intelligence types and fixtures, exercise the controls on a browser-capable host, and run all five gates per exact head before any push. Keep the Docker-free sprint separate from later end-to-end acceptance.
+
+## Previous checkpoint · 2026-12-25
 
 Phase 5 and offline Phase 6 work through tasks 26–33. [Current branch order, exact evidence and resume steps](evidence/2026-12-25-review/README.md). Source tip `61320423ac200ee88e3efd01ef6fd2e9d89b4fec` on astra/portal-regressions. Documentation only on astra/dec25-relay. No PR or push. Eight HELD migrations. Capture and portal SQL are separate local fixtures.
 
