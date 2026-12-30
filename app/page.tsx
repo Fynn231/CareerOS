@@ -1,5 +1,5 @@
-import { QuestDeck } from '@/components/quest/QuestDeck';
+import { Welcome } from '@/components/welcome/Welcome';
 
 export default function Home() {
-  return <QuestDeck />;
+  return <Welcome />;
 }

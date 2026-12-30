@@ -109,3 +109,34 @@ export function EncounterArt({category,track=''}:{category:Category;track?:strin
     <path d="m538 38 6 19 22 4-23 6-7 22-5-21-20-4 19-6ZM78 124l4 11 12 3-12 3-5 12-3-12-13-2 13-4Z" fill={paper}/>
   </svg>;
 }
+
+export type CrewId = Guide;
+export const crewRoster = (Object.keys(crew) as Guide[]).map(id => {
+  const [name, description, accent, shadow] = crew[id];
+  return { id, name, description, accent, shadow };
+});
+
+/** Square portrait of one guide, used by the welcome page. Same local vector art as the cards. */
+export function CrewPortrait({ guide }: { guide: Guide }) {
+  const [name, description, accent, shadow] = crew[guide];
+  const uid = useId().replace(/[^a-z0-9]/gi, '');
+  const id = 'cp-' + guide + '-' + uid;
+  return <svg role="img" aria-label={name + ' — ' + description} viewBox="-230 -40 460 400">
+    <defs>
+      <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+        <circle cx="1" cy="1" r="1.25" fill={ink} />
+      </pattern>
+    </defs>
+    <rect x="-230" y="-40" width="460" height="400" fill={accent} />
+    <path fill={shadow} d="M-230 -40H20L-230 190ZM230 360H-10L230 120Z" />
+    <path fill={'url(#' + id + ')'} opacity=".45" d="M-230 -40H-60L-230 100ZM230 360H80L230 230Z" />
+    <circle cx="0" cy="130" r="150" fill={paper} />
+    <circle cx="0" cy="130" r="139" fill="none" stroke={ink} strokeWidth="2.5" strokeDasharray="56 4 3 4" />
+    <g transform="translate(0 70)">
+      <path fill={ink} stroke={paper} strokeWidth="4" d="M-200 290 -150 205 -80 175 -50 150 50 150 80 175 150 205 200 290Z" />
+      <path fill={shadow} d="M-180 284 -140 214 -78 186 -50 166 -20 210 -60 250Z" />
+      <Mask guide={guide} accent={accent} shadow={shadow} />
+    </g>
+    <path d="M-205 -15h-22v24M205 335h22v-24" stroke={paper} strokeWidth="4" fill="none" />
+  </svg>;
+}
