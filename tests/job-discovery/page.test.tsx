@@ -41,3 +41,34 @@ it('does not fake data or authenticate when configuration is missing',async()=>{
 it('provides a truthful loading state rather than fictional cards',()=>{
  render(<DiscoverLoading/>);expect(screen.getByRole('status')).toHaveTextContent('Loading public job listings');expect(screen.queryByRole('article')).not.toBeInTheDocument();
 });
+
+it('keeps failed, empty and partial boards distinct and preserves the actual save identity',async()=>{
+  const feed={checkedAt:'2026-12-01T10:00:00Z',partial:false,excluded:0,invalid:0,jobs:[]};
+  const job={source:'greenhouse:figma' as const,id:'123',company:'Figma',title:'Product Analyst',location:'Seattle',url:'https://boards.greenhouse.io/figma/jobs/123',updatedAt:null,publishedAt:null};
+  vi.mocked(loadDiscoveryFeed)
+    .mockResolvedValueOnce({...feed,checkedAt:null,error:'Unavailable'})
+    .mockResolvedValueOnce({...feed,partial:true,jobs:[job,{...job,id:'124',title:'Senior Product Analyst'}]})
+    .mockResolvedValueOnce(feed);
+  render(await DiscoverPage({searchParams:Promise.resolve({source:'built-in',keywords:'data analyst | product analyst',location:'Boston | Seattle',level:'hide-senior'})}));
+  expect(vi.mocked(loadDiscoveryFeed).mock.calls).toEqual([['greenhouse:cloudflare'],['greenhouse:figma'],['lever:spotify']]);
+  expect(screen.getByRole('region',{name:'Board coverage'})).toHaveTextContent(/Cloudflare · Unavailable.*Figma · 1 matching · Incomplete list.*Spotify · 0 matching/);
+  expect(screen.getByRole('alert')).toHaveTextContent('Some boards are unavailable or incomplete');
+  expect(screen.getByRole('article')).toHaveTextContent('Product Analyst');
+  const data = new FormData(screen.getByRole('button',{name:'Save for later'}).closest('form')!);
+  expect([data.get('source'),data.get('jobId')]).toEqual(['greenhouse:figma','123']);
+});
+
+it('does not equate total failure with zero matches',async()=>{
+  vi.mocked(loadDiscoveryFeed).mockResolvedValue({checkedAt:null,partial:false,excluded:0,invalid:0,jobs:[],error:'Unavailable'});
+  render(await DiscoverPage({searchParams:Promise.resolve({source:'built-in',level:''})}));
+  expect(screen.getByRole('alert')).toHaveTextContent('None of the selected boards');
+  expect(screen.queryByText(/No matching listings/)).toBeNull();
+});
+
+it('rejects duplicate group selectors and unrecognized levels before loading',async()=>{
+  for (const params of [{source:['built-in','built-in']},{source:'built-in',level:'custom'},{level:['hide-senior']}]) {
+    await DiscoverPage({searchParams:Promise.resolve(params)});
+  }
+  expect(loadDiscoveryFeed).not.toHaveBeenCalled();
+  expect(from).not.toHaveBeenCalled();
+});

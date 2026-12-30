@@ -1,11 +1,11 @@
 import {registerBoards,type SourceKey} from './board-registry';
 export type {SourceKey} from './board-registry';
-const defaults = [
+export const builtInBoards = [
   { key: 'greenhouse:cloudflare', company: 'Cloudflare', provider: 'Greenhouse', board: 'cloudflare' },
   { key: 'greenhouse:figma', company: 'Figma', provider: 'Greenhouse', board: 'figma' },
   { key: 'lever:spotify', company: 'Spotify', provider: 'Lever', board: 'spotify' },
 ] as const;
-export const SOURCES = registerBoards(defaults,process.env.NEXT_PUBLIC_CAREEROS_JOB_BOARDS);
+export const SOURCES = registerBoards(builtInBoards,process.env.NEXT_PUBLIC_CAREEROS_JOB_BOARDS);
 export type DiscoveryJob = { source: SourceKey; id: string; company: string; title: string; location: string; url: string; updatedAt: string | null; publishedAt: string | null };
 export function getSource(key: unknown) { return SOURCES.find(source => source.key === key) ?? null; }
 export function validJobId(source: unknown, id: unknown): id is string {
@@ -46,8 +46,16 @@ export function canonicalPostingUrl(source: unknown, id: unknown, value: unknown
     return `https://${hosts[0]}${path}`;
   } catch { return null; }
 }
-export function filterJobs(jobs: DiscoveryJob[], keywords: string, location: string): DiscoveryJob[] {
-  const words = keywords.slice(0, 120).toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  const place = location.slice(0, 120).trim().toLocaleLowerCase();
-  return jobs.filter(job => words.every(word => `${job.title} ${job.company}`.toLocaleLowerCase().includes(word)) && job.location.toLocaleLowerCase().includes(place));
+// A pipe separates alternatives. Within a keyword group every word must
+// match. Locations keep phrase matching so "New York" stays together.
+export function filterJobs(jobs: DiscoveryJob[], keywords: string, location: string, hideSenior = false): DiscoveryJob[] {
+  const terms = (input: string) => input.slice(0, 120).toLowerCase().split('|').map(part => part.trim()).filter(Boolean);
+  const groups = terms(keywords).map(part => part.split(/\s+/));
+  const places = terms(location);
+  return jobs.filter(job => {
+    if (hideSenior && /\b(senior|sr|staff|principal|director|vp)\b/i.test(job.title)) return false;
+    const heading = (job.title + ' ' + job.company).toLowerCase();
+    return (!groups.length || groups.some(group => group.every(word => heading.includes(word)))) &&
+      (!places.length || places.some(place => job.location.toLowerCase().includes(place)));
+  });
 }

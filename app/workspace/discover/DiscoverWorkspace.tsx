@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { DiscoveryJob } from '@/lib/job-discovery';
+import type { Coverage } from './search-boards';
 import type { DiscoveryFeed } from '@/lib/job-discovery-server';
 import { saveDiscoveryAction, type DiscoverySaveState } from './actions';
 import s from './DiscoverWorkspace.module.css';
 type SourceOption = {key:string;company:string;provider:string};
-export type DiscoverProps = {source:string; sources:readonly SourceOption[]; keywords:string; location:string; available:boolean; notice?:string; feed:DiscoveryFeed};
+export type DiscoverProps = {coverage?:Coverage[]; hideSenior?:boolean; source:string; sources:readonly SourceOption[]; keywords:string; location:string; available:boolean; notice?:string; feed:DiscoveryFeed};
 function JobCard({job, available, onSaved}:{job:DiscoveryJob;available:boolean;onSaved:(state:DiscoverySaveState)=>void}) {
   const [state,action,pending] = useActionState<DiscoverySaveState,FormData>(saveDiscoveryAction,{});
   const router = useRouter();
@@ -16,7 +17,7 @@ function JobCard({job, available, onSaved}:{job:DiscoveryJob;available:boolean;o
     if(!pending && state.error && document.activeElement===document.body) retry.current?.focus();
   },[pending,state]);
   useEffect(()=>{if(state.id && !state.error) {onSaved(state); router.refresh();}},[state,router,onSaved]);
-  return <article className={s.job}>
+  return <article tabIndex={-1} aria-label={job.title} className={s.job}>
     <p className={s.employer}>{job.company}</p>
     <h2>{job.title}</h2>
     <p>{job.location}</p>
@@ -33,7 +34,7 @@ function JobCard({job, available, onSaved}:{job:DiscoveryJob;available:boolean;o
     {pending ? <p role="status">Verifying and saving…</p> : state.error ? <p role="alert">{state.error}</p> : null}
   </article>;
 }
-export function DiscoverWorkspace({source,sources,keywords,location,available,notice,feed}:DiscoverProps) {
+export function DiscoverWorkspace({coverage,hideSenior,source,sources,keywords,location,available,notice,feed}:DiscoverProps) {
   // Keep acknowledged links outside the collection: a fresh provider response
   // can remove a listing after it has already been saved.
   const [saved,setSaved] = useState<DiscoverySaveState>({});
@@ -41,6 +42,15 @@ export function DiscoverWorkspace({source,sources,keywords,location,available,no
   useEffect(()=>{
     if(saved.id && document.activeElement===document.body) receipt.current?.focus();
   },[saved]);
+  const [limit,setLimit] = useState(24);
+  const listings = useRef<HTMLElement>(null);
+  const previousLimit = useRef(24);
+  useEffect(()=>{
+    if (limit > previousLimit.current) {
+      listings.current?.querySelectorAll('article')[previousLimit.current]?.focus();
+      previousLimit.current = limit;
+    }
+  },[limit]);
   const [searching,setSearching] = useState(false);
   return <main className={s.page}><div className={s.content}>
     <header className={s.intro}>
@@ -53,12 +63,16 @@ export function DiscoverWorkspace({source,sources,keywords,location,available,no
     </header>
     <section className={s.panel} aria-label="Find jobs">
       <form action="/workspace/discover" method="get" className={s.filters} onSubmit={()=>setSearching(true)}>
-        <label>Employer / provider<select name="source" defaultValue={source}>{sources.map(option=><option key={option.key} value={option.key}>{option.company} · {option.provider}</option>)}</select></label>
+        <label>Employer / provider<select name="source" defaultValue={source}><option value="built-in">Cloudflare, Figma &amp; Spotify</option>{sources.map(option=><option key={option.key} value={option.key}>{option.company} · {option.provider}</option>)}</select></label>
         <label>Keywords<input name="keywords" type="search" maxLength={120} defaultValue={keywords} placeholder="Role title or employer"/></label>
         <label>Location<input name="location" type="search" maxLength={120} defaultValue={location} placeholder="Location text on the board"/></label>
+        <label>Title filter<select name="level" defaultValue={hideSenior?'hide-senior':''}>
+          <option value="">All titles</option><option value="hide-senior">Hide senior titles</option>
+        </select></label>
         <button disabled={searching}>Find jobs</button>
       </form>
-      <p>Initial coverage: these three employer boards, not the whole market. Career tracks remain equal priorities. Filters match listed title/employer and location text; “remote” does not establish where you may work.</p>
+      <p>Use | for alternatives. Try <strong>data analyst | product analyst</strong> in Keywords and <strong>Seattle | remote</strong> in Location. Each keyword group searches the title and employer. Location matches the text on the board. Check remote eligibility separately.</p>
+      <p>Hide senior titles skips Senior, Sr, Staff, Principal, Director and VP. Other titles may still require experience.</p>
       <p>Obvious sales-dependent, commission and driving titles are excluded. Other compensation and eligibility still require review on the official posting; no qualification or salary is inferred.</p>
     </section>
     {searching && <p className={s.notice} role="status">Loading public job listings…</p>}
@@ -69,12 +83,22 @@ export function DiscoverWorkspace({source,sources,keywords,location,available,no
       {saved.workspaceHref && <Link href={saved.workspaceHref}>View tracker</Link>}
     </div>}
     {notice && <p className={s.notice} role="status">{notice}</p>}
+    {coverage && <section className={s.panel} aria-label="Board coverage">
+      <h2>Board coverage</h2>
+      {coverage.map(board=><p key={board.company}><strong>{board.company}</strong> · {board.error ? 'Unavailable' : <>
+        {board.matches} matching{board.partial && ' · Incomplete list'}
+        {board.checkedAt && <> · Checked <time dateTime={board.checkedAt}>{board.checkedAt}</time></>}
+      </>}</p>)}
+      <p>Results alternate between boards. A listing can stay online after hiring closes.</p>
+    </section>}
     {feed.error ? <p className={s.notice} role="alert">{feed.error}</p> : <>
       {feed.checkedAt && <p>Provider list checked: <time dateTime={feed.checkedAt}>{feed.checkedAt}</time>. Listed on a board does not guarantee the employer is hiring.</p>}
-      {feed.partial && <p className={s.notice} role="alert">This provider result is incomplete: a job limit, missing records, or malformed listings prevented a complete list. Only loaded, valid listings are shown. Retry or check the official employer board.</p>}
+      {feed.partial && <p className={s.notice} role="alert">{coverage ? 'Some boards are unavailable or incomplete. Check board coverage above.' : 'This provider result is incomplete: a job limit, missing records, or malformed listings prevented a complete list. Only loaded, valid listings are shown. Retry or check the official employer board.'}</p>}
       <p>{feed.jobs.length} matching loaded listings · {feed.excluded} excluded titles · {feed.invalid} invalid listings omitted</p>
       {!feed.jobs.length && <p className={s.notice}>No matching listings in the loaded results. Try broader keywords or another employer; this is not a claim that no jobs exist.</p>}
-      <section aria-label="Job listings" className={s.jobs}>{feed.jobs.map(job=><JobCard key={`${job.source}:${job.id}`} job={job} available={available} onSaved={setSaved}/>)}</section>
+      <section ref={listings} aria-label="Job listings" className={s.jobs}>{feed.jobs.slice(0,limit).map(job=><JobCard key={`${job.source}:${job.id}`} job={job} available={available} onSaved={setSaved}/>)}</section>
+      {feed.jobs.length>0 && <p aria-live="polite">Showing {Math.min(limit,feed.jobs.length)} of {feed.jobs.length} matches</p>}
+      {feed.jobs.length>limit && <div className={s.actions}><button type="button" onClick={()=>setLimit(count=>count+24)}>Show more jobs</button></div>}
     </>}
   </div></main>;
 }

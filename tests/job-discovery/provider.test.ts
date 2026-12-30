@@ -64,3 +64,25 @@ it('omits repeated provider identities rather than rendering duplicate action ca
  const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify({jobs:[raw,raw],meta:{total:2}})));
  expect(await loadDiscoveryFeed('greenhouse:figma',{fetcher})).toMatchObject({jobs:[{id:'123'}],invalid:1,partial:true});
 });
+
+it('interleaves source-qualified matches from parsed provider responses without leaking search terms', async()=>{
+ const {builtInBoards} = await import('@/lib/job-discovery');
+ const {searchBoards} = await import('@/app/workspace/discover/search-boards');
+ const gh=(board:string,id:number,title:string)=>({id,title,location:{name:'Seattle, WA'},absolute_url:'https://boards.greenhouse.io/'+board+'/jobs/'+id});
+ const leverId='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+ const fetcher=vi.fn()
+  .mockResolvedValueOnce(Response.json({jobs:[gh('cloudflare',1,'Data Analyst'),gh('cloudflare',2,'Product Analyst'),gh('cloudflare',3,'Staff Data Analyst')],meta:{total:3}}))
+  .mockResolvedValueOnce(Response.json({jobs:[gh('figma',1,'Analyst, Product'),gh('figma',2,'Data Scientist')],meta:{total:2}}))
+  .mockResolvedValueOnce(Response.json([{id:leverId,text:'Data Analyst',categories:{location:'US Remote'},hostedUrl:'https://jobs.lever.co/spotify/'+leverId}]));
+ vi.stubGlobal('fetch',fetcher);
+ try {
+  const {feed}=await searchBoards(builtInBoards,'data analyst | product analyst','Seattle | Remote',true);
+  expect(fetcher.mock.calls.map(([url])=>url)).toEqual([
+   'https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs',
+   'https://boards-api.greenhouse.io/v1/boards/figma/jobs',
+   'https://api.lever.co/v0/postings/spotify?mode=json&limit=1001'
+  ]);
+  expect(feed.jobs.map(job=>[job.company,job.id])).toEqual([['Cloudflare','1'],['Figma','1'],['Spotify',leverId],['Cloudflare','2']]);
+  expect(feed.partial).toBe(false);
+ } finally {vi.unstubAllGlobals();}
+});

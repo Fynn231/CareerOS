@@ -67,3 +67,19 @@ it('announces a filter navigation while the next public list is loading',()=>{
  expect(screen.getByRole('status')).toHaveTextContent('Loading public job listings');
  expect(screen.getByRole('button',{name:'Find jobs'})).toBeDisabled();
 });
+
+it('submits the combined search filters and reveals later matches on demand without saving',async()=>{
+ const user=userEvent.setup();
+ render(<DiscoverWorkspace {...props} feed={{...props.feed,jobs:Array.from({length:25},(_,i)=>({...job,id:String(i+1),title:'Analyst '+(i+1)}))}}/>);
+ await user.selectOptions(screen.getByLabelText('Employer / provider'),'built-in');
+ await user.selectOptions(screen.getByLabelText('Title filter'),'hide-senior');
+ await user.type(screen.getByLabelText('Keywords'),'analyst | developer');
+ const data=new FormData(screen.getByRole('button',{name:'Find jobs'}).closest('form')!);
+ expect(Object.fromEntries(data)).toMatchObject({source:'built-in',keywords:'analyst | developer',level:'hide-senior'});
+ expect(screen.getAllByRole('article')).toHaveLength(24);
+ await user.click(screen.getByRole('button',{name:'Show more jobs'}));
+ expect(screen.getAllByRole('article')).toHaveLength(25);
+ expect(screen.getByRole('heading',{name:'Analyst 25'})).toBeVisible();
+ expect(screen.getByRole('article',{name:'Analyst 25'})).toHaveFocus();
+ expect(screen.queryByRole('button',{name:'Show more jobs'})).toBeNull();
+});
