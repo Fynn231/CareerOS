@@ -1,11 +1,11 @@
-export type Category = 'Heroes' | 'Side quests' | 'Final bosses';
+export type Category = 'Main quests' | 'Side quests' | 'Final bosses';
 export type Filter = Category | 'All encounters';
 export function nextIndex(index: number, delta: number, count: number) { return Math.max(0, Math.min(Math.max(0, count - 1), index + delta)); }
 export interface Encounter {
   id: string; title: string; employer: string; category: Category; track: string;
   location: string; summary: string; reasons: string[]; gaps: string[]; mission: string;
 }
-export const filters: Filter[] = ['All encounters', 'Heroes', 'Side quests', 'Final bosses'];
+export const filters: Filter[] = ['All encounters', 'Main quests', 'Side quests', 'Final bosses'];
 export interface DeckState { filter: Filter; index: number; saved: string[] }
 export const initialDeck: DeckState = { filter: 'All encounters', index: 0, saved: [] };
 export type DeckAction = { type: 'move'; delta: number } | { type: 'filter'; filter: Filter } | { type: 'toggle'; id: string } | { type: 'visit'; id: string };
@@ -23,7 +23,7 @@ export function reduceDeck(state: DeckState, action: DeckAction, jobs: Encounter
   return state;
 }
 export const classRules: Record<Category, string> = {
-  Heroes: 'Closest thematic connection to your Information Science background or confirmed certifications. Experience still needs evidence.',
+  'Main quests': 'Closest thematic connection to your Information Science background or confirmed certifications. Experience still needs evidence.',
   'Side quests': 'Adjacent technology work: explore a new role while building on your information-systems background.',
   'Final bosses': 'Ambitious fictional mega-tech encounters with deeper engineering scope. Scale is the challenge; employers are not villains.',
 };

@@ -33,10 +33,10 @@ export function HelpPanel() {
     <section id="progression" className={s.paper}>
       <h2>Progression & glossary</h2>
       <dl>
-        <dt><strong>Party / Today’s applications</strong></dt><dd>Your planned saved jobs for today, not submitted applications. The fictional Quest Board party is only a temporary demo roster.</dd>
+        <dt><strong>Today’s plan</strong></dt><dd>Your planned saved jobs for today, not submitted applications. The fictional Quest Board shortlist and practice answers reset on refresh.</dd>
         <dt><strong>Applied</strong></dt><dd>Your confirmed report of submission, not an employer-verified receipt.</dd>
         <dt><strong>Follow-up</strong></dt><dd>An in-app reminder date, not an automatic email or notification.</dd>
-        <dt><strong>Characters, quests & rewards</strong></dt><dd>Fantasy presentation. Heroes, side quests and final bosses are story categories, not hiring difficulty. When progress is enabled, each distinct main-track submission earns 20 XP on your explicit report or recorded evidence. A later receipt adds no extra points. Every 100 XP adds a level. Rejections never remove progress.</dd>
+        <dt><strong>Characters, quests & rewards</strong></dt><dd>Fantasy presentation. Main quests, side quests and final bosses are story categories, not hiring difficulty. When progress is enabled, each distinct main-track submission earns 20 XP on your explicit report or recorded evidence. A later receipt adds no extra points. Every 100 XP adds a level. Rejections never remove progress.</dd>
         <dt><strong>Analytics</strong></dt><dd>The snapshot shows current stages. Operations groups confirmed outcomes by role family or résumé version. Rates stay hidden for groups with fewer than ten confirmations.</dd>
       </dl>
     </section>

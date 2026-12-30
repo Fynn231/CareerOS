@@ -281,7 +281,7 @@ export function TodayQueue({ applications, available, complete, error, notice, t
             {groups.map(([heading, rows], index) => (
               <section className={s.section} key={heading} aria-labelledby={`today-group-${index}`}
                   hidden={filtering && !rows.some(matches)}>
-                {index === 2 && <p className={s.kicker}>Active Party / Shortlisted roles</p>}
+                {index === 2 && <p className={s.kicker}>Shortlisted roles</p>}
                 <h2 id={`today-group-${index}`} tabIndex={-1}>{heading}</h2>
                 {rows.length ? rows.map(row => (
                   <div key={row.id} hidden={filtering && !matches(row)}>

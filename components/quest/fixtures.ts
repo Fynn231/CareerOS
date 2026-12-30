@@ -1,21 +1,21 @@
 import type { Encounter } from './model';
 export const encounters: Encounter[] = [
   {
-    id: 'cloud-warden', title: 'Junior Cloud Developer', employer: 'Nimbus Harbor · fictional', category: 'Heroes', track: 'Cloud / development', location: 'Remote · US demo',
+    id: 'cloud-warden', title: 'Junior Cloud Developer', employer: 'Nimbus Harbor · fictional', category: 'Main quests', track: 'Cloud / development', location: 'Remote · US demo',
     summary: 'Keep a small cloud service steady as it grows. Turn a well-scoped feature into a tested, observable release.',
     reasons: ['AWS Certified Developer Associate connects directly to the cloud-development theme.', 'Information Science provides an academic connection to information systems; it does not establish production experience.'],
     gaps: ['Build a small deployed-service portfolio with tests and documented rollback steps.', 'Practice permissions, logging, and failure recovery in a local simulation.'],
     mission: 'In this fictional team, pair with a senior engineer to design one service endpoint, review access boundaries, and explain how you would detect a failed release.',
   },
   {
-    id: 'signal-reader', title: 'Data Analyst', employer: 'Lantern Metrics · fictional', category: 'Heroes', track: 'Analytics / information', location: 'Hybrid · Boston demo',
+    id: 'signal-reader', title: 'Data Analyst', employer: 'Lantern Metrics · fictional', category: 'Main quests', track: 'Analytics / information', location: 'Hybrid · Boston demo',
     summary: 'Make a messy operational question legible. Trace a metric from raw records to a clear decision.',
     reasons: ['Information Science is a relevant academic starting point for organizing and interpreting information.', 'Your confirmed profile does not establish SQL, Python, or professional analytics experience.'],
     gaps: ['Create a small fictional dataset analysis with explicit assumptions and data-quality checks.', 'Develop and demonstrate SQL querying and a clear chart narrative.'],
     mission: 'Explore why a fictional service queue slows down. Define the question, check missing records, and present a short evidence-based recommendation.',
   },
   {
-    id: 'security-keeper', title: 'Junior Security Analyst', employer: 'Bastion Grove · fictional', category: 'Heroes', track: 'Security / IT', location: 'On-site · Raleigh demo',
+    id: 'security-keeper', title: 'Junior Security Analyst', employer: 'Bastion Grove · fictional', category: 'Main quests', track: 'Security / IT', location: 'On-site · Raleigh demo',
     summary: 'Read the signals, ask careful questions, and help a team investigate an unusual access event.',
     reasons: ['Security+ connects to foundational security concepts in this encounter.', 'AWS Certified Developer Associate offers a cloud-context connection, not proof of incident-response experience.'],
     gaps: ['Write a sample incident timeline using synthetic logs.', 'Practice alert triage and explain escalation boundaries in a local lab.'],

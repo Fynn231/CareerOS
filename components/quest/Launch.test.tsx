@@ -6,7 +6,7 @@ import Board from '@/app/quest/page';
 
 vi.mock('next/image',()=>({default:({alt}:{alt:string})=><span role="img" aria-label={alt}/>}));
 
-it('jumps into the selected track, exits the party view and retains the same shortlist',async()=>{
+it('jumps into the selected track, exits the shortlist view and retains the same shortlist',async()=>{
   const user=userEvent.setup();
   render(<Home/>);
   expect(screen.getByRole('heading',{level:1})).toHaveTextContent('Your next move.');
@@ -14,11 +14,11 @@ it('jumps into the selected track, exits the party view and retains the same sho
   await user.click(tracks.getByRole('button',{name:'Data'}));
   expect(screen.getByTestId('quest-role')).toHaveTextContent('Data Analyst');
   expect(document.activeElement).toContainElement(screen.getByRole('heading',{name:'Quest Board'}));
-  await user.click(screen.getByRole('button',{name:'Recruit to party'}));
-  await user.click(screen.getByRole('button',{name:'Build your party (1)'}));
+  await user.click(screen.getByRole('button',{name:'Shortlist role'}));
+  await user.click(screen.getByRole('button',{name:'My shortlist (1)'}));
   await user.click(tracks.getByRole('button',{name:'Software'}));
   expect(screen.getByTestId('quest-role')).toHaveTextContent('Backend Engineer');
-  expect(screen.getByRole('button',{name:'Build your party (1)'})).toBeVisible();
+  expect(screen.getByRole('button',{name:'My shortlist (1)'})).toBeVisible();
   await user.click(screen.getByRole('button',{name:'Explore roles'}));
   expect(screen.getByTestId('quest-role')).toHaveTextContent('Backend Engineer');
 });

@@ -49,7 +49,7 @@ export function StartHere({sandbox}:{sandbox:boolean}) {
         </div>
       </fieldset>
       {path && (sandbox && job ? <>
-        <div className={s.pathArt}><EncounterArt category="Heroes" track={track}/></div>
+        <div className={s.pathArt}><EncounterArt category="Main quests" track={track}/></div>
         <fieldset disabled={pending}>
           <legend>2 / Pick a fictional role</legend>
           <label>

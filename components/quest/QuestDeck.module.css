@@ -17,7 +17,7 @@
 .eyebrow,.player h3,.classification strong,.option h4,.cardTop { font:750 .83rem/1.45 var(--font-mono); text-transform:uppercase; letter-spacing:.07em; color:var(--mint); }
 .intro p:last-child,.roster p,.player p,.footer,.dossier p,.dossier ul { color:var(--muted); }
 .intro p:last-child { max-width:64ch; }
-.intro .partyButton,.recruit,.tools button:first-child,.player form button:first-of-type {
+.intro .shortlistButton,.saveRole,.tools button:first-child,.player form button:first-of-type {
   background:var(--mint); color:var(--ink); border:2px solid var(--mint); padding:.75rem 1.1rem; font-weight:850;
 }
 .layout { display:grid; grid-template-columns:minmax(0,1.96fr) minmax(19rem,1fr); gap:clamp(1.25rem,2.8vw,3rem); align-items:start; }
@@ -42,10 +42,10 @@
 .employer { font-size:.96rem; color:#384451; font-weight:650; }
 .summary { margin-top:1rem; border-top:1px solid #bdb6a7; padding-top:.95rem; }
 .cardBottom { padding:0 clamp(1rem,3.5cqw,2rem) 1.5rem; align-self:end; }
-.recruit { display:flex; align-items:center; gap:.8rem; background:var(--ink); color:var(--paper); border-color:var(--ink); }
-.recruit span { font-size:1.35rem; line-height:1; }
-.recruit:hover { background:#922436; }
-.card .recruit:focus-visible { outline-color:#922436; }
+.saveRole { display:flex; align-items:center; gap:.8rem; background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.saveRole span { font-size:1.35rem; line-height:1; }
+.saveRole:hover { background:#922436; }
+.card .saveRole:focus-visible { outline-color:#922436; }
 .cardBottom small { color:#384451; font-size:.88rem; }
 .deckNav { margin-top:1rem; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.55rem; }
 .deckNav p { text-align:center; font:700 .9rem/1.5 var(--font-mono); }
@@ -87,7 +87,7 @@
 .strip { height:clamp(6rem,22vw,13rem); }
 :global([data-style=expressive]) .desk { background-image:radial-gradient(#a6bfde18 1px,transparent 1px); background-size:12px 12px; }
 :global([data-style=expressive]) .intro :is(h1,h2) { font-style:italic; }
-:global([data-style=expressive]) :is(.partyButton,.card) { box-shadow:.38rem .38rem var(--signal); }
+:global([data-style=expressive]) :is(.shortlistButton,.card) { box-shadow:.38rem .38rem var(--signal); }
 :global([data-style=professional]) :is(.art,.strip,.thumbnail,.playerMark) { display:none; }
 :global([data-style=professional]) .cardInner { grid-template-columns:1fr; }
 @media(prefers-reduced-motion:no-preference) {
@@ -133,3 +133,8 @@
   .art,.strip,.thumbnail { display:none; }
   .cardInner { display:flex; flex-direction:column; }
 }
+.choices { display:grid; gap:.6rem; margin-bottom:1rem; }
+.choices button { border:1px solid var(--muted); text-align:left; padding:.65rem .85rem; }
+.choices button[aria-pressed=true] { background:var(--mint); color:var(--ink); font-weight:750; }
+.choices button[aria-pressed=true]::before { content:'● '; }
+@media (forced-colors:active) { .choices button[aria-pressed=true] { border:3px solid Highlight; } }

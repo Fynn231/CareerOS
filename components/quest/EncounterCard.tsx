@@ -40,7 +40,7 @@ export function EncounterCard({ job, saved, onToggle, onMove, direction }: {
       if (swipe) onMove(swipe);
     }}>
     <div key={job.id} data-entry={direction<0?"left":"right"} className={s.cardInner}>
-      <div className={s.cardTop}><span>{job.category === 'Heroes' ? '◇ Hero encounter' : job.category === 'Side quests' ? '⌖ Side quest' : '✦ Final boss'}</span><span>Fictional role</span></div>
+      <div className={s.cardTop}><span>{job.category === 'Main quests' ? '◇ Main quest' : job.category === 'Side quests' ? '⌖ Side quest' : '✦ Final boss'}</span><span>Fictional role</span></div>
       <div className={s.art}><GuidePortrait job={job} caption/></div>
       <div className={s.cardCopy}>
         <p className={s.eyebrow}>{job.track}</p>
@@ -48,7 +48,7 @@ export function EncounterCard({ job, saved, onToggle, onMove, direction }: {
         <p className={s.employer}>{job.employer}<br />{job.location}</p>
         <p className={s.summary}>{job.summary}</p>
       </div>
-      <div className={s.cardBottom}><button className={s.recruit} onClick={onToggle}>{saved ? 'Remove from party' : 'Recruit to party'} <span aria-hidden="true">{saved ? '−' : '+'}</span></button><small>{saved?'Shortlisted this session':'Save for this session'}<br />No application sent.</small></div>
+      <div className={s.cardBottom}><button className={s.saveRole} onClick={onToggle}>{saved ? 'Remove from shortlist' : 'Shortlist role'} <span aria-hidden="true">{saved ? '−' : '+'}</span></button><small>{saved?'Shortlisted this session':'Save for this session'}<br />No application sent.</small></div>
     </div>
   </article></div>;
 }

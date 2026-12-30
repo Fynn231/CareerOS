@@ -11,7 +11,7 @@ const crew = {
   moth: ['Orbital Sentinel', 'luna moth with constellation wings', '#b8aeff', '#6051bb'],
 } as const;
 type Guide = keyof typeof crew;
-const defaults: Record<Category,Guide> = { Heroes:'kite','Side quests':'fox','Final bosses':'moth' };
+const defaults: Record<Category,Guide> = { 'Main quests':'kite','Side quests':'fox','Final bosses':'moth' };
 const ink='#10121c', paper='#fff7df';
 
 export const guideName = (guide:Guide) => crew[guide][0];

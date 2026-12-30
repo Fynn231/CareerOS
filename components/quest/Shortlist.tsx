@@ -3,21 +3,21 @@ import type { Encounter } from './model';
 import { GuidePortrait } from './GuidePortrait';
 import s from './QuestDeck.module.css';
 
-export function Party({jobs,visit,browse}:{jobs:Encounter[];visit:(id:string)=>void;browse:()=>void}) {
+export function Shortlist({jobs,visit,browse}:{jobs:Encounter[];visit:(id:string)=>void;browse:()=>void}) {
   const [pair,setPair]=useState(()=>jobs.slice(0,2).map(job=>job.id));
   const [compare,setCompare]=useState(false);
   const comparing=compare && jobs.length>=2;
-  return <section className={s.roster} aria-label="Party roster">
-    <p className={s.eyebrow}>Active Party / Shortlisted roles</p>
-    <h2>Your party</h2>
-    <p>Saved for this session. Recruiting a role never submits an application.</p>
+  return <section className={s.roster} aria-label="Shortlisted roles">
+    <p className={s.eyebrow}>Shortlisted roles</p>
+    <h2>Your shortlist</h2>
+    <p>Saved for this session. Shortlisting a role never submits an application.</p>
     <div className={s.tools}>
       {jobs.length>=2 && <button type="button" aria-pressed={comparing} onClick={()=>setCompare(!compare)}>
         {comparing?'Show shortlist':'Compare two roles'}
       </button>}
       <button type="button" onClick={browse}>Browse encounters</button>
     </div>
-    {!jobs.length ? <p>Your party is waiting for its first encounter.</p> :
+    {!jobs.length ? <p>Choose “Shortlist role” on a job to compare it here.</p> :
       comparing ? <div className={s.pair}>
         {pair.map((id,i)=>{
           const job=jobs.find(j=>j.id===id);

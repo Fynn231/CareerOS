@@ -14,7 +14,7 @@ const terms: Record<string,string> = {
   '/workspace/operations':'outcomes analytics rates receipts confirmation quest log',
   '/workspace/import':'csv restore',
   '/login':'sign in password',
-  '/quest':'fictional demo party shortlist',
+  '/quest':'fictional demo practice challenge shortlist',
   '/tracker':'fictional demo',
   '/workspace/help#review-practice':'gates writing review training',
 };
