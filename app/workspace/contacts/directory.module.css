@@ -1,4 +1,4 @@
-.box { margin:6px 0; background:var(--cos-environment); color:var(--cos-paper); padding:16px; display:grid; gap:10px; grid-template-columns:minmax(0,1fr); border-top:5px solid var(--signal); overflow-wrap:anywhere }
+.box { margin:6px 0; background:var(--cos-environment); color: var(--text); padding:16px; display:grid; gap:10px; grid-template-columns:minmax(0,1fr); border-top:5px solid var(--signal); overflow-wrap:anywhere }
 .box h3 { font:700 24px/1.1 var(--cos-font-editorial) }
 .box p { font-size:14px; line-height:1.5 }
 .card { border-top:1px solid var(--cos-muted-dark); padding-top:12px; display:grid; gap:4px }

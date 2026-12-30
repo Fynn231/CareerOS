@@ -2,8 +2,8 @@
   min-block-size: 100vh;
   margin-inline: auto;
   padding: clamp(24px, 5vw, 56px) max(clamp(20px, 5vw, 56px), calc((100% - 1000px) / 2));
-  color: var(--cos-paper);
-  background: radial-gradient(ellipse at 90% 0%, #29423866, transparent 55%), var(--cos-environment);
+  color: var(--text);
+  background: radial-gradient(ellipse at 90% 0%, color-mix(in srgb,var(--highlight) 16%,transparent), transparent 55%), var(--cos-environment);
   line-height: 1.75;
   overflow-wrap: anywhere;
 }
@@ -23,4 +23,4 @@
 @media (prefers-reduced-motion: reduce) { .root, .root * { animation: none; transition: none; scroll-behavior: auto; } }
 .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 24px; }
 .toc a { background: var(--cos-card-dark); border: 1px solid var(--cos-line-dark); border-radius: 8px; }
-.action { background: var(--cos-sage); color: var(--cos-environment) !important; border-radius: 8px; font-weight: 600; }
+.action { background: var(--accent); color: var(--on-accent) !important; border-radius: 8px; font-weight: 600; }

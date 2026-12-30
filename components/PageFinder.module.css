@@ -4,7 +4,7 @@
   position: absolute; inset-inline: 0; top: 100%; margin-inline: auto; z-index: 8;
   width: min(36rem, 100% - 1rem); max-height: 60dvh; overflow: auto;
   padding: 1rem; border: 1px solid var(--cos-muted-dark); border-top: .3rem solid var(--signal);
-  background: var(--cos-card-dark); color: var(--cos-paper); box-shadow: 0 1rem 2rem #0006;
+  background: var(--cos-card-dark); color: var(--text); box-shadow: var(--shadow);
 }
 .panel label { display: block; font: 800 1.25rem/1.35 var(--cos-font-editorial); }
 .panel input {

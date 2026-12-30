@@ -1,4 +1,4 @@
-.page { min-height: 100vh; background: radial-gradient(ellipse at 12% 0%, var(--cos-raised-dark), transparent 65%), var(--cos-environment); color: var(--cos-paper); padding: clamp(16px, 4vw, 48px); }
+.page { min-height: 100vh; background: radial-gradient(ellipse at 12% 0%, var(--cos-raised-dark), transparent 65%), var(--cos-environment); color: var(--text); padding: clamp(16px, 4vw, 48px); }
 .content { max-width: 1080px; min-width: 0; margin: 0 auto; display: grid; gap: 24px; }
 .intro { display: grid; gap: 12px; max-width: 78ch; }
 .page h1, .page h2, .page p { margin: 0; }
@@ -38,8 +38,8 @@
 .job .employer { font:700 15px/1.5 var(--font-sans); }
 .job .metadata { font-size:14px; }
 .job button,.actions button { font-weight:700; }
-.job button:last-child { background:var(--cos-environment); color:var(--cos-paper); }
-.job :focus-visible,.panel :focus-visible { outline-color:#942639; }
+.job button:last-child { background:var(--text); color:var(--bg); }
+.job :focus-visible,.panel :focus-visible { outline-color:var(--danger-line); }
 :global([data-style=expressive]) .job::after {
   content:''; pointer-events:none; position:absolute; top:0; right:0; background:var(--signal);
   width:32px; height:16px; clip-path:polygon(40% 0,100% 0,100% 100%,0 100%);

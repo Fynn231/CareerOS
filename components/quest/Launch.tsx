@@ -18,9 +18,9 @@ export function Launch({jobs,visit}:{jobs:Encounter[];visit:(id?:string)=>void})
   return <div className={s.launch}>
     <div className={s.hero}>
       <div className={s.copy}>
-        <p className={s.label}><span aria-hidden="true">✦</span> CareerOS / Job search</p>
+        <p className={s.label}><span aria-hidden="true">✦</span> CareerOS / Your campaign</p>
         <h1>Your next <em>move.</em></h1>
-        <p className={s.lead}>Find a role worth your time. See what you already bring and what to work on next.</p>
+        <p className={s.lead}>You are the hero. Each job is an encounter; five mentors help you see what you already bring and what to practise next.</p>
         <div className={s.actions}>
           <button type="button" onClick={()=>visit()}>Explore roles <span aria-hidden="true">↘</span></button>
           {STATIC_DEMO
@@ -32,11 +32,11 @@ export function Launch({jobs,visit}:{jobs:Encounter[];visit:(id?:string)=>void})
       <figure className={s.frame}>
         <Image src={cipher} unoptimized loading="eager" fetchPriority="high"
           alt="Cipher Oracle, a lynx with a mint visor and red scarf, carrying a dossier above the city."/>
-        <figcaption>01 / Cipher Oracle</figcaption>
+        <figcaption>Mentor / Cipher Oracle</figcaption>
       </figure>
     </div>
     <div className={s.paths} role="group" aria-label="Explore a career track">
-      <p>Pick a path <span aria-hidden="true">→</span></p>
+      <p>Choose a mentor <span aria-hidden="true">→</span></p>
       {paths.map(([id, label])=>{
         const job=jobs.find(item=>item.id===id);
         return job && <button type="button" key={id} onClick={()=>visit(id)}>

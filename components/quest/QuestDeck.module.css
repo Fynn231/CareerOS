@@ -1,15 +1,14 @@
 .desk {
-  --ink: var(--cos-environment); --paper:var(--cos-paper); --line:var(--cos-line-dark);
-  --raised: var(--cos-card-dark); --muted:var(--cos-muted-dark); --mint:var(--cos-sage);
+  --raised: var(--bg-raised); --muted: var(--text-2); --mint: var(--accent-text);
   --display: var(--cos-font-editorial); --gutter: clamp(1rem,3vw,3rem);
-  background: var(--ink); color: var(--paper); min-height: 100vh; padding: 1px var(--gutter) 2rem;
+  background: var(--bg); color: var(--text); min-height: 100vh; padding: 1px var(--gutter) 2rem;
   font: 1rem/1.5 var(--font-sans); overflow-wrap: anywhere;
 }
 .desk * { box-sizing: border-box; min-inline-size:0; }
 .desk :where(button,a,input,select) { min-height:44px; }
 .desk :where(button,select) { cursor:pointer; }
 .desk button:disabled { opacity:.6; cursor:default; }
-.desk :focus-visible { outline:3px solid var(--cos-focus-dark); outline-offset:3px; }
+.desk :focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 .desk :where(h1,h2,h3,h4,p,ul) { margin:0; }
 .intro, .layout, .player, .footer { max-width:1320px; margin-inline:auto; }
 .intro { display:flex; gap:.75rem; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-block:clamp(1.2rem,3vw,2.75rem) 1.6rem; scroll-margin-top:1.5rem; }
@@ -18,7 +17,7 @@
 .intro p:last-child,.roster p,.player p,.footer,.dossier p,.dossier ul { color:var(--muted); }
 .intro p:last-child { max-width:64ch; }
 .intro .shortlistButton,.saveRole,.tools button:first-child,.player form button:first-of-type {
-  background:var(--mint); color:var(--ink); border:2px solid var(--mint); padding:.75rem 1.1rem; font-weight:850;
+  background:var(--accent); color:var(--on-accent); border:2px solid var(--accent); padding:.75rem 1.1rem; font-weight:850; border-radius:6px;
 }
 .layout { display:grid; grid-template-columns:minmax(0,1.96fr) minmax(19rem,1fr); gap:clamp(1.25rem,2.8vw,3rem); align-items:start; }
 .layout[data-roster=true] { display:block; }
@@ -26,27 +25,26 @@
 .filters,.tabs,.tools,.cardBottom,.cardTop,.footer,.playerHeader { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; }
 .filters,.tabs { gap:.25rem; border-bottom:1px solid var(--line); }
 .filters button,.tabs button { font-size:.95rem; padding:.55rem .85rem; color:var(--muted); font-weight:700; border-bottom:3px solid transparent; }
-.filters button[aria-pressed=true],.tabs button[aria-pressed=true] { color:var(--paper); border-color:var(--signal); background:var(--cos-raised-dark); }
+.filters button[aria-pressed=true],.tabs button[aria-pressed=true] { color:var(--text); border-color:var(--signal); background:var(--bg-raised); }
 .filters button:hover,.tabs button:hover,.tools button:hover,.deckNav button:enabled:hover { text-decoration:underline; text-underline-offset:4px; }
 .cardStage { padding:1.2rem .48rem .48rem 0; }
-.card { position:relative; color:var(--ink); background:var(--paper); touch-action:pan-y; user-select:none; }
+.card { position:relative; color:var(--text); background:var(--bg-raised); border:1px solid var(--line-strong); border-radius:10px; overflow:hidden; touch-action:pan-y; user-select:none; }
 .cardInner { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,41%); grid-template-rows:auto 1fr auto; }
-.cardTop { justify-content:space-between; padding:.75rem 1.25rem; font-size:.8rem; color:var(--ink); background:#9df0d2; }
-.card[data-category="Final bosses"] .cardTop { background:#c9bbff; }
-.card[data-category="Side quests"] .cardTop { background:#ffcf60; }
+.cardTop { justify-content:space-between; padding:.75rem 1.25rem; font-size:.8rem; color:var(--text); background:var(--highlight-soft); border-bottom:1px solid var(--line); }
+.card[data-category="Final bosses"] .cardTop { background:color-mix(in srgb,var(--danger-solid) 24%,var(--bg-raised)); }
+.card[data-category="Side quests"] .cardTop { background:color-mix(in srgb,var(--highlight) 34%,var(--bg-raised)); }
 .art { grid-column:2; grid-row:1/4; position:relative; }
 .art > span { position:absolute; inset:0; }
 .cardCopy { padding:clamp(1rem,3.5cqw,2rem); }
-.cardCopy .eyebrow { color:#345c52; }
+.cardCopy .eyebrow { color:var(--accent-text); }
 .card h2 { margin:.35em 0; font:950 clamp(1.65rem,5.2cqw,3rem)/1.03 var(--display); letter-spacing:-.04em; }
-.employer { font-size:.96rem; color:#384451; font-weight:650; }
-.summary { margin-top:1rem; border-top:1px solid #bdb6a7; padding-top:.95rem; }
+.employer { font-size:.96rem; color:var(--text-2); font-weight:650; }
+.summary { margin-top:1rem; border-top:1px solid var(--line); padding-top:.95rem; }
 .cardBottom { padding:0 clamp(1rem,3.5cqw,2rem) 1.5rem; align-self:end; }
-.saveRole { display:flex; align-items:center; gap:.8rem; background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.saveRole { display:flex; align-items:center; gap:.8rem; }
 .saveRole span { font-size:1.35rem; line-height:1; }
-.saveRole:hover { background:#922436; }
-.card .saveRole:focus-visible { outline-color:#922436; }
-.cardBottom small { color:#384451; font-size:.88rem; }
+.saveRole:hover { background:var(--text); color:var(--bg); border-color:var(--text); }
+.cardBottom small { color:var(--text-2); font-size:.88rem; }
 .deckNav { margin-top:1rem; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.55rem; }
 .deckNav p { text-align:center; font:700 .9rem/1.5 var(--font-mono); }
 .deckNav span { display:block; font:400 .88rem/1.5 var(--font-sans); color:var(--muted); }
@@ -70,7 +68,7 @@
 .credentials span { color:var(--mint); font: .8rem var(--font-mono); display:block; }
 .player .railNote { grid-column:2; }
 .player form { display:flex; flex-wrap:wrap; gap:.6rem; }
-.player input,.option select { width:100%; padding:.65rem; background:var(--paper); color:var(--ink); font-size:1rem; }
+.player input,.option select { width:100%; padding:.65rem; background:var(--bg-sunken); color:var(--text); border:1px solid var(--line-strong); border-radius:6px; font-size:1rem; }
 .footer { font-size:.88rem; justify-content:space-between; }
 .footer a { display:inline-flex; align-items:center; margin:0; }
 .roster,.empty { padding:clamp(1rem,3vw,2rem); background:var(--raised); }
@@ -80,12 +78,12 @@
 .roster li button:hover { color:var(--mint); }
 .thumbnail { flex:none; width:4.2rem; height:4.2rem; }
 .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
-.option { display:flex; flex-direction:column; align-items:stretch; gap:.65rem; background:var(--ink); padding:clamp(.85rem,2vw,1.5rem); }
+.option { display:flex; flex-direction:column; align-items:stretch; gap:.65rem; background:var(--bg-sunken); padding:clamp(.85rem,2vw,1.5rem); }
 .option label { color:var(--mint); font-weight:700; }
 .option h4 { margin-top:.5rem; }
 .option button { margin-top:auto; color:var(--mint); }
 .strip { height:clamp(6rem,22vw,13rem); }
-:global([data-style=expressive]) .desk { background-image:radial-gradient(#a6bfde18 1px,transparent 1px); background-size:12px 12px; }
+:global([data-style=expressive]) .desk { background-image:radial-gradient(color-mix(in srgb,var(--text) 9%,transparent) 1px,transparent 1px); background-size:12px 12px; }
 :global([data-style=expressive]) .intro :is(h1,h2) { font-style:italic; }
 :global([data-style=expressive]) :is(.shortlistButton,.card) { box-shadow:.38rem .38rem var(--signal); }
 :global([data-style=professional]) :is(.art,.strip,.thumbnail,.playerMark) { display:none; }
@@ -135,6 +133,6 @@
 }
 .choices { display:grid; gap:.6rem; margin-bottom:1rem; }
 .choices button { border:1px solid var(--muted); text-align:left; padding:.65rem .85rem; }
-.choices button[aria-pressed=true] { background:var(--mint); color:var(--ink); font-weight:750; }
+.choices button[aria-pressed=true] { background:var(--accent); color:var(--on-accent); font-weight:750; }
 .choices button[aria-pressed=true]::before { content:'● '; }
 @media (forced-colors:active) { .choices button[aria-pressed=true] { border:3px solid Highlight; } }

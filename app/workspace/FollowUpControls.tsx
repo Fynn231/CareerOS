@@ -71,7 +71,7 @@ export function FollowUpControls({
           <button
             type="submit"
             disabled={pending}
-            className="rounded-md border border-transparent bg-teal-700 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-md border border-transparent bg-accent px-3 py-1.5 text-sm font-medium text-on-accent"
           >
             Save follow-up
           </button>

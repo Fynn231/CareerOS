@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { STATIC_DEMO } from '@/lib/static-demo';
 import { PageFinder } from './PageFinder';
+import { ThemeToggle } from './ThemeToggle';
 import s from './CareerShell.module.css';
 
 const destinations = [
@@ -82,6 +83,7 @@ export function CareerShell({ children }: { children: ReactNode }) {
         onClick={() => setProfessional(p => !p)}>
         <span aria-hidden="true" /><b>Pro<i className={s.long}>fessional</i> mode</b>
       </button>
+      <ThemeToggle />
       <span className={s.mode} role="group" aria-label="Current data mode"><small>Data mode</small>{mode}</span>
       <button className={s.menu} ref={menuButton} type="button" aria-controls="careeros-navigation" aria-expanded={menuOpen}
         onClick={() => setMenuOpen(open => !open)}>Menu</button>

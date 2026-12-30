@@ -114,27 +114,27 @@ export function TrackerApp() {
     <div className="flex min-h-screen flex-col bg-stone-100 text-slate-900">
       <DemoNotice />
       <div className="flex flex-1">
-        <aside className="hidden w-64 flex-col bg-[#0f1b2d] p-6 text-slate-100 md:flex">
+        <aside className="hidden w-64 flex-col bg-[var(--header-bg)] p-6 text-[var(--header-text)] md:flex">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-teal-300">
+            <p className="text-xs uppercase tracking-[0.2em] text-[var(--accent-text)]">
               CareerOS
             </p>
             <h1 className="mt-2 text-2xl font-semibold">Application tracker</h1>
-            <p className="mt-1 text-sm text-slate-300">
+            <p className="mt-1 text-sm text-[var(--header-muted)]">
               Fictional demo workspace. Credentials and storage are intentionally absent.
             </p>
           </div>
-          <div className="mt-8 rounded-lg border border-white/10 bg-white/5 p-3 text-xs text-slate-200">
+          <div className="mt-8 rounded-lg border border-white/10 bg-white/5 p-3 text-xs text-[var(--header-text)]">
             Data resets on refresh. Nothing is persisted.
           </div>
           {STATIC_DEMO ? (
-            <p className="mt-auto text-xs text-slate-300">
+            <p className="mt-auto text-xs text-[var(--header-muted)]">
               Secure workspace: needs a Supabase backend, so it runs locally and is not part of this static demo.
             </p>
           ) : (
             <a
               href="/login"
-              className="mt-auto inline-block rounded-md bg-teal-500/20 px-3 py-2 text-xs font-semibold text-teal-100 hover:bg-teal-500/30"
+              className="mt-auto inline-block rounded-md bg-white/10 px-3 py-2 text-xs font-semibold text-[var(--header-text)] hover:bg-white/20"
             >
               Secure workspace
             </a>
@@ -154,7 +154,7 @@ export function TrackerApp() {
             <button
               type="button"
               onClick={openCreate}
-              className="rounded-md border border-transparent bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm focus:outline-hidden focus:ring-2 focus:ring-teal-500"
+              className="rounded-md border border-transparent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-sm focus:outline-hidden focus:ring-2 focus:ring-teal-500"
             >
               Add application
             </button>

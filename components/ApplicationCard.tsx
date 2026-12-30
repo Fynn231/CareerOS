@@ -197,7 +197,7 @@ export function ApplicationCard({
           <div className="flex justify-end">
             <button
               type="submit"
-              className="rounded-md border border-transparent bg-teal-700 px-3 py-1.5 text-sm font-medium text-white focus:outline-hidden focus:ring-2 focus:ring-teal-500"
+              className="rounded-md border border-transparent bg-accent px-3 py-1.5 text-sm font-medium text-on-accent focus:outline-hidden focus:ring-2 focus:ring-teal-500"
             >
               Save follow-up
             </button>

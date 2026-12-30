@@ -2,7 +2,7 @@
 .root {
   min-height: 100vh;
   background: radial-gradient(ellipse at 12% 0%, var(--cos-raised-dark), transparent 65%), var(--cos-environment);
-  color: var(--cos-paper);
+  color: var(--text);
   padding: clamp(16px, 4vw, 48px) max(clamp(16px, 4vw, 48px), calc((100% - 1200px) / 2));
   display: grid;
   gap: 24px;
@@ -13,7 +13,7 @@
 .root h2 { font: 1.6rem var(--cos-font-editorial); margin-bottom: 4px; }
 .root p { line-height: 1.6; max-width: 76ch; }
 .root :focus-visible { outline: 3px solid var(--cos-focus-dark); outline-offset: 3px; }
-.root [role="alert"] { color: #ffb4a8; }
+.root [role="alert"] { color: var(--danger); }
 
 .eyebrow { color: var(--cos-muted-dark); font-size: .85rem; }
 .badge { border: 1px solid var(--cos-sage); color: var(--cos-sage); border-radius: var(--cos-radius); padding: 3px 8px; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 1px; }
@@ -22,7 +22,7 @@
   border: 1px solid var(--cos-line-dark);
   border-radius: 16px;
   background: var(--cos-card-dark);
-  color: var(--cos-paper);
+  color: var(--text);
   padding: clamp(12px, 3vw, 24px);
   min-width: 0;
   display: grid;
@@ -31,7 +31,7 @@
 
 .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .counts li { background: var(--cos-control-dark); border: 1px solid var(--cos-line-dark); border-radius: 12px; padding: 14px 16px; color: var(--cos-text-secondary); }
-.counts strong { display: block; font: 2rem var(--cos-font-editorial); color: var(--cos-paper); }
+.counts strong { display: block; font: 2rem var(--cos-font-editorial); color: var(--text); }
 
 .goal { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
@@ -42,10 +42,10 @@
 .table th, .table td, .table caption { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .table td:nth-child(3), .table td:nth-child(4) { white-space: nowrap; }
 .table thead th { background: var(--cos-control-dark); color: var(--cos-muted-dark); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; }
-.table tbody tr:hover td { background-color: #1c2e31; }
+.table tbody tr:hover td { background-color: var(--bg-raised); }
 .sort { all: unset; display:inline-flex; align-items:center; cursor:pointer; min-height:44px; min-width:44px; color: var(--cos-sage); text-decoration: underline; text-underline-offset: 3px; }
 .sort:focus-visible { outline: 3px solid var(--cos-focus-dark); outline-offset: 2px; }
-.blocked { color: #ffb4a8; font-weight: 600; }
+.blocked { color: var(--danger); font-weight: 600; }
 
 .group { display: grid; gap: 6px; }
 .group h3 { font-size: 1.05rem; text-transform: capitalize; }
@@ -65,11 +65,11 @@
   border-radius: var(--cos-radius);
   padding: 8px 12px;
   background: var(--cos-control-dark);
-  color: var(--cos-paper);
+  color: var(--text);
   color-scheme: dark;
 }
 .goal input { width: 96px; }
-.form button { justify-self: start; cursor: pointer; background: var(--cos-sage); color: var(--cos-environment); font-weight: 600; padding: 10px 20px; }
+.form button { justify-self: start; cursor: pointer; background: var(--accent); color: var(--on-accent); font-weight: 600; padding: 10px 20px; }
 .form button:disabled { opacity: .65; cursor: wait; }
 
 @media (max-width: 480px) {
@@ -103,11 +103,11 @@
   display:grid; gap:1.25rem; align-items:center; padding:clamp(16px,3vw,28px);
   grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));
   background:var(--cos-card-dark); border:1px solid var(--cos-line-dark);
-  border-inline-start:6px solid var(--signal, #ff6558);
+  border-inline-start:6px solid var(--signal, var(--danger-line));
 }
 .progress strong { color:var(--cos-sage); font-size:1.25rem; }
 .progress progress { display:block; width:100%; height:1.25rem; margin-block:.5rem; accent-color:var(--cos-sage); }
 
 .switches { display:flex; flex-wrap:wrap; gap:8px; margin-block:1rem; }
-.switches button { min-height:44px; padding:.5rem 1rem; border:1px solid currentColor; color:var(--cos-paper); cursor:pointer; }
-.switches button[aria-pressed=true] { background:var(--cos-sage); color:var(--cos-control-dark); font-weight:750; }
+.switches button { min-height:44px; padding:.5rem 1rem; border:1px solid currentColor; color: var(--text); cursor:pointer; }
+.switches button[aria-pressed=true] { background: var(--accent); color:var(--cos-control-dark); font-weight:750; }

@@ -9,7 +9,7 @@
 .window[data-guide=ram]::before { background-position: left bottom; }
 .window[data-guide=moth]::before { background-position: right bottom; }
 .name {
-  position: absolute; bottom: 6%; right: 3%; padding: .3rem .55rem; color: #fff7e5; background: #11131d;
+  position: absolute; bottom: 6%; right: 3%; padding: .3rem .55rem; color: var(--header-text); background: var(--header-bg); border-left: .3rem solid var(--accent);
   font: 800 .86rem/1.4 var(--font-mono); transform: rotate(-3deg); text-transform: uppercase;
 }
 @container (height < 10rem) { .name { display: none; } }

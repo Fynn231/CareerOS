@@ -1,0 +1,20 @@
+.toggle {
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 .7rem 0 .45rem;
+  color: var(--header-text); background: transparent; border: 1px solid var(--header-muted); border-radius: 999px;
+  font: 700 .85rem/1 var(--font-sans); cursor: pointer;
+}
+.toggle:disabled { opacity: .6; cursor: default; }
+.track {
+  position: relative; inline-size: 2.6rem; block-size: 1.5rem; border-radius: 999px;
+  background: var(--header-line); border: 1px solid var(--header-muted); flex: none;
+}
+.knob {
+  position: absolute; inset-block-start: 50%; inset-inline-start: .12rem; translate: 0 -50%;
+  display: grid; place-items: center; inline-size: 1.2rem; block-size: 1.2rem; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); font-size: .78rem; line-height: 1;
+  transition: inset-inline-start .2s cubic-bezier(.3,.9,.3,1);
+}
+.toggle[aria-pressed=true] .knob { inset-inline-start: calc(100% - 1.32rem); }
+@media (max-width: 1100px) { .label { display: none; } }
+@media (max-width: 560px) { .toggle { padding-inline: .4rem; } }
+@media (prefers-reduced-motion: reduce) { .knob { transition: none; } }

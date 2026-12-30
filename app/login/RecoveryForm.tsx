@@ -17,7 +17,7 @@ export function RecoveryForm({ finish = false }: { finish?: boolean }) {
       <input name="email" type="email" autoComplete="email" required placeholder="river@example.test"
         className="min-h-11 rounded-md border border-slate-400 px-3" />
     </label>}
-    <button type="submit" disabled={pending} className="min-h-11 bg-slate-900 px-3 text-white">
+    <button type="submit" disabled={pending} className="min-h-11 bg-accent px-3 text-on-accent">
       {pending ? "Checking…" : finish ? "Save password" : "Request local link"}
     </button>
     {state.error && <p role="alert">{state.error}</p>}

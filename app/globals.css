@@ -1,49 +1,173 @@
 @import "tailwindcss";
 
+/*
+ * CareerOS design tokens.
+ * Light: warm cream, antique gold, dark ink.  Dark: black and obsidian, rich purple, pale lavender.
+ * `data-theme` is set on <html> before first paint (see components/ThemeScript.tsx); without
+ * JavaScript the system preference decides. Expressive / Professional presentation is independent.
+ */
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6eedc;            /* parchment */
+  --bg-raised: #fffaf0;     /* card stock */
+  --bg-sunken: #ecdfc2;     /* wells, inputs, controls */
+  --text: #1c1810;          /* ink */
+  --text-2: #4d4535;
+  --text-3: #6b6149;
+  --line: #d9c8a0;
+  --line-strong: #8d7a4d;
+  --accent: #c9992f;        /* antique gold: the next action */
+  --on-accent: #1c1810;
+  --accent-text: #7a5410;   /* bronze: gold you can read at small sizes */
+  --highlight: #b8892b;
+  --highlight-soft: #f0dfae;
+  --header-bg: #1c1810;     /* ink header band */
+  --header-text: #f6eedc;
+  --header-muted: #cbbd96;
+  --header-line: #4a4128;
+  --danger: #9b1c1c;
+  --danger-bg: #fbe3dc;
+  --danger-line: #d38f84;
+  --danger-solid: #a11d1d;
+  --warn-bg: #f7e8b8;
+  --warn-line: #c9a13b;
+  --warn-text: #5a3d05;
+  --ok: #24603f;
+  --focus: #6b4a0e;
+  --shadow: 0 14px 34px #3a2c0a2e;
+  --hard-shadow: #b8892b;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0812;            /* obsidian */
+  --bg-raised: #151022;
+  --bg-sunken: #0e0a19;
+  --text: #f4f0fd;
+  --text-2: #c3b9dd;
+  --text-3: #a79bc8;
+  --line: #2e2547;
+  --line-strong: #6f5fa3;
+  --accent: #7c4dff;        /* rich purple: the next action */
+  --on-accent: #ffffff;
+  --accent-text: #c9b8ff;   /* lavender */
+  --highlight: #9d6bff;
+  --highlight-soft: #2a1d4d;
+  --header-bg: #05040a;
+  --header-text: #f4f0fd;
+  --header-muted: #b3a7d6;
+  --header-line: #2a2142;
+  --danger: #ffa3b1;
+  --danger-bg: #3a1424;
+  --danger-line: #8e3350;
+  --danger-solid: #c1304f;
+  --warn-bg: #33270f;
+  --warn-line: #8a6b1d;
+  --warn-text: #f5dd9a;
+  --ok: #8ee6b7;
+  --focus: #d8caff;
+  --shadow: 0 14px 40px #000a;
+  --hard-shadow: #7c4dff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #0a0812; --bg-raised: #151022; --bg-sunken: #0e0a19;
+    --text: #f4f0fd; --text-2: #c3b9dd; --text-3: #a79bc8;
+    --line: #2e2547; --line-strong: #6f5fa3;
+    --accent: #7c4dff; --on-accent: #ffffff; --accent-text: #c9b8ff;
+    --highlight: #9d6bff; --highlight-soft: #2a1d4d;
+    --header-bg: #05040a; --header-text: #f4f0fd; --header-muted: #b3a7d6; --header-line: #2a2142;
+    --danger: #ffa3b1; --danger-bg: #3a1424; --danger-line: #8e3350; --danger-solid: #c1304f;
+    --warn-bg: #33270f; --warn-line: #8a6b1d; --warn-text: #f5dd9a;
+    --ok: #8ee6b7; --focus: #d8caff; --shadow: 0 14px 40px #000a; --hard-shadow: #7c4dff;
+  }
+}
+
 :root {
-  /* Shared ink, paper and sage vocabulary, drawn from the encounter desk. */
-  --cos-environment: #101a22;
-  --cos-raised-dark: #1b2c30;
-  --cos-card-dark: #17272b;
-  --cos-control-dark: #101d22;
-  --cos-text-secondary: #c2ccc7;
-  --cos-paper: #f0e9d9;
-  --cos-panel: #fbf8f0;
-  --cos-ink: #1f2937;
-  --cos-muted-dark: #b6c4c1;
-  --cos-line-dark: #3a5055;
-  --cos-line-paper: #d4d0c3;
-  --cos-sage: #a9d9c0;
-  --cos-accent-ink: #285c4d;
-  --cos-focus: #0d9488;
-  --cos-focus-dark: #f1c87d;
-  --cos-radius: 4px;
-  --cos-font-editorial: Georgia, "Times New Roman", serif;
-  --background: var(--cos-environment);
-  --foreground: var(--cos-paper);
+  /* Legacy names used by older stylesheets now resolve through the semantic tokens. */
+  --cos-environment: var(--bg);
+  --cos-card-dark: var(--bg-raised);
+  --cos-raised-dark: var(--bg-raised);
+  --cos-control-dark: var(--bg-sunken);
+  --cos-text-secondary: var(--text-2);
+  --cos-paper: var(--bg);
+  --cos-panel: var(--bg-raised);
+  --cos-ink: var(--text);
+  --cos-muted-dark: var(--text-2);
+  --cos-line-dark: var(--line);
+  --cos-line-paper: var(--line);
+  --cos-sage: var(--accent-text);
+  --cos-accent-ink: var(--accent-text);
+  --cos-focus: var(--focus);
+  --cos-focus-dark: var(--focus);
+  --signal: var(--highlight);
+  --cos-radius: 6px;
+  --cos-font-editorial: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --background: var(--bg);
+  --foreground: var(--text);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-stone-100: var(--cos-paper);
-  --color-stone-200: var(--cos-line-paper);
-  --color-white: var(--cos-panel);
-  --color-teal-700: var(--cos-accent-ink);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger-solid: var(--danger-solid);
+  --color-white: var(--bg-raised);
+  --color-stone-50: var(--bg-raised);
+  --color-stone-100: var(--bg);
+  --color-stone-200: var(--line);
+  --color-stone-300: var(--line);
+  --color-slate-100: var(--bg-sunken);
+  --color-slate-200: var(--line);
+  --color-slate-300: var(--line-strong);
+  --color-slate-400: var(--line-strong);
+  --color-slate-500: var(--text-3);
+  --color-slate-600: var(--text-2);
+  --color-slate-700: var(--text-2);
+  --color-slate-800: var(--text);
+  --color-slate-900: var(--text);
+  --color-teal-100: var(--highlight-soft);
+  --color-teal-300: var(--accent-text);
+  --color-teal-500: var(--focus);
+  --color-teal-700: var(--accent-text);
+  --color-teal-800: var(--accent-text);
+  --color-amber-50: var(--warn-bg);
+  --color-amber-300: var(--warn-line);
+  --color-amber-800: var(--warn-text);
+  --color-amber-900: var(--warn-text);
+  --color-amber-950: var(--warn-text);
+  --color-rose-50: var(--danger-bg);
+  --color-rose-300: var(--danger-line);
+  --color-rose-500: var(--danger-line);
+  --color-rose-600: var(--danger);
+  --color-rose-700: var(--danger);
+  --color-rose-800: var(--danger);
+  --color-rose-900: var(--danger);
+  --color-rose-950: var(--danger);
+  --color-emerald-800: var(--ok);
+  --color-blue-800: var(--accent-text);
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+html { background: var(--bg); }
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-sans);
 }
 
 *:focus-visible {
-  outline: 3px solid var(--cos-focus);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
+}
+
+/* Short, calm cross-fades between routes where the browser supports them. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 }
 
 @media (forced-colors: active) {
