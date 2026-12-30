@@ -23,6 +23,7 @@ export function QuestDeck({ jobs = encounters, landing = false }: { jobs?: Encou
   const deckFocus = useRef<HTMLDivElement>(null);
   const visible = visibleEncounters(jobs, state.filter);
   const job = visible[state.index];
+  const saved = (id: string) => state.saved.includes(id);
   const dispatch = (action: DeckAction) => setState(current => reduceDeck(current, action, jobs));
   const move = (delta: number) => {setDirection(delta); dispatch({type: 'move', delta}); setFeedback('');};
   const browse = () => { setRoster(false); setFeedback(''); requestAnimationFrame(() => deckFocus.current?.focus()); };
@@ -56,6 +57,7 @@ export function QuestDeck({ jobs = encounters, landing = false }: { jobs?: Encou
             dispatch({type: 'toggle', id: job.id});
             setFeedback(state.saved.includes(job.id) ? `${job.title} removed from your shortlist.` : `${job.title} shortlisted for this session. No application sent.`);
           }} onMove={move} /> : <div className={s.empty}><h2>No encounters in this category.</h2><p>Try another category to continue exploring.</p><button className={s.quietButton} onClick={() => dispatch({type: 'filter', filter: 'All encounters'})}>Reset to all encounters</button></div>}
+          {visible.length>1 && <div className={s.dots} aria-hidden="true">{visible.map((j,i)=><span key={j.id} data-state={i===state.index?'now':saved(j.id)?'saved':i<state.index?'seen':'next'}/>)}</div>}
           <div className={s.deckNav}>
             <button aria-label="Previous job" disabled={state.index === 0 || !job} onClick={() => move(-1)}>← Previous</button>
             <p role="status" aria-live="polite" aria-atomic="true">Encounter {visible.length ? state.index + 1 : 0} / {visible.length}<span>{feedback || (job ? `${job.title} · Swipe or use ← →` : 'No fictional roles available')}</span></p>

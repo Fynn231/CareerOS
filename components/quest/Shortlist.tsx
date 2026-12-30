@@ -18,7 +18,7 @@ export function Shortlist({jobs,visit,browse}:{jobs:Encounter[];visit:(id:string
       <button type="button" onClick={browse}>Browse encounters</button>
     </div>
     {!jobs.length ? <p>Choose “Shortlist role” on a job to compare it here.</p> :
-      comparing ? <div className={s.pair}>
+      comparing ? <div className={s.pair} data-compare="true">
         {pair.map((id,i)=>{
           const job=jobs.find(j=>j.id===id);
           if (!job) return null;

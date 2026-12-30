@@ -136,3 +136,22 @@
 .choices button[aria-pressed=true] { background:var(--accent); color:var(--on-accent); font-weight:750; }
 .choices button[aria-pressed=true]::before { content:'● '; }
 @media (forced-colors:active) { .choices button[aria-pressed=true] { border:3px solid Highlight; } }
+
+/* Quest Board polish: encounter chips, deck progress, comparison divider. */
+.chips { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.9rem; padding:0; list-style:none; }
+.chips li { padding:.2rem .6rem; border:1px solid var(--line-strong); border-radius:999px; background:var(--highlight-soft); color:var(--text); font:700 .78rem/1.5 var(--font-mono); letter-spacing:.03em; }
+.dots { display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem; margin-top:1rem; }
+.dots span { inline-size:.65rem; block-size:.65rem; border-radius:50%; background:var(--line); transition:transform .2s ease, background .2s ease; }
+.dots span[data-state=seen] { background:var(--line-strong); }
+.dots span[data-state=saved] { background:var(--accent-text); }
+.dots span[data-state=now] { background:var(--accent); transform:scale(1.5); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent); }
+.pair[data-compare=true] { position:relative; }
+.pair[data-compare=true] .option { border:1px solid var(--line-strong); border-top:4px solid var(--accent); border-radius:8px; }
+.pair[data-compare=true]::after {
+  content:'VS'; position:absolute; inset-block-start:50%; inset-inline-start:50%; translate:-50% -50%;
+  display:grid; place-items:center; inline-size:2.6rem; block-size:2.6rem; border-radius:50%;
+  background:var(--accent); color:var(--on-accent); font:900 italic .9rem var(--cos-font-editorial); border:3px solid var(--bg);
+}
+@container (width < 29rem) { .pair[data-compare=true]::after { display:none; } }
+@media (max-width:760px) { .pair[data-compare=true]::after { display:none; } }
+@media (prefers-reduced-motion: reduce) { .dots span { transition:none; } }
