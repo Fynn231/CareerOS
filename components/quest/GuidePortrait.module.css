@@ -1,0 +1,15 @@
+.window { display: block; position: relative; overflow: hidden; width: 100%; height: 100%; container-type: size; }
+.window::before {
+  content: ''; position: absolute; top: 42%; left: 50%;
+  width: max(100cqw,100cqh); aspect-ratio: 1; transform: translate(-50%,-42%);
+  background: url('./art/crew.webp') left top / 200% 200% no-repeat;
+}
+.window[data-guide=lynx]::before { background: url('./art/cipher.webp') 62% 12% / 181% auto no-repeat; }
+.window[data-guide=fox]::before { background-position: right top; }
+.window[data-guide=ram]::before { background-position: left bottom; }
+.window[data-guide=moth]::before { background-position: right bottom; }
+.name {
+  position: absolute; bottom: 6%; right: 3%; padding: .3rem .55rem; color: #fff7e5; background: #11131d;
+  font: 800 .86rem/1.4 var(--font-mono); transform: rotate(-3deg); text-transform: uppercase;
+}
+@container (height < 10rem) { .name { display: none; } }

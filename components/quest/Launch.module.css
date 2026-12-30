@@ -38,11 +38,7 @@
 .paths button { font-weight: 750; font-size: 1rem; border-left: 1px solid var(--cos-line-dark); background: var(--cos-card-dark); color: var(--cos-paper); }
 .paths button:hover { background: var(--cos-paper); color: var(--cos-environment); }
 .paths button:focus-visible { outline-offset: -4px; }
-.avatar { width: clamp(2.6rem,4vw,4.3rem); aspect-ratio: 1; flex: none; background: url('./art/crew.webp') left top / 200% 200%; clip-path: polygon(14% 0,100% 0,100% 86%,86% 100%,0 100%,0 14%); }
-.avatar[data-id=signal-reader] { background: url('./art/cipher.webp') 63% 6% / 210% auto; }
-.avatar[data-id=product-scout] { background-position: right top; }
-.avatar[data-id=platform-compass] { background-position: left bottom; }
-.avatar[data-id=orbital-backend] { background-position: right bottom; }
+.avatar { width: clamp(2.6rem,4vw,4.3rem); aspect-ratio: 1; flex: none; clip-path: polygon(14% 0,100% 0,100% 86%,86% 100%,0 100%,0 14%); }
 @media(max-width:1040px) {
   .paths { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .paths p { grid-column: 1/-1; padding: .6rem 0; }

@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { isInteractive } from './interaction';
+import { Party } from './Party';
 import { Launch } from './Launch';
 import { PlayerRail } from './PlayerRail';
 import { STATIC_DEMO } from '@/lib/static-demo';
@@ -43,17 +44,12 @@ export function QuestDeck({ jobs = encounters, landing = false }: { jobs?: Encou
         <Heading>{landing ? 'Quest Board' : 'Find your next role.'}</Heading>
         <p>Compare fictional jobs, shortlist the ones you like and see which skills to work on.</p>
       </div>
-      <button className={s.partyButton} aria-expanded={roster} onClick={() => {setRoster(!roster); setFeedback('');}}>Build your party ({state.saved.length})</button>
+      <button className={s.partyButton} aria-expanded={roster} onClick={() => {setRoster(!roster); setFeedback('');}}>{roster ? 'Back to roles' : 'Build your party ('+state.saved.length+')'}</button>
     </header>
-    <div className={s.layout}>
-      <PlayerRail />
+    <div className={s.layout} data-roster={roster}>
       <div className={s.center} ref={deckFocus} tabIndex={-1}>
-        {roster ? <section className={s.roster} aria-label="Party roster">
-          <p className={s.eyebrow}>Active Party / Shortlisted roles</p><h2>Your party</h2>
-          <p>Saved for this session. Recruiting a role never submits an application.</p>
-          {state.saved.length === 0 ? <p>Your party is waiting for its first encounter.</p> : <ul>{jobs.filter(j => state.saved.includes(j.id)).map(j => <li key={j.id}><small>{j.category}</small><button aria-label={`View ${j.title}`} onClick={() => {dispatch({type: 'visit', id: j.id}); browse();}}>{j.title} <span aria-hidden="true">↗</span></button><small>{j.employer} · {j.location}</small></li>)}</ul>}
-          <button className={s.quietButton} onClick={browse}>Browse encounters</button>
-        </section> : <>
+        {roster ? <Party jobs={jobs.filter(j=>state.saved.includes(j.id))} browse={browse}
+          visit={id=>{ dispatch({type:'visit',id}); browse(); }}/> : <>
           <div className={s.filters} role="group" aria-label="Encounter category">{filters.map(filter => <button key={filter} aria-pressed={state.filter === filter} onClick={() => {dispatch({type: 'filter', filter}); setFeedback('');}}>{filter}</button>)}</div>
           {job ? <EncounterCard direction={direction} job={job} saved={state.saved.includes(job.id)} onToggle={() => {
             dispatch({type: 'toggle', id: job.id});
@@ -67,8 +63,9 @@ export function QuestDeck({ jobs = encounters, landing = false }: { jobs?: Encou
           {job && state.index === visible.length - 1 && <div className={s.endNote}>You’ve reached this path’s end.<button onClick={() => {dispatch({type: 'filter', filter: state.filter}); setFeedback('Back at the first encounter.');}}>Return to first encounter</button></div>}
         </>}
       </div>
-      {job && !roster ? <FitDossier job={job} /> : <aside className={s.dossier}><p className={s.eyebrow}>A deliberate next step</p><h2>Keep your options open.</h2><p>Your party is a reading list of fictional roles. Open an encounter to revisit its mission, profile connections, and concrete preparation ideas.</p><p className={s.legend}>No applications, XP, hiring outcomes, or recruitment probabilities are recorded.</p></aside>}
+      {job && !roster && <FitDossier job={job}/>}
     </div>
+    <PlayerRail />
     <footer className={s.footer}>
       {!STATIC_DEMO && <Link href="/prepare" prefetch={false}>Local application prep</Link>}<span>SESSION DEMO · Fictional jobs · Not saved after refresh.</span><span>Authored classes, not automatic hiring assessments. No application is submitted.</span></footer>
   </main>;

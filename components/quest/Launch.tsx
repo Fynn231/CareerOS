@@ -1,3 +1,4 @@
+import { GuidePortrait } from './GuidePortrait';
 import Link from 'next/link';
 import Image from 'next/image';
 import cipher from './art/cipher.webp';
@@ -39,7 +40,7 @@ export function Launch({jobs,visit}:{jobs:Encounter[];visit:(id?:string)=>void})
       {paths.map(([id, label])=>{
         const job=jobs.find(item=>item.id===id);
         return job && <button type="button" key={id} onClick={()=>visit(id)}>
-          <span className={s.avatar} data-id={id} aria-hidden="true"/>
+          <span className={s.avatar}><GuidePortrait job={job}/></span>
           {label}
         </button>;
       })}

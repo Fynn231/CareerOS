@@ -124,3 +124,40 @@ it('limits drag travel, snaps back on a short release and reverses the entry dir
   await user.click(screen.getByRole('button',{name:'Previous job'}));
   expect(card.querySelector('[data-entry=left]')).not.toBeNull();
 });
+
+it('compares only shortlisted roles, swaps an occupied slot and returns to the chosen job',async()=>{
+  const user=userEvent.setup();
+  render(<QuestDeck/>);
+  const click=async(name:string)=>user.click(screen.getByRole('button',{name}));
+  for (let i=0;i<3;i++) {
+    if (i) await click('Next job');
+    await click('Recruit to party');
+  }
+  await click('Build your party (3)');
+  await click('Compare two roles');
+  const left=screen.getByRole('combobox',{name:'Role 1'});
+  const right=screen.getByRole('combobox',{name:'Role 2'});
+  expect(left).toHaveValue(encounters[0].id);
+  expect(right).toHaveValue(encounters[1].id);
+  await user.selectOptions(left,encounters[1].id);
+  expect(right).toHaveValue(encounters[0].id);
+  await user.selectOptions(right,encounters[2].id);
+  expect(screen.getByText(encounters[2].mission)).toBeVisible();
+  expect(screen.getByText(encounters[1].gaps[0])).toBeVisible();
+  expect(screen.queryByText(encounters[0].mission)).toBeNull();
+  expect(screen.queryByRole('option',{name:encounters[3].title})).toBeNull();
+  await click('View Junior Security Analyst');
+  expect(screen.getByTestId('quest-role')).toHaveTextContent(encounters[2].title);
+  expect(screen.getByRole('button',{name:'Build your party (3)'})).toBeVisible();
+});
+
+it('uses the matching portrait and never offers a two-role comparison with a single saved role',async()=>{
+  const user=userEvent.setup();
+  render(<QuestDeck/>);
+  expect(screen.getByRole('img',{name:'Cloud Warden'})).toBeVisible();
+  await user.click(screen.getByRole('button',{name:'Next job'}));
+  expect(screen.getByRole('img',{name:'Cipher Oracle'})).toBeVisible();
+  await user.click(screen.getByRole('button',{name:'Recruit to party'}));
+  await user.click(screen.getByRole('button',{name:'Build your party (1)'}));
+  expect(screen.queryByRole('button',{name:'Compare two roles'})).toBeNull();
+});

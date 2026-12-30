@@ -14,7 +14,9 @@ type Guide = keyof typeof crew;
 const defaults: Record<Category,Guide> = { Heroes:'kite','Side quests':'fox','Final bosses':'moth' };
 const ink='#10121c', paper='#fff7df';
 
-function guideFor(track:string, category:Category):Guide {
+export const guideName = (guide:Guide) => crew[guide][0];
+
+export function guideFor(track:string, category:Category):Guide {
   if (/analytics/i.test(track)) return 'lynx';
   if (/product/i.test(track)) return 'fox';
   if (/platform|infrastructure/i.test(track)) return 'ram';
