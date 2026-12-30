@@ -57,7 +57,9 @@ export function DiscoverWorkspace({coverage,hideSenior,source,sources,keywords,l
       <p className={s.eyebrow}>Private workspace · Live public job boards</p>
       <h1>Discover real jobs</h1>
       <p className={s.board}>Quest Board / Discover roles</p>
-      <p>Discover → Save or Add to Today → Prepare → explicitly Apply → Track.</p>
+      <ol className={s.journey} aria-label="Workflow">
+        {['Discover','Save or Add to Today','Prepare','Apply yourself','Track'].map((step,i)=><li key={step} aria-current={i===0?'step':undefined}><span aria-hidden="true">{i+1}</span>{step}</li>)}
+      </ol>
       <p>Saving, planning, preparing, or opening a posting never submits an application. Add to Today uses the current America/New_York date.</p>
       <div className={s.links}><Link href="/workspace/today">Today’s queue</Link><Link href="/workspace">Application tracker</Link></div>
     </header>

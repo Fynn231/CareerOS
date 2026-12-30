@@ -49,3 +49,26 @@
   .job { transition:box-shadow .16s; }
   .job:focus-within { box-shadow:4px 4px var(--signal); }
 }
+
+/* Redesign: journey strip, accent actions, quieter cards, coverage chips. */
+.journey { display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }
+.journey li { display:inline-flex; align-items:center; gap:8px; padding:5px 14px 5px 5px; border:1px solid var(--line); border-radius:999px; background:var(--bg-raised); color:var(--text-2); font:700 13px/1.3 var(--font-sans); }
+.journey li span { display:grid; place-items:center; inline-size:24px; block-size:24px; border-radius:50%; background:var(--bg-sunken); color:var(--text); font:800 11px var(--font-mono); }
+.journey li[aria-current=step] { color:var(--text); border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent); }
+.journey li[aria-current=step] span { background:var(--accent); color:var(--on-accent); }
+.page button { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:800; }
+.page button:not(:disabled):hover { background:var(--text); color:var(--bg); border-color:var(--text); }
+.job button:first-of-type:not(:last-of-type), .job form button:first-child { background:transparent; color:var(--text); border-color:var(--line-strong); }
+.job form button:last-child { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+.job form button:last-child:not(:disabled):hover { background:var(--text); color:var(--bg); }
+.job { background:var(--bg-raised); transition:transform .16s ease, box-shadow .16s ease; }
+.job:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+.job .employer { color:var(--accent-text); font:800 12px/1.4 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; }
+.job h2 { font-size:1.35rem; }
+.panel { background:var(--bg-raised); }
+.filters label { font:700 12px/1.4 var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--text-2); }
+.filters :is(input,select) { text-transform:none; letter-spacing:normal; font:400 1rem var(--font-sans); background:var(--bg-sunken); color:var(--text); border-color:var(--line-strong); }
+.panel[aria-label="Board coverage"] { grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); }
+.panel[aria-label="Board coverage"] h2, .panel[aria-label="Board coverage"] p:last-child { grid-column:1 / -1; }
+.panel[aria-label="Board coverage"] p:not(:last-child) { padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg-sunken); font-size:.92rem; }
+@media (prefers-reduced-motion: reduce) { .job { transition:none; } .job:hover { transform:none; } }
