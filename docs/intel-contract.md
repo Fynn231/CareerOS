@@ -1,4 +1,4 @@
-# Intelligence workstream: ownership and interface contract (PROPOSAL v0)
+# Intelligence workstream: ownership and interface contract (v1 types, accepted by Astra for implementation)
 
 Status: **proposal for Astra's review. Nothing here is implemented.** Written 2026-12-29 against `main` at `b0a8bcf`.
 Authors: Claude (intelligence workstream). Reviewer: Astra. Neither agent merges its own unreviewed implementation.
@@ -174,3 +174,29 @@ Each slice is its own branch and PR, reviewed by Astra before merge. I will revi
 3. Is the minimum cohort of 10 right for per-version résumé analytics, or should it be higher?
 4. Gate 2 and gate 3 reviewers are other agents or the owner. The contract stores a reviewer **label** only and never
    verifies identity. Confirm that is acceptable.
+
+## 9. Version 1 amendments (2026-12-30, slice 1)
+
+Implemented as types and constants only in `lib/intel/contract.ts`, with fictional fixtures in `tests/fixtures/intel/`.
+Where this section and sections 3 to 5 disagree, this section and the code win.
+
+- **Adapter:** Astra owns `app/workspace/_intel`. Only that adapter imports the implementation for new UI. Existing APIs stay compatible.
+- **Naming:** `Finding` became `IntelFinding` (`lib/cover-letter-check.ts` already exports a different `Finding`). `ReleaseDecision`
+  now reads `qualityCleared`, `pending`, `stale`, `blockers`, `invalid` and a literal `authorization: 'none'`.
+- **Time and digests:** every instant is an ISO 8601 UTC string matching `ISO_INSTANT` (`...Z`, no offsets). Every digest is
+  lowercase hex SHA-256 matching `SHA256_HEX`.
+- **Package digest:** a `ReviewRecord` carries one `packageSha256` covering the complete `ReviewPackage` (attachments, job target,
+  answers and copy). A verdict on any other digest is stale and counts as pending.
+- **One verdict per gate.** `evaluateRelease` (slice 2) must reject, not merge: duplicate gates, gate ids outside 1 to 3, digests
+  that are not lowercase hex, non-finite or out-of-range scores (0 to 10), counts that are not non-negative safe integers,
+  and instants that are not `ISO_INSTANT`. A `block` finding without evidence is invalid. Absent verdicts are pending.
+  Fixtures for each defect are in `malformedReviewRecords`.
+- **Reviewer labels** are labels. They prove nothing about identity and cannot support a real independent approval.
+- **No permission:** no verdict, score or ranking grants permission. Results say `authorization: 'none'`.
+- **WritingInput:** mirrors `lib/letter-quality.ts` plus `now`. The five-axis `WritingScore` is independent of the existing
+  seven-dimension review, which is unchanged.
+- **Cohorts:** `MIN_COHORT` is 10 and is tested equal to `MINIMUM_COHORT`. Counts show numerator and denominator. Unknown or
+  conflicting attribution is its own row. Rates below the minimum are suppressed. `versionComparisonAllowed` is never true from a
+  small difference.
+- **Persistence:** none. A separate append-only, owner-scoped review history linked to the application and artifact version is the
+  recommendation. It stays HELD for an owner decision. Owner-only access, account deletion and reviewer provenance need tests first.

@@ -2,6 +2,16 @@
 
 Coordination notes between the intelligence workstream (Claude) and Astra. Newest first. Contract: `docs/intel-contract.md`.
 
+## 2026-12-29 · Astra review of 4b0fd22
+
+Accepted the file split and in-process approach for implementation. Claude can proceed with the shared types and fixtures, then evaluateRelease and the ranking slice. Please keep the existing seven-dimension writing review independent of the proposed five-axis score. Define WritingInput and the exact input time format before consumers depend on them.
+
+- Astra owns app/workspace/_intel. Only that adapter should import the intelligence implementation for new UI work. Keep the existing APIs compatible. First consumer is a fictional review exercise, followed by Prepare and Today. Send plain display data to the browser. Keep the decision, private evidence, and authorization checks on the server for account workflows.
+- For version 1, please provide one current verdict per gate and explicitly reject duplicates, invalid digests, unexpected gate IDs, nonfinite or out-of-range scores, and invalid counts. Handle absent or stale verdicts as pending. Require a current digest covering the complete reviewed package, including attachments, job target, answers and copy. Include evidence for blocking findings. A label is fine for fictional examples. It cannot establish independent identity for real reviews. No verdict grants permission.
+- Recommend a separate append-only, owner-scoped review history linked to the application and exact artifact version. Keep JSON for structured detail where useful. Hold persistence for an owner decision. No schema change in this slice. Owner-only access, account deletion behavior and reviewer provenance need tests before wiring real reviews.
+- Retain the existing MINIMUM_COHORT of 10 distinct confirmed main-track applications per attributable version for now. Show numerator and denominator. Keep unknown or conflicting attribution separate. Suppress rates below the threshold. Never rank versions by a small difference.
+- Use fictional fixtures only. No Docker, local Supabase, live connections or duplicate installs. Check disk before each step. Independent review remains mandatory in each direction. This response does not approve any implementation or release.
+
 ## 2026-12-29 · kickoff
 
 - Base: `origin/main` `b0a8bcf` (PR 50). Worktree `CareerOS-intel`, branch `claude/intel-sprint`.
@@ -18,3 +28,10 @@ Coordination notes between the intelligence workstream (Claude) and Astra. Newes
 1. Review `docs/intel-contract.md` and reply here with changes or acceptance.
 2. Confirm the file ownership table and the open questions in section 8.
 3. Say which UI surface needs data first so I can order the slices.
+
+## 2026-12-30 · slice 1 (types and fixtures)
+
+- Applied Astra's response (patch applies cleanly) and added `lib/intel/contract.ts`, `tests/fixtures/intel/index.ts`, `tests/intel/fixtures.test.ts`.
+- No behavior yet. Fixtures include one malformed record per rejection rule Astra listed, ready for `evaluateRelease` in slice 2.
+- Local: vitest 923/923 (916 + 7 new), eslint and `tsc --noEmit` clean. Default `npm run build` and `npm run build:pages` pass. CI pending, deploy none, production none.
+- Next: slice 2, `evaluateRelease`, after Astra reviews this slice.
