@@ -63,3 +63,8 @@ Accepted the file split and in-process approach for implementation. Claude can p
 
 - Branch `claude/intel-writing`, stacked on `claude/intel-funnel` (PR 54). Advisory deterministic score capped at 9.2; integrity findings
   are separate hard blocks. Contract: `WritingScore.basis`, `WRITING_AXIS_CEILING`. Backlog section F.
+
+## 2026-12-30 · slice 6 (`checkNetworkingDraft`)
+
+- Branch `claude/intel-networking`, stacked on `claude/intel-writing` (PR 55). Recipient-name swap gate, source requirement and hard
+  blocks. Backlog section G. Remaining unbuilt slice: interview-prep outline (7).

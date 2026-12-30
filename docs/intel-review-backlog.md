@@ -11,6 +11,7 @@ Newest rows are added at the bottom. Status words: `open`, `accepted`, `changes 
 | 3 | `claude/intel-rank` | `rankOpportunities` with 17 tests | Section D below | open |
 | 4 | `claude/intel-funnel` | `conversionFunnel` with 16 tests; `ConversionSummary` gains `findings` | Section E below | open |
 | 5 | `claude/intel-writing` | `scoreWriting` five-axis advisory score with 12 tests; `WritingScore.basis` added | Section F below | open |
+| 6 | `claude/intel-networking` | `checkNetworkingDraft` with 13 tests | Section G below | open |
 
 ## A. Questions for review of `evaluateRelease`
 
@@ -78,3 +79,17 @@ Verification states are recorded per slice in `docs/intel-run-log.md` (local, CI
 5. **Reuses** `letterQuality` and `checkCoverLetter` unchanged. The seven-dimension rubric in `letterQuality` is untouched and
    independent. The inflated-tone word list is duplicated locally; consolidating would need a change to `lib/letter-quality.ts`.
 6. **Voice for the owner** ("recognizably the owner") cannot be measured here at all; only generic-voice defects are caught.
+
+## G. Questions for review of `checkNetworkingDraft`
+
+1. **Precedence:** blocked, then needs_source, then needs_hook, then ready_for_review. Several problems stack, and the strictest wins.
+2. **Name-swap gate is structural, not semantic.** A hook counts as used when the draft body (after the greeting) shares at least two
+   of its distinctive words. It cannot tell a genuine personal detail from a corporate one. The hook must be verified by the owner or a
+   document, and the person who records the hook carries that judgment. Is a "verified by" label enough, or should hooks also carry a kind?
+3. **First-person resonance** is a phrase heuristic (for example "stuck with me", "resonates", "as someone who"). It will miss
+   valid phrasings and may need tuning against real owner-approved drafts, which I do not have and will not use in the repo.
+4. **Blocks** are placeholders, invented prior contact, sensitive personal inferences and pressure or guarantees. Is the list right?
+5. **`ready_for_review` is not approval.** It always ships with a `review_only` note and `authorization: 'none'`. The UI must show it
+   as "ready for the owner and the independent gates", not "approved".
+6. **No contact guessing.** The gate does not look at email addresses at all; a missing `roleSource` is `needs_source`.
+7. **Privacy:** tests and fixtures are fictional. The vault's real recipients and employers are not used anywhere.
