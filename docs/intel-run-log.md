@@ -68,3 +68,7 @@ Accepted the file split and in-process approach for implementation. Claude can p
 
 - Branch `claude/intel-networking`, stacked on `claude/intel-writing` (PR 55). Recipient-name swap gate, source requirement and hard
   blocks. Backlog section G. Remaining unbuilt slice: interview-prep outline (7).
+
+## 2026-12-30 · slice 7 (`buildInterviewPrep`)
+
+- Branch `claude/intel-interview`, stacked on `claude/intel-networking` (PR 56, CI passed). Backlog section H.

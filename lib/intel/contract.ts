@@ -199,6 +199,45 @@ export type ConversionSummary = {
   findings: IntelFinding[];
 };
 
+/* ---------- 5b. Interview preparation (offline outline) ---------- */
+
+/** A requirement taken from the posting. The caller extracts it; this module never fetches a posting. */
+export type PrepRequirement = { id: string; text: string; category: 'mandatory' | 'preferred' };
+/** An OWNER-CONFIRMED fact only. Inferred or planned facts must be filtered out by the caller. */
+export type PrepFact = { id: string; statement: string };
+export type InterviewPrepInput = {
+  employer: string;
+  role: string;
+  stage: Stage;
+  requirements: PrepRequirement[];
+  facts: PrepFact[];
+  now: IsoInstant;
+};
+export type RequirementCoverage = {
+  requirementId: string;
+  status: 'evidenced' | 'gap';
+  /** Ids of the facts that overlap this requirement. Empty when status is 'gap'. */
+  factIds: string[];
+};
+export type InterviewQuestion = {
+  id: string;
+  prompt: string;
+  requirementId: string;
+  /** Facts the owner could draw on. A question with no facts is an honest-gap prompt, never an invented answer. */
+  factIds: string[];
+  kind: 'evidence' | 'gap';
+};
+export type InterviewPrepOutline = {
+  basis: 'deterministic_templates';
+  coverage: RequirementCoverage[];
+  questions: InterviewQuestion[];
+  /** Questions the owner can ask the interviewer. */
+  askThem: { id: string; prompt: string; requirementId: string | null }[];
+  /** Things only the owner can confirm. Unknown stays unknown. */
+  toConfirm: string[];
+  findings: IntelFinding[];
+};
+
 /* ---------- 6. Provider interface (offline only in this sprint) ---------- */
 
 export type IntelRequestKind = 'writing_review' | 'fit_review' | 'interview_prep';

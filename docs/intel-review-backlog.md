@@ -12,6 +12,7 @@ Newest rows are added at the bottom. Status words: `open`, `accepted`, `changes 
 | 4 | `claude/intel-funnel` | `conversionFunnel` with 16 tests; `ConversionSummary` gains `findings` | Section E below | open |
 | 5 | `claude/intel-writing` | `scoreWriting` five-axis advisory score with 12 tests; `WritingScore.basis` added | Section F below | open |
 | 6 | `claude/intel-networking` | `checkNetworkingDraft` with 13 tests | Section G below | open |
+| 7 | `claude/intel-interview` | `buildInterviewPrep` with 12 tests; contract adds interview-prep types | Section H below | open |
 
 ## A. Questions for review of `evaluateRelease`
 
@@ -93,3 +94,15 @@ Verification states are recorded per slice in `docs/intel-run-log.md` (local, CI
    as "ready for the owner and the independent gates", not "approved".
 6. **No contact guessing.** The gate does not look at email addresses at all; a missing `roleSource` is `needs_source`.
 7. **Privacy:** tests and fixtures are fictional. The vault's real recipients and employers are not used anywhere.
+
+## H. Questions for review of `buildInterviewPrep`
+
+1. **Matching is lexical.** A fact "covers" a requirement when it shares enough distinctive words (stemmed). A differently worded but
+   relevant fact becomes a gap (there is a test documenting this). That errs toward "prepare an honest answer", not toward overclaiming.
+   Is a false gap acceptable, or should the owner be able to link a fact to a requirement manually in the UI?
+2. **Callers must filter facts.** Only owner-confirmed facts may be passed (`PrepFact`). The module cannot tell provenance. The adapter
+   should build the list with `usable()` from `lib/candidate-facts.ts`.
+3. **No answers are written.** Questions are templates around the posting text; gaps ask the owner to say honestly what is and is not
+   demonstrated. This follows the master spec rule that the system never invents a story.
+4. **Stage notes** are generic checklists (confirm format, interviewers, written offer terms). Nothing is looked up.
+5. **Limits:** 30 requirements, 200 facts, 1000 characters each. Anything outside returns an `invalid_input` block and no questions.

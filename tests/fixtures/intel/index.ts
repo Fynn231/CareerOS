@@ -5,6 +5,7 @@
  */
 import type {
   GateVerdict,
+  InterviewPrepInput,
   IntelFinding,
   NetworkingDraftInput,
   OpportunityInput,
@@ -154,4 +155,21 @@ export const conversionSummaries: Record<'reported' | 'suppressed', ConversionSu
     versionComparisonAllowed: false,
     findings: [],
   },
+};
+
+/** Interview-prep input: two mandatory requirements (one covered, one a gap) and one preferred. All fictional. */
+export const interviewPrepInput: InterviewPrepInput = {
+  employer: 'Harbor Lantern Labs',
+  role: 'Data Analyst',
+  stage: 'interview',
+  requirements: [
+    { id: 'r1', text: 'Build dashboards that track delivery delays for operations leaders', category: 'mandatory' },
+    { id: 'r2', text: 'Maintain production Kubernetes clusters', category: 'mandatory' },
+    { id: 'r3', text: 'Explain findings to non-technical teams', category: 'preferred' },
+  ],
+  facts: [
+    { id: 'f1', statement: 'I built a dashboard that tracked delivery delays so operations leaders could see late shipments by route.' },
+    { id: 'f2', statement: 'I presented dashboard findings to a non-technical operations team each month.' },
+  ],
+  now: NOW,
 };
