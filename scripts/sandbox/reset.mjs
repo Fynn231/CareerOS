@@ -48,7 +48,7 @@ async function reset() {
   if (existsSync(envFile)) throw new Error('Move the previous .env.sandbox aside before resetting this disposable project.');
   const endpoint = run('docker', ['context', 'inspect', '--format', '{{.Endpoints.docker.Host}}']);
   if (!endpoint.startsWith('unix:///')) throw new Error('A local Docker socket is required.');
-  const running = run('docker', ['ps', '-a', '--filter', 'label=com.supabase.cli.project=careeros-astra-fictional', '--format', '{{.ID}}']);
+  const running = run('docker', ['ps', '-a', '--filter', 'label=com.supabase.cli.project=careeros-fictional', '--format', '{{.ID}}']);
   if (running) throw new Error('Local sandbox containers already exist. Stop the earlier disposable project using its own workdir before resetting.');
   const destination = join(cwd, 'supabase', 'migrations');
   mkdirSync(destination, { recursive: true });

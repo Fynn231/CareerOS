@@ -70,4 +70,4 @@ gate. The letter rubric above does not apply to résumés, and the résumé rese
 ## 6. Where this plugs in
 
 Résumé intelligence, cover-letter drafting and application preparation all go through the provider-neutral generation
-interface described in `docs/astra-handoff.md` (task on AI generation), then through the claim checker and the checks above.
+interface planned for AI generation, then through the claim checker and the checks above.

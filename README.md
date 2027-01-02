@@ -13,8 +13,7 @@ credentials guide the explanatory dossier. No real account is used.
 
 The public demo is memory-only: refresh clears party/name changes. No cookies, browser storage,
 real openings, applications, XP, salaries, or recruitment probabilities are created by Quest mode.
-Encounter art is authored inline SVG (an ascending staircase to a tower, emerald and gold). No remote image or font services are required at runtime. Placeholder art, intended to be replaced.
-See [quest deck evidence](docs/quest-deck-evidence.md) for validation and browser-QA limits.
+Encounter art is authored inline SVG (an ascending staircase to a tower, emerald and gold). No remote image or font services are required at runtime.
 
 ## Requirements
 
@@ -172,7 +171,6 @@ reset, distinct empty states, URL/date controls, accessible action feedback, pen
 protection, and native deletion confirmation. Component tests use explicitly fictional props
 and mocked server actions: **offline wiring, not live authentication or persistence**.
 Existing server auth, owner, and origin guards remain in place; there is no fake backend fallback.
-See [workspace UX evidence](docs/workspace-ux-evidence.md) for actual checks and limits.
 
 `npm run backend:check` is an optional read-only Node diagnostic. It can load ignored
 `.env.local` through Node's `--env-file-if-exists` flag; use a Node version supporting that flag.
@@ -216,5 +214,4 @@ npm run resumes:test
 Paths are placeholders. macOS `xattr` is required for live source checks; unavailable metadata fails
 closed on every OS. The browser cannot read live Finder tags: rerun the local check before external
 use. No extension or ATS is connected, and no forms are filled, files uploaded, or applications
-submitted. No real profile ships on the public route. See [usage and schema](docs/resume-prep.md)
-and [actual test evidence and remaining verification](docs/resume-prep-evidence.md).
+submitted. No real profile ships on the public route. See [usage and schema](docs/resume-prep.md).
