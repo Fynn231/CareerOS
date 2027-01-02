@@ -1,4 +1,4 @@
-project_id = "careeros-astra-fictional"
+project_id = "careeros-fictional"
 [api]
 enabled = true
 port = 55421
